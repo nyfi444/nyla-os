@@ -56,7 +56,7 @@ She approves every memory before it is saved. Never store health, cycle, money a
 
   const firstDefined = (...fns) => { for (const f of fns) { try { const v = f(); if (v) return v; } catch (e) {} } return ''; };
 
-  const buildSystem = ({ mode, page, extraContext, task }) => {
+  const buildSystem = ({ mode, page, extraContext, task, output }) => {
     const C = window.nylaCoach;
     const facts = firstDefined(() => (typeof NYLA_PROFILE_FACTS !== 'undefined' ? NYLA_PROFILE_FACTS : ''));
     let hubs = '';
@@ -69,7 +69,7 @@ She approves every memory before it is saved. Never store health, cycle, money a
       MODE_BLOCKS[mode] || MODE_BLOCKS.strategist,
       task ? 'THIS REQUEST\n' + task : '',
       'HER LIFE RIGHT NOW (from Nyla OS; your only source of facts)\n' + ctx,
-      OUTPUT_RULES,
+      output || OUTPUT_RULES,
     ].filter(Boolean).join('\n\n');
   };
 
@@ -102,5 +102,95 @@ She approves every memory before it is saved. Never store health, cycle, money a
     return C.parseReply(raw, C.loadDreams());
   };
 
-  window.nylaCoachAI = { MODELS, MODE_BLOCKS, buildSystem, call, chat };
+  /* ── Dream-to-Plan Builder and Today ──────────────────────────── */
+  const P = () => window.nylaCoachPlan;
+  const dreamBrief = d => `"${d.title}" (area ${d.area}, target ${d.targetDate || 'not set'}, status ${d.status}). Why it matters to her: ${d.why || 'not written yet'}.`;
+  const ask = async ({ task, output, depth = 'chat', mode = 'strategist', maxTokens = 2500 }) => {
+    const system = buildSystem({ mode, task, output });
+    const raw = await call({ system, messages: [{ role: 'user', content: 'Go.' }], depth, maxTokens });
+    const obj = P().parseJson(raw);
+    if (!obj) throw new Error('The Coach answered in a way I could not read. Try again.');
+    return obj;
+  };
+
+  // 3 to 5 questions that a great coach would ask before planning this dream.
+  const interview = async dream => {
+    const obj = await ask({
+      task: `She tapped "Make it real" on the dream ${dreamBrief(dream)}\nAsk the 3 to 5 questions you need answered to build her a realistic roadmap: where she is now, what it really takes (money, skills, people, time), what is in the way, and what "done" looks like. Use what you already know from her data so you never ask something it already answers. Each question is one short sentence, warm and direct.`,
+      output: 'Answer with ONE JSON object and nothing else: {"questions":["...","..."]}',
+    });
+    const qs = P().normalizeQuestions(obj);
+    if (qs.length < 2) throw new Error('The Coach did not come back with questions. Try again.');
+    return qs;
+  };
+
+  // The roadmap: milestones, quarterly goals, this week's steps, what it needs.
+  const roadmap = async (dream, qa) => {
+    const today = window.nylaCoach.dateKey();
+    const obj = await ask({
+      depth: 'deep', maxTokens: 5000,
+      task: `Build the roadmap for the dream ${dreamBrief(dream)}\nHer answers to your interview:\n${qa.map((x, i) => `${i + 1}. ${x.q}\n   ${x.a || '(skipped)'}`).join('\n')}\n\nToday is ${today}. Be realistic about her school load and everything else on her plate (see her data). Fewer, stronger steps beat many weak ones. Push back in the summary if the target date or scope is not realistic, and say what you would change.`,
+      output: `Answer with ONE JSON object and nothing else:
+{"summary":"2-4 sentences: the strategy, and any push-back",
+ "milestones":[{"text":"a concrete, checkable milestone","date":"YYYY-MM-DD"}],   (3 to 7, in order, ending at the dream)
+ "quarters":[{"title":"the one goal for that quarter","period":"YYYY-Qn","milestones":["checkable result", "..."]}],   (one per quarter until the target, at most 6)
+ "week":[{"text":"a step she can finish in under 2 hours","date":"YYYY-MM-DD"}],   (2 to 5 steps for the next 7 days, spread out, never on exam days)
+ "needs":{"money":[{"text":"what","note":"rough cost"}],"skills":[{"text":"...","note":"how to get it"}],"people":[{"text":"who","note":"why"}],"tools":[{"text":"...","note":"..."}]},
+ "risks":["the most likely thing to derail it, in one line"],
+ "firstStep":"the one thing to do today, under 30 minutes"}`,
+    });
+    const r = P().normalizeRoadmap(obj, today);
+    if (!r) throw new Error('The Coach could not build a plan from that. Try again.');
+    return r;
+  };
+
+  // Today's shape from the calendar, tasks, energy and mood.
+  const dayPlan = async ({ energy, mood, top3, oneThing }) => {
+    const today = window.nylaCoach.dateKey();
+    const tasks = window.nylaCoach.read('nylaos_tasks', []).filter(t => !t.done && t.source !== 'calendar' && (!t.calendarDate || t.calendarDate <= today)).slice(0, 25);
+    const now = new Date(); const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const obj = await ask({
+      task: `Build her day from now (${hhmm}) until 22:00. Check-in: energy ${energy || '?'}/5, mood ${mood || '?'}/5. Her top 3: ${top3.filter(Boolean).join('; ') || 'not set'}. Suggested One Thing: ${oneThing ? oneThing.text : 'none'}.
+Open tasks you may schedule (id: text):\n${tasks.map(t => `${t.id}: ${t.text}${t.calendarDate ? ' [due ' + t.calendarDate + ']' : ''}`).join('\n') || '(none)'}
+Work around today's calendar events. Match the work to her energy (low energy: lighter work and real breaks). Put the One Thing in her best focus window. Leave room to eat and rest.`,
+      output: `Answer with ONE JSON object and nothing else:
+{"blocks":[{"time":"HH:MM","end":"HH:MM","text":"...","taskId":<id from the list or null>,"kind":"focus"|"class"|"meeting"|"rest"|"admin"|"move"}],
+ "oneThing":{"text":"...","taskId":<id or null>,"why":"one line on why this, today"},
+ "note":"one or two sentences, honest and warm"}`,
+    });
+    const r = P().normalizeDayPlan(obj, tasks.map(t => t.id));
+    if (!r) throw new Error('The Coach could not shape your day from that. Try again.');
+    return r;
+  };
+
+  // A short read on her evening reflection, with memory she can save.
+  const eveningRead = async ev => {
+    const system = buildSystem({ mode: 'reflective', task: `Her evening reflection for today.\nWins: ${ev.wins || '-'}\nWhat slipped: ${ev.slipped || '-'}\nTomorrow's first move: ${ev.firstMove || '-'}\nGive her a short, honest read on the day (under 90 words): name one pattern you notice against her commitments and dreams, celebrate the real win, and sharpen tomorrow's first move if it is vague. Suggest memory only for something lasting (an open loop she keeps carrying, a commitment she made).` });
+    const raw = await call({ system, messages: [{ role: 'user', content: 'Here is my day.' }], depth: 'chat' });
+    return window.nylaCoach.parseReply(raw, window.nylaCoach.loadDreams());
+  };
+
+  // Reorganize a week or a month. days carry only what she switched on:
+  // a cycle phase name and the energy it suits, and a one-line sky note.
+  const reorganize = async ({ range, start, end, days, tasks }) => {
+    const obj = await ask({
+      depth: 'deep', maxTokens: 6000,
+      task: `Strategically reorganize her ${range} (${start} to ${end}).
+DAYS (date, weekday${days.some(d => d.cycle) ? ', cycle phase and the work it suits' : ''}${days.some(d => d.sky) ? ', sky' : ''}):
+${days.map(d => `${d.date} ${d.weekday}${d.cycle ? ' | ' + d.cycle : ''}${d.sky ? ' | ' + d.sky : ''}`).join('\n')}
+TASKS YOU MAY MOVE (id | text | due | venture | energy it takes):
+${tasks.map(t => `${t.id} | ${t.text} | ${t.calendarDate || 'no date'} | ${t.venture || '-'} | ${t.energy || '-'}`).join('\n') || '(none)'}
+Rules: keep hard deadlines on or before their due date unless moving later is clearly smarter, and say why. Protect exam and class days. Group work by venture so she is not switching businesses every hour. Put connect work (pitches, calls, filming) on high-energy days, deep focus on steady days, rest and admin on low days. Spread the load: no day over about 5 focused tasks. Do not move a task just to move it.`,
+      output: `Answer with ONE JSON object and nothing else:
+{"strategy":"3-5 sentences: the shape of the ${range} and why, including any push-back",
+ "days":[{"date":"YYYY-MM-DD","theme":"2-4 words","emoji":"one emoji","note":"optional, one line"}],   (${range === 'week' ? 'every day' : 'one per week, on its Monday'})
+ "moves":[{"taskId":<id>,"to":"YYYY-MM-DD","why":"one short line"}],
+ "protect":["things she should guard this ${range}, one line each"]}`,
+    });
+    const r = P().normalizeReorg(obj, { start, end, tasks });
+    if (!r) throw new Error('The Coach could not reorganize that. Try again.');
+    return r;
+  };
+
+  window.nylaCoachAI = { MODELS, MODE_BLOCKS, buildSystem, call, chat, interview, roadmap, dayPlan, eveningRead, reorganize };
 })();

@@ -31,13 +31,14 @@
     ideas: 'nylaos_ideas',
   };
 
+  // glyph: the quiet mark; emoji: her app's personality; deep: the mesh behind a dream with no photo.
   const DREAM_AREAS = [
-    { id: 'life',          label: 'Life',          glyph: '✦', ink: '#c4607a', wash: ['#f6d6de', '#ecdff8'] },
-    { id: 'business',      label: 'Business',      glyph: '◆', ink: '#7b5ea7', wash: ['#e4dcf6', '#f4e2ea'] },
-    { id: 'school',        label: 'School',        glyph: '❖', ink: '#4a7ec4', wash: ['#dce8f6', '#ece4fa'] },
-    { id: 'wellness',      label: 'Wellness',      glyph: '❀', ink: '#4f9d8a', wash: ['#d8eee6', '#f2ecf6'] },
-    { id: 'relationships', label: 'Relationships', glyph: '♡', ink: '#c0587e', wash: ['#f8dce6', '#f6ead8'] },
-    { id: 'travel',        label: 'Travel',        glyph: '✈', ink: '#c4844a', wash: ['#f6e4d2', '#e6e0f6'] },
+    { id: 'life',          label: 'Life',          glyph: '✦', emoji: '✨', ink: '#c4607a', wash: ['#f6d6de', '#ecdff8'], deep: ['#e07a9a', '#8f5fc4', '#f3c58f'] },
+    { id: 'business',      label: 'Business',      glyph: '◆', emoji: '💼', ink: '#7b5ea7', wash: ['#e4dcf6', '#f4e2ea'], deep: ['#5b3a96', '#c4607a', '#e9c27d'] },
+    { id: 'school',        label: 'School',        glyph: '❖', emoji: '🎓', ink: '#4a7ec4', wash: ['#dce8f6', '#ece4fa'], deep: ['#3f6fbf', '#9a78d6', '#f0c9a0'] },
+    { id: 'wellness',      label: 'Wellness',      glyph: '❀', emoji: '🌿', ink: '#4f9d8a', wash: ['#d8eee6', '#f2ecf6'], deep: ['#3f9a84', '#9fcf9a', '#f2d3a6'] },
+    { id: 'relationships', label: 'Relationships', glyph: '♡', emoji: '💕', ink: '#c0587e', wash: ['#f8dce6', '#f6ead8'], deep: ['#d0527e', '#f39ab0', '#c79be0'] },
+    { id: 'travel',        label: 'Travel',        glyph: '✈', emoji: '✈️', ink: '#c4844a', wash: ['#f6e4d2', '#e6e0f6'], deep: ['#e08a4f', '#e86f8f', '#7c8fe0'] },
   ];
   const AREA_IDS = DREAM_AREAS.map(a => a.id);
   const DREAM_STATUSES = ['dreaming', 'planning', 'active', 'real'];
@@ -131,14 +132,17 @@
   };
   const areaOf = id => DREAM_AREAS.find(a => a.id === id) || DREAM_AREAS[0];
 
-  // A dream's progress: the average of its goals' progress (goalProgress is
-  // passed in so the Goals page and the Coach always agree). A dream marked
-  // real is 100. With no goals yet it is 0 and the card says "Make it real".
+  // A dream's progress: its roadmap goal's progress, or else the average of its
+  // goals (goalProgress is passed in so the Goals page and the Coach always
+  // agree). A dream marked real is 100. With no goals yet it is 0.
   const dreamGoals = (dream, goals) => (goals || []).filter(g => g && g.dreamId === dream.id);
   const dreamProgress = (dream, goals, tasks, progressOf) => {
     if (dream.status === 'real') return 100;
-    const gs = dreamGoals(dream, goals);
-    if (!gs.length) return 0;
+    const all = dreamGoals(dream, goals);
+    if (!all.length) return 0;
+    // The roadmap's milestones are the path to the dream, so they set its progress when there is one.
+    const road = all.filter(g => g.layer === 'roadmap');
+    const gs = road.length ? road : all;
     const fn = typeof progressOf === 'function' ? progressOf : (g => Number(g.progress) || 0);
     const sum = gs.reduce((a, g) => a + Math.max(0, Math.min(100, Number(fn(g, tasks || [])) || 0)), 0);
     return Math.round(sum / gs.length);
@@ -149,7 +153,7 @@
   };
 
   /* ── profile (the Coach's memory of her) ───────────────────────── */
-  const emptyProfile = () => ({ values: [], commitments: [], openLoops: [], mode: 'strategist', cosmicOn: false, updated: null });
+  const emptyProfile = () => ({ values: [], commitments: [], openLoops: [], mode: 'strategist', cosmicOn: false, cycleOn: false, updated: null });
   const loadProfile = () => {
     const p = read(KEYS.profile, null) || {};
     const base = emptyProfile();
@@ -158,6 +162,7 @@
     });
     base.mode = MODE_IDS.includes(p.mode) ? p.mode : 'strategist';
     base.cosmicOn = !!p.cosmicOn;
+    base.cycleOn = !!p.cycleOn;   // she chose to let the week planner use her cycle phase
     base.updated = p.updated || null;
     return base;
   };

@@ -1,5 +1,8 @@
 /* ── Life Coach: the Coach section ─────────────────────────────────────
+   Coach > Today             js/coach-today.jsx (the default page)
    Coach > Dream Vault       js/coach-dreams.jsx
+   Coach > Plans             js/coach-plan.jsx
+   Coach > Week & Month      js/coach-week.jsx
    Coach > Conversations     every chat with the Coach, to reopen or delete
    Coach > Memory            what the Coach knows about her: values,
                              commitments, open loops and how it talks.
@@ -113,7 +116,10 @@ const CoachMemory = () => {
 };
 
 const CoachPage = ({ sub }) => {
+  if (sub === 'Dream Vault') return <DreamVault/>;
+  if (sub === 'Plans') return <CoachPlans/>;
+  if (sub === 'Week & Month') return <CoachWeek/>;
   if (sub === 'Conversations') return <CoachConversations/>;
   if (sub === 'Memory') return <CoachMemory/>;
-  return <DreamVault/>;
+  return <CoachToday/>;
 };

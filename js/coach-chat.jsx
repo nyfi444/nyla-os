@@ -147,6 +147,7 @@ const CoachPanel = ({ navId, sub }) => {
   return (
     <>
       <CoachStyles />
+      <CoachPlanHost />
       {open && isMobile && <div onClick={() => setOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(30,12,24,.25)', zIndex: 9400 }}/>}
       <aside aria-label="Your Coach" aria-hidden={!open}
         style={{ position: 'fixed', top: 0, right: 0, bottom: 0, left: isMobile ? 0 : 'auto', width: isMobile ? 'auto' : width, maxWidth: '100vw', zIndex: 9500, display: 'flex', flexDirection: 'column',
@@ -156,21 +157,21 @@ const CoachPanel = ({ navId, sub }) => {
           paddingTop: 'env(safe-area-inset-top,0px)', visibility: open ? 'visible' : 'hidden' }}>
 
         {/* Header */}
-        <div style={{ padding: '14px 16px 10px', borderBottom: `0.5px solid ${C.border}` }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CoachOrb size={38} busy={busy}/>
+        <CoachNight sky="night" radius={0} style={{ padding: '16px 16px 12px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+            <CoachOrb size={42} busy={busy} dark/>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontFamily: coachSerif, fontSize: 19, color: C.rose, lineHeight: 1.1 }}>Your Coach</div>
-              <div style={{ fontSize: 11.5, color: C.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{modeHint}</div>
+              <div style={{ fontFamily: coachSerif, fontSize: 22, lineHeight: 1.05 }}>Your <span style={{ fontStyle: 'italic', color: COACH_GOLD_LIT }}>Coach</span></div>
+              <div style={{ fontSize: 11.5, color: '#f3dbe6aa', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{modeHint}</div>
             </div>
-            <button title="Conversations" aria-label="Conversations" onClick={() => setShowList(s => !s)} style={{ ...coachBtn('quiet', { width: 34, padding: 0, justifyContent: 'center' }) }}>☰</button>
-            <button title="New conversation" aria-label="New conversation" onClick={() => { setThread(NC.newThread(thread.mode)); setShowList(false); setError(''); }} style={{ ...coachBtn('quiet', { width: 34, padding: 0, justifyContent: 'center' }) }}>＋</button>
-            <button title="Close (Esc)" aria-label="Close the Coach" onClick={() => setOpen(false)} style={{ ...coachBtn('quiet', { width: 34, padding: 0, justifyContent: 'center' }) }}>✕</button>
+            <button title="Conversations" aria-label="Conversations" onClick={() => setShowList(s => !s)} style={coachBtn('glass', { width: 34, height: 34, padding: 0, justifyContent: 'center' })}>☰</button>
+            <button title="New conversation" aria-label="New conversation" onClick={() => { setThread(NC.newThread(thread.mode)); setShowList(false); setError(''); }} style={coachBtn('glass', { width: 34, height: 34, padding: 0, justifyContent: 'center' })}>＋</button>
+            <button title="Close (Esc)" aria-label="Close the Coach" onClick={() => setOpen(false)} style={coachBtn('glass', { width: 34, height: 34, padding: 0, justifyContent: 'center' })}>✕</button>
           </div>
-          <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto', marginTop: 10, paddingBottom: 2, scrollbarWidth: 'none' }}>
-            {NC.MODES.map(m => <CoachChip key={m.id} active={thread.mode === m.id} onClick={() => setMode(m.id)}>{m.label}</CoachChip>)}
+          <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto', marginTop: 12, paddingBottom: 2 }}>
+            {NC.MODES.map(m => <CoachChip dark key={m.id} active={thread.mode === m.id} onClick={() => setMode(m.id)}>{({ strategist: '♟️', accountability: '🎯', reflective: '🌙', student: '🎓', hype: '🔥' })[m.id]} {m.label}</CoachChip>)}
           </div>
-        </div>
+        </CoachNight>
 
         {/* Conversation list */}
         {showList ? (
@@ -189,7 +190,7 @@ const CoachPanel = ({ navId, sub }) => {
           <div ref={scroller} className="coach-scroll" style={{ flex: 1, overflowY: 'auto', padding: '16px 16px 8px' }}>
             {thread.messages.length === 0 && (
               <div className="coach-msg" style={{ padding: '18px 4px' }}>
-                <div style={{ fontFamily: coachSerif, fontSize: 24, color: C.text, lineHeight: 1.2 }}>What are we making real today, Nyla?</div>
+                <div style={{ fontFamily: coachSerif, fontSize: 30, color: C.text, lineHeight: 1.1 }}>What are we making <span style={{ fontStyle: 'italic', color: COACH_GOLD }}>real</span> today?</div>
                 <div style={{ fontSize: 13, color: C.textLight, marginTop: 6, lineHeight: 1.55 }}>I can see your dreams, goals, tasks and calendar. I'll be honest with you, and every answer ends with one move for today.</div>
                 <div style={{ display: 'grid', gap: 8, marginTop: 18 }}>
                   {COACH_STARTERS.map(s => (
@@ -201,7 +202,7 @@ const CoachPanel = ({ navId, sub }) => {
             )}
             {thread.messages.map(m => m.role === 'user' ? (
               <div key={m.id} className="coach-msg" style={{ display: 'flex', justifyContent: 'flex-end', margin: '0 0 12px' }}>
-                <div style={{ maxWidth: '84%', padding: '9px 13px', borderRadius: '16px 16px 4px 16px', background: `${C.rose}16`, color: C.text, fontSize: 13.5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{m.text}</div>
+                <div style={{ maxWidth: '84%', padding: '10px 14px', borderRadius: '18px 18px 5px 18px', background: `linear-gradient(135deg, ${C.rose}, ${C.roseDark})`, color: '#fff', boxShadow: `0 6px 16px ${C.rose}30`, fontSize: 13.5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{m.text}</div>
               </div>
             ) : (
               <div key={m.id} className="coach-msg" style={{ display: 'flex', gap: 9, margin: '0 0 16px' }}>

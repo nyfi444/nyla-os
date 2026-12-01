@@ -178,3 +178,9 @@ test('a roadmap goal files under its target year on the Goals page (periodValue)
   assert.equal(g.periodType, 'yearly');
   assert.equal(g.periodValue, '2028');
 });
+
+test('a dream with a roadmap goal takes its progress from the roadmap, not an average with new quarterly goals', () => {
+  const d = C.upsertDream({ title: 'Roadmapped', area: 'business' });
+  const goals = [{ id: 1, dreamId: d.id, layer: 'roadmap', progress: 50 }, { id: 2, dreamId: d.id, layer: 'quarter', progress: 0 }, { id: 3, dreamId: d.id, layer: 'quarter', progress: 0 }];
+  assert.equal(C.dreamProgress(d, goals, []), 50);
+});

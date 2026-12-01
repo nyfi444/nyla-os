@@ -31,57 +31,64 @@ const dreamWhen = d => {
   return `by ${when}`;
 };
 
-const DreamArt = ({ dream, height, radius = 0, big }) => {
+// A dream's picture: her photo, or a rich mesh in the area's colors with its emoji.
+const DreamArt = ({ dream, height, radius = 0, big, shade = true }) => {
   const a = window.nylaCoach.areaOf(dream.area);
   const img = dream.image && dream.image.ref;
+  const [c1, c2, c3] = a.deep;
   return (
-    <div style={{ position: 'relative', height, borderRadius: radius, overflow: 'hidden',
-      background: img ? `${C.secondaryBg} center/cover no-repeat url("${img.replace(/"/g, '%22')}")` : `radial-gradient(120% 90% at 20% 10%, ${a.wash[0]}${_dk ? '30' : ''}, transparent 60%), radial-gradient(100% 100% at 90% 100%, ${a.wash[1]}${_dk ? '26' : ''}, transparent 65%), ${_dk ? '#2a1e2a' : '#fbf4f6'}` }}>
-      {!img && <div aria-hidden="true" style={{ position: 'absolute', right: big ? 28 : 14, bottom: big ? -18 : -14, fontFamily: coachSerif, fontSize: big ? 190 : 120, color: a.ink, opacity: _dk ? .22 : .16, lineHeight: 1 }}>{a.glyph}</div>}
-      <div style={{ position: 'absolute', inset: 0, background: img ? 'linear-gradient(180deg, rgba(20,8,16,.05) 40%, rgba(20,8,16,.45))' : 'none' }}/>
+    <div style={{ position: 'relative', height, borderRadius: radius, overflow: 'hidden', background: COACH_PLUM }}>
+      <div className="coach-art" style={{ position: 'absolute', inset: 0,
+        background: img ? `center/cover no-repeat url("${img.replace(/"/g, '%22')}")`
+          : `radial-gradient(70% 80% at 18% 18%, ${c1}, transparent 70%), radial-gradient(45% 55% at 86% 24%, ${c3}99, transparent 70%), radial-gradient(80% 90% at 60% 100%, ${c2}, transparent 70%), ${COACH_PLUM}` }}/>
+      {!img && <>
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundImage: COACH_STARS, opacity: .8 }}/>
+        <div aria-hidden="true" style={{ position: 'absolute', right: big ? 40 : 18, top: big ? 26 : 18, fontSize: big ? 96 : 64, lineHeight: 1, filter: 'drop-shadow(0 10px 24px rgba(0,0,0,.25))', transform: 'rotate(-8deg)' }}>{a.emoji}</div>
+      </>}
+      <div aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundImage: COACH_GRAIN, mixBlendMode: 'overlay', opacity: .4 }}/>
+      {shade && <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(26,8,28,0) 30%, rgba(26,8,28,.35) 58%, rgba(26,8,28,.86) 100%)' }}/>}
     </div>
   );
 };
 
-const DreamCard = ({ dream, goals, tasks, onOpen }) => {
+const dreamGlass = { background: 'rgba(255,255,255,.14)', border: '0.5px solid rgba(255,255,255,.3)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', color: COACH_INK_ON_DARK };
+
+// Vision-board card: the art fills it, the words sit on the art.
+const DreamCard = ({ dream, goals, tasks, onOpen, star }) => {
   const NC = window.nylaCoach;
   const a = NC.areaOf(dream.area);
   const pct = dreamProgressOf(dream, goals, tasks);
   const hasRoadmap = NC.dreamGoals(dream, goals).length > 0;
   const real = dream.status === 'real';
+  const isMobile = useIsMobile();
+  const h = star ? (isMobile ? 400 : 420) : (isMobile ? 360 : 380);
   return (
     <div className="coach-card" role="button" tabIndex={0} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
       aria-label={`${dream.title}, ${pct}% there`}
-      style={{ cursor: 'pointer', borderRadius: 22, overflow: 'hidden', background: C.card, display: 'flex', flexDirection: 'column',
-        border: real ? '1.5px solid transparent' : `0.5px solid ${C.border}`, ...(real ? { background: `linear-gradient(${C.card},${C.card}) padding-box, ${coachHalo()} border-box` } : {}),
-        boxShadow: '0 1px 2px rgba(64,24,40,.04), 0 8px 24px rgba(64,24,40,.06)' }}>
-      <div style={{ position: 'relative' }}>
-        <DreamArt dream={dream} height={156}/>
-        <span style={{ position: 'absolute', top: 12, left: 12, padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600, letterSpacing: .2,
-          background: 'rgba(255,252,253,.86)', color: a.ink, backdropFilter: 'blur(6px)' }}>{a.glyph} {a.label}</span>
-        {real && <span style={{ position: 'absolute', top: 12, right: 12, padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 700, background: COACH_GOLD, color: '#fff' }}>Real ✦</span>}
+      style={{ position: 'relative', cursor: 'pointer', borderRadius: 26, overflow: 'hidden', height: h, gridColumn: star && !isMobile ? 'span 2' : undefined,
+        boxShadow: real ? `0 0 0 1.5px ${COACH_GOLD_LIT}, 0 14px 36px rgba(43,16,48,.2)` : '0 14px 36px rgba(43,16,48,.16)' }}>
+      <DreamArt dream={dream} height={h} big={star}/>
+      <div style={{ position: 'absolute', top: 16, left: 16, right: 16, display: 'flex', gap: 6, alignItems: 'center' }}>
+        <span style={{ ...dreamGlass, padding: '5px 11px', borderRadius: 14, fontSize: 11.5, fontWeight: 600 }}>{a.emoji} {a.label}</span>
+        {star && <span style={{ padding: '5px 11px', borderRadius: 14, fontSize: 11, fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase', color: COACH_PLUM, background: `linear-gradient(135deg, #f4dcae, ${COACH_GOLD_LIT})` }}>✦ North Star</span>}
+        {real && <span style={{ marginLeft: 'auto', padding: '5px 11px', borderRadius: 14, fontSize: 11, fontWeight: 700, color: COACH_PLUM, background: COACH_GOLD_LIT }}>It's real ✦</span>}
       </div>
-      <div style={{ padding: '14px 16px 16px', display: 'flex', gap: 12, alignItems: 'flex-start', flex: 1 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: coachSerif, fontSize: 19, color: C.text, lineHeight: 1.2 }}>{dream.title}</div>
-          {dream.why && <div style={{ fontSize: 12.5, color: C.textLight, lineHeight: 1.5, marginTop: 5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{dream.why}</div>}
-          <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 8 }}>{dreamWhen(dream)}</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: star ? '0 26px 24px' : '0 20px 20px', color: COACH_INK_ON_DARK }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: coachSerif, fontSize: star ? (isMobile ? 30 : 38) : 24, lineHeight: 1.06, letterSpacing: -.3, textShadow: '0 2px 18px rgba(0,0,0,.25)' }}>{dream.title}</div>
+            {dream.why && <div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 8, color: '#f6e4ecdd', fontStyle: 'italic', display: '-webkit-box', WebkitLineClamp: star ? 3 : 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: 520 }}>“{dream.why}”</div>}
+            <div style={{ fontSize: 11.5, marginTop: 10, color: COACH_GOLD_LIT, letterSpacing: .6, textTransform: 'uppercase', fontWeight: 600 }}>{dreamWhen(dream)}</div>
+          </div>
+          <div style={{ ...dreamGlass, borderRadius: '50%', padding: 5 }}><CoachRing pct={pct} size={star ? 74 : 58} stroke={star ? 5 : 4} dark/></div>
         </div>
-        <CoachRing pct={pct} size={54}/>
+        {!hasRoadmap && !real && (
+          <button className="coach-press" onClick={e => { e.stopPropagation(); openPlanBuilder(dream.id); }} style={coachBtn('gold', { marginTop: 16, width: star ? 'auto' : '100%', justifyContent: 'center' })}>✦ Make it real</button>
+        )}
       </div>
-      {!hasRoadmap && !real && (
-        <div style={{ padding: '0 16px 16px' }}>
-          <button className="coach-press" onClick={e => { e.stopPropagation(); coachMakeItReal(dream); }} style={coachBtn('soft', { width: '100%', justifyContent: 'center' })}>✦ Make it real</button>
-        </div>
-      )}
     </div>
   );
 };
-
-const coachMakeItReal = dream => openCoach({
-  newThread: true, mode: 'strategist', send: true,
-  prompt: `Help me make this dream real: "${dream.title}" (dream id ${dream.id}). Interview me first: ask me 3 to 5 questions, one at a time, about where I am now, what it takes, and what's in the way. After my last answer, propose the milestones as roadmap buttons for this dream, with dates, and tell me this week's first step.`,
-});
 
 // Shrinks a photo to a small JPEG kept inside the dream (so it syncs).
 const dreamShrinkPhoto = file => new Promise((resolve, reject) => {
@@ -134,7 +141,7 @@ const DreamEditor = ({ initial, onClose, onSaved }) => {
       <input autoFocus value={f.title} onChange={e => set('title', e.target.value)} placeholder="Own a home with a garden studio" style={field} onKeyDown={e => { if (e.key === 'Enter') save(); }}/>
       {label('Area of life')}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        {NC.DREAM_AREAS.map(a => <CoachChip key={a.id} active={f.area === a.id} ink={a.ink} onClick={() => set('area', a.id)}>{a.glyph} {a.label}</CoachChip>)}
+        {NC.DREAM_AREAS.map(a => <CoachChip key={a.id} active={f.area === a.id} ink={a.ink} onClick={() => set('area', a.id)}>{a.emoji} {a.label}</CoachChip>)}
       </div>
       {label('Why it matters')}
       <textarea value={f.why} onChange={e => set('why', e.target.value)} rows={3} placeholder="What changes in your life when this is real?" style={{ ...field, resize: 'vertical', lineHeight: 1.5 }}/>
@@ -194,22 +201,21 @@ const DreamDetail = ({ dreamId, onClose, onEdit }) => {
     <Modal onClose={onClose} width={820}>
       <div style={{ borderRadius: 22, overflow: 'hidden' }}>
       <div style={{ position: 'relative' }}>
-        <DreamArt dream={dream} height={210} big/>
-        <span style={{ position: 'absolute', left: 16, top: 14, padding: '4px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600, background: 'rgba(255,252,253,.88)', color: a.ink }}>{a.glyph} {a.label}</span>
-        <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', right: 14, top: 12, width: 32, height: 32, borderRadius: '50%', border: 'none', cursor: 'pointer', background: 'rgba(255,252,253,.88)', color: C.text, fontSize: 14 }}>✕</button>
+        <DreamArt dream={dream} height={280} big/>
+        <span style={{ ...dreamGlass, position: 'absolute', left: 22, top: 18, padding: '5px 11px', borderRadius: 14, fontSize: 11.5, fontWeight: 600 }}>{a.emoji} {a.label}</span>
+        <button onClick={onClose} aria-label="Close" style={{ ...dreamGlass, position: 'absolute', right: 16, top: 14, width: 34, height: 34, borderRadius: '50%', cursor: 'pointer', fontSize: 14 }}>✕</button>
+        <div style={{ position: 'absolute', left: 28, right: 28, bottom: 22, display: 'flex', alignItems: 'flex-end', gap: 18, color: COACH_INK_ON_DARK }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: coachSerif, fontSize: 38, lineHeight: 1.04, letterSpacing: -.4 }}>{dream.title}</div>
+            <div style={{ fontSize: 11.5, marginTop: 10, color: COACH_GOLD_LIT, letterSpacing: .8, textTransform: 'uppercase', fontWeight: 600 }}>{dreamWhen(dream)} · {dream.status === 'real' ? 'Made real' : dream.status}</div>
+          </div>
+          <div style={{ ...dreamGlass, borderRadius: '50%', padding: 6 }}><CoachRing pct={pct} size={92} stroke={6} sub="there" dark/></div>
+        </div>
       </div>
       <div style={{ padding: '0 28px 28px' }}>
-      <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start', marginTop: 18, flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: 240 }}>
-          <div style={{ fontFamily: coachSerif, fontSize: 30, color: C.text, lineHeight: 1.12 }}>{dream.title}</div>
-          <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 6 }}>{dreamWhen(dream)} · {dream.status === 'real' ? 'Real' : dream.status[0].toUpperCase() + dream.status.slice(1)}</div>
-          {dream.why && <div style={{ marginTop: 12, padding: '12px 14px', borderRadius: 14, background: `${C.lavender}30`, fontSize: 13.5, color: C.text, lineHeight: 1.6, fontStyle: 'italic' }}>{dream.why}</div>}
-        </div>
-        <CoachRing pct={pct} size={96} stroke={6} sub="there"/>
-      </div>
-
+      {dream.why && <div style={{ marginTop: 22, paddingLeft: 16, borderLeft: `2px solid ${COACH_GOLD}`, fontFamily: coachSerif, fontSize: 18, color: C.text, lineHeight: 1.5, fontStyle: 'italic' }}>“{dream.why}”</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 18 }}>
-        {dream.status !== 'real' && <button className="coach-press" onClick={() => { onClose(); coachMakeItReal(dream); }} style={coachBtn('primary')}>✦ Make it real</button>}
+        {dream.status !== 'real' && <button className="coach-press" onClick={() => { onClose(); openPlanBuilder(dream.id); }} style={coachBtn('primary')}>✦ Make it real</button>}
         <button className="coach-press" onClick={() => { onClose(); openCoach({ newThread: true, prompt: `About my dream "${dream.title}": ` }); }} style={coachBtn('soft')}>Ask the Coach</button>
         <button onClick={() => onEdit(dream)} style={coachBtn('quiet')}>Edit</button>
         {dream.status !== 'real'
@@ -270,9 +276,14 @@ const DreamVault = () => {
   const dreams = NC.loadDreams();
   const goals = NC.read(NC.KEYS.goals, []);
   const tasks = NC.read(NC.KEYS.tasks, []);
+  const pctOf = d => dreamProgressOf(d, goals, tasks);
   const shown = dreams.filter(d => area === 'all' || d.area === area);
   const real = dreams.filter(d => d.status === 'real').length;
-  const moving = dreams.filter(d => d.status !== 'real' && dreamProgressOf(d, goals, tasks) > 0).length;
+  const moving = dreams.filter(d => d.status !== 'real' && pctOf(d) > 0).length;
+  // The North Star: the dream with the most life in it right now (active and moving, then soonest).
+  const star = area === 'all' && shown.length > 1 ? [...shown].filter(d => d.status !== 'real')
+    .sort((a, b) => (b.status === 'active') - (a.status === 'active') || pctOf(b) - pctOf(a) || (a.targetDate || '9').localeCompare(b.targetDate || '9'))[0] : null;
+  const rest = shown.filter(d => !star || d.id !== star.id);
   const blueprint = (NC.read('nylaos_blueprint', []) || []).filter(p => p && p.script && p.script.trim());
   const pillarArea = { Wealth: 'life', Health: 'wellness', Relationships: 'relationships', Career: 'business', Spirituality: 'life', Lifestyle: 'life', Education: 'school', Creativity: 'life' };
   const fromBlueprint = () => {
@@ -281,45 +292,43 @@ const DreamVault = () => {
   };
 
   return (
-    <div className="fade-in" style={{ maxWidth: 1180 }}>
+    <div className="fade-in" style={{ maxWidth: 1240 }}>
       <CoachStyles/>
-      <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 24, padding: isMobile ? '22px 20px' : '28px 32px', marginBottom: 18,
-        background: `radial-gradient(90% 140% at 0% 0%, ${C.pink}55, transparent 60%), radial-gradient(80% 120% at 100% 100%, ${C.lavender}55, transparent 60%), ${C.card}`, border: `0.5px solid ${C.border}` }}>
-        <div aria-hidden="true" style={{ position: 'absolute', right: -60, top: -60, width: 220, height: 220, borderRadius: '50%', padding: 1.5, background: coachHalo(), opacity: .5 }}>
-          <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: 'transparent', boxShadow: `inset 0 0 0 200px ${C.card}cc` }}/>
-        </div>
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontSize: 11, letterSpacing: 1.4, textTransform: 'uppercase', color: COACH_GOLD, fontWeight: 700 }}>Dream Vault</div>
-            <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 28 : 36, color: C.text, lineHeight: 1.1, marginTop: 6 }}>The life you're building</div>
-            <div style={{ fontSize: 13, color: C.textLight, marginTop: 6 }}>
-              {dreams.length ? `${dreams.length} dream${dreams.length === 1 ? '' : 's'} · ${moving} in motion · ${real} real` : 'Name what you want. Your Coach will help you get there.'}
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className="coach-press" onClick={() => openCoach({ newThread: true, mode: 'strategist', send: true, prompt: 'Look at my Dream Vault. Which dream should get my energy this month, and what am I avoiding?' })} style={coachBtn('soft')}>Ask the Coach</button>
-            <button className="coach-press" onClick={() => setEditing({})} style={coachBtn('primary')}>＋ New dream</button>
-          </div>
-        </div>
-      </div>
+      <CoachHero eyebrow="✦ Dream Vault" title="The life you're" accent="building."
+        sub="Every dream here gets a real plan. Tap one to see its roadmap, or let your Coach make it real."
+        right={<>
+          <button className="coach-press" onClick={() => openCoach({ newThread: true, mode: 'strategist', send: true, prompt: 'Look at my Dream Vault. Which dream should get my energy this month, and what am I avoiding?' })} style={coachBtn('glass')}>Ask the Coach</button>
+          <button className="coach-press" onClick={() => setEditing({})} style={coachBtn('gold')}>＋ New dream</button>
+        </>}>
+        {dreams.length > 0 && <CoachStats items={[{ value: dreams.length, label: dreams.length === 1 ? 'Dream' : 'Dreams' }, { value: moving, label: 'In motion' }, { value: real, label: 'Made real' }]}/>}
+      </CoachHero>
 
-      <div className="no-scrollbar" style={{ display: 'flex', gap: 6, overflowX: 'auto', marginBottom: 16, paddingBottom: 2 }}>
-        <CoachChip active={area === 'all'} onClick={() => setArea('all')}>All</CoachChip>
-        {NC.DREAM_AREAS.map(a => <CoachChip key={a.id} ink={a.ink} active={area === a.id} onClick={() => setArea(a.id)}>{a.glyph} {a.label}</CoachChip>)}
+      <div className="no-scrollbar" style={{ display: 'flex', gap: 7, overflowX: 'auto', marginBottom: 18, paddingBottom: 2 }}>
+        <CoachChip active={area === 'all'} onClick={() => setArea('all')}>✦ All</CoachChip>
+        {NC.DREAM_AREAS.map(a => <CoachChip key={a.id} ink={a.ink} active={area === a.id} onClick={() => setArea(a.id)}>{a.emoji} {a.label}</CoachChip>)}
       </div>
 
       {dreams.length === 0 ? (
-        <EmptyState icon="✦" title="Your vault is waiting" text="Add a dream for any part of your life: business, school, wellness, love, travel. Each one gets a plan you can actually follow."
-          action={<div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="coach-press" onClick={() => setEditing({})} style={coachBtn('primary')}>Add your first dream</button>
-            {blueprint.length > 0 && <button className="coach-press" onClick={fromBlueprint} style={coachBtn('soft')}>Start from my Dream Life Blueprint</button>}
-          </div>}/>
+        <CoachNight sky="evening" style={{ padding: isMobile ? '40px 22px' : '56px 40px', textAlign: 'center' }}>
+          <div style={{ fontSize: 46 }}>🌙✨</div>
+          <div style={{ fontFamily: coachSerif, fontSize: 30, marginTop: 10 }}>Your vault is waiting</div>
+          <div style={{ fontSize: 14, color: '#f3dbe6cc', maxWidth: 420, margin: '10px auto 0', lineHeight: 1.6 }}>Name a dream for any part of your life: business, school, wellness, love, travel. Each one gets a plan you can actually follow.</div>
+          <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 22 }}>
+            <button className="coach-press" onClick={() => setEditing({})} style={coachBtn('gold')}>✦ Add your first dream</button>
+            {blueprint.length > 0 && <button className="coach-press" onClick={fromBlueprint} style={coachBtn('glass')}>Start from my Dream Life Blueprint</button>}
+          </div>
+        </CoachNight>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0,1fr)' : 'repeat(auto-fill, minmax(260px, 1fr))', gap: 16 }}>
-          {shown.map(d => <DreamCard key={d.id} dream={d} goals={goals} tasks={tasks} onOpen={() => setOpenId(d.id)}/>)}
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0,1fr)' : 'repeat(auto-fill, minmax(280px, 1fr))', gap: 18 }}>
+          {star && <DreamCard key={star.id} dream={star} goals={goals} tasks={tasks} star onOpen={() => setOpenId(star.id)}/>}
+          {rest.map(d => <DreamCard key={d.id} dream={d} goals={goals} tasks={tasks} onOpen={() => setOpenId(d.id)}/>)}
           <button className="coach-card coach-press" onClick={() => setEditing({ area: area === 'all' ? 'life' : area })}
-            style={{ minHeight: 220, borderRadius: 22, border: `1px dashed ${C.border}`, background: 'transparent', cursor: 'pointer', color: C.textLight, fontFamily: 'inherit', display: 'grid', placeItems: 'center' }}>
-            <div><div style={{ fontFamily: coachSerif, fontSize: 30, color: C.rose }}>＋</div><div style={{ fontSize: 13 }}>Add a dream</div></div>
+            style={{ minHeight: isMobile ? 160 : 380, borderRadius: 26, border: `1.5px dashed ${COACH_GOLD}88`, background: `radial-gradient(80% 60% at 50% 40%, ${C.pinkLight}, transparent 75%)`, cursor: 'pointer', color: C.textLight, fontFamily: 'inherit', display: 'grid', placeItems: 'center' }}>
+            <div>
+              <div style={{ width: 58, height: 58, margin: '0 auto', borderRadius: '50%', display: 'grid', placeItems: 'center', fontFamily: coachSerif, fontSize: 28, color: COACH_PLUM, background: `linear-gradient(135deg, #f4dcae, ${COACH_GOLD_LIT})`, boxShadow: `0 10px 26px ${COACH_GOLD_LIT}55` }}>＋</div>
+              <div style={{ fontFamily: coachSerif, fontSize: 19, color: C.text, marginTop: 12 }}>Dream bigger</div>
+              <div style={{ fontSize: 12.5, marginTop: 3 }}>Add a dream to the vault</div>
+            </div>
           </button>
         </div>
       )}
