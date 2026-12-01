@@ -225,6 +225,7 @@
 <script type="text/nyla-jsx" src="js/school.jsx"></script>
 <script type="text/nyla-jsx" src="js/learning.jsx"></script>
 <script type="text/nyla-jsx" src="js/wellness.jsx"></script>
+<script type="text/nyla-jsx" src="js/space.jsx"></script>
 <!-- Every text/nyla-jsx script (the modules above and the main script below) is run by js/boot.js:
      translated once with Babel (preset react only, plus flow-strip-types, so the rest stays modern
      JavaScript), saved on the device, and reused on every later open until the file changes. Babel's
@@ -1193,7 +1194,7 @@ const NAV = [
   { id:'period',     label:'Period',     sub:['Cycle Overview','Daily Log','History','Learn'] },
   { id:'ideas',      label:'Ideas',      sub:[] },
   { id:'notebook',   label:'Notebook',   sub:[] },
-  { id:'vault',      label:'Second Brain', sub:['Browse','Search','In AI Context','Settings'] },
+  { id:'vault',      label:'Second Brain', sub:['Browse','Space','Search','In AI Context','Settings'] },
   { id:'goals',      label:'Goals',      sub:['Overview','Yearly','Quarterly','Monthly','Dream Life','Recently Deleted'] },
   { id:'cosmic',     label:'Cosmic',     sub:['Overview','Timing','Financial Astrology','Astrology','Human Design','Numerology','Matrix of Destiny','Astrocartography'] },
   { id:'agents',     label:'AI Agents',  sub:['My Agents'] },
@@ -10497,6 +10498,8 @@ const SecondBrainPanel = ({ sub }) => {
   );
 
   /* ── Search ─────────────────────────────────────────────────── */
+  if (sub === 'Space') return <SecondBrainSpace/>;
+
   if (sub === 'Search') {
     return (
       <div>
