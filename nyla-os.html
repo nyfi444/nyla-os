@@ -208,6 +208,15 @@
 <script type="text/nyla-jsx" src="js/safety-panel.jsx"></script>
 <script type="text/nyla-jsx" src="js/university.jsx"></script>
 <script type="text/nyla-jsx" src="js/books.jsx"></script>
+<script type="text/nyla-jsx" src="js/hubs-core.js"></script>
+<script type="text/nyla-jsx" src="js/network.jsx"></script>
+<script type="text/nyla-jsx" src="js/radar.jsx"></script>
+<script type="text/nyla-jsx" src="js/studio.jsx"></script>
+<script type="text/nyla-jsx" src="js/money.jsx"></script>
+<script type="text/nyla-jsx" src="js/brand-vault.jsx"></script>
+<script type="text/nyla-jsx" src="js/school.jsx"></script>
+<script type="text/nyla-jsx" src="js/learning.jsx"></script>
+<script type="text/nyla-jsx" src="js/wellness.jsx"></script>
 <!-- Every text/nyla-jsx script (the modules above and the main script below) is run by js/boot.js:
      translated once with Babel (preset react only, plus flow-strip-types, so the rest stays modern
      JavaScript), saved on the device, and reused on every later open until the file changes. Babel's
@@ -1593,6 +1602,14 @@ const NAV = [
   { id:'goals',      label:'Goals',      sub:['Overview','Yearly','Quarterly','Monthly','Dream Life','Recently Deleted'] },
   { id:'cosmic',     label:'Cosmic',     sub:['Overview','Timing','Financial Astrology','Astrology','Human Design','Numerology','Matrix of Destiny','Astrocartography'] },
   { id:'agents',     label:'AI Agents',  sub:['My Agents'] },
+  { id:'people',     label:'People & Network', sub:['Everyone','Network','Reach Out','Birthdays'] },
+  { id:'radar',      label:'Opportunity Radar', sub:['Radar','Deadlines','Archive'] },
+  { id:'studio',     label:'Content Studio', sub:['Overview','Shows','Repurpose','Content Calendar','Pipeline','Ideas & Hashtags','Accounts','Analytics','Brand Deals','Recently Deleted'] },
+  { id:'money',      label:'Money',      sub:['Overview','Income','Expenses','Goals & Runway'] },
+  { id:'brand',      label:'Brand Vault', sub:[] },
+  { id:'school',     label:'School',     sub:['Overview','Classes','Assignments & Exams','GPA','Syllabus','Semester HQ'] },
+  { id:'learning',   label:'Learning Library', sub:['Overview','Books','Courses & More','Takeaways'] },
+  { id:'wellness',   label:'Wellness & Rituals', sub:['Today','Rituals','Trends'] },
   { id:'settings',   label:'Settings',   sub:['Profile','AI Connection','Chat History','Appearance','Customize Names','Notifications','Backup & Restore'] },
 ];
 // Apply custom names
@@ -1825,6 +1842,13 @@ const icons = {
   settings:      `<circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/>`,
   goals:         `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`,
   reflect:       `<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/><path d="M5 16l.6 1.4 1.4.6-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/>`,
+  radar:         `<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><line x1="12" y1="12" x2="18.5" y2="5.5"/><circle cx="12" cy="12" r="1"/>`,
+  studio:        `<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0"/><line x1="12" y1="17" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>`,
+  money:         `<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>`,
+  brand:         `<path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 14.4 7.2 16.9l.9-5.4L4.2 7.7l5.4-.8z"/><path d="M5 21h14"/>`,
+  school:        `<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>`,
+  learning:      `<path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>`,
+  wellness:      `<path d="M12 22c4.97-3.2 8-6.9 8-11a4.5 4.5 0 00-8-2.8A4.5 4.5 0 004 11c0 4.1 3.03 7.8 8 11z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>`,
   people:        `<path d="M12 21s-7-4.35-9.33-8.5A5.2 5.2 0 0112 6.6a5.2 5.2 0 019.33 5.9C19 16.65 12 21 12 21z"/>`,
   search:        `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`,
   check:         `<polyline points="20 6 9 17 4 12"/>`,
@@ -2262,9 +2286,12 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
 // (nylaos_courses, nylaos_assignments…) are kept untouched, and the University
 // components are still in this file but nothing can open them.
 // People, Social Media and Reflect (Close the Day, Weekly Review, Patterns) were removed from the nav
-// on Oct 13, 2026, at Nyla's request, the same way University was: their data keys stay untouched and
-// their components are still in this file, but nothing opens them.
-const NAV_GROUPS = [['home','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['period','cosmic'], ['agents']];
+// on Oct 13, 2026, at Nyla's request, the same way University was: their data keys stay untouched.
+// Reflect is still unrouted from the nav. People, Social Media (inside Content Studio) and University
+// (inside School, js/university.jsx) are back as of Nov 30, 2026.
+// Nov 30, 2026: People came back as People & Network, and Social Media came back inside Content
+// Studio, alongside six new hubs (each its own js/*.jsx file; see js/hubs-core.js).
+const NAV_GROUPS = [['home','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['people','radar','studio','money','brand'], ['school','learning'], ['wellness','period','cosmic'], ['agents']];
 
 // Little counts beside sub-pages, so you can see what's waiting without clicking.
 const navBadge = (navId, sub) => {
@@ -2285,7 +2312,7 @@ const navBadge = (navId, sub) => {
       if (sub==='Shopping List') { const n = JSON.parse(localStorage.getItem('nylaos_shopping_list')||'[]').filter(i=>!i.done).length; return n ? { n } : null; }
       if (sub==='Habits') { const hs = JSON.parse(localStorage.getItem('nylaos_habits')||'null') || DEFAULT_HABITS.map((h,i)=>({id:i+1})); const log = JSON.parse(localStorage.getItem('nylaos_habit_log')||'{}'); const left = hs.filter(h=>!log[`${h.id}_${today}`]).length; return left ? { n:left, label:'left' } : null; }
     }
-    if (navId==='social' && sub==='Pipeline') { const n = JSON.parse(localStorage.getItem('nylaos_social_content')||'[]').filter(c=>c.status!=='Posted' && c.status!=='Idea').length; return n ? { n } : null; }
+    if ((navId==='social'||navId==='studio') && sub==='Pipeline') { const n = JSON.parse(localStorage.getItem('nylaos_social_content')||'[]').filter(c=>c.status!=='Posted' && c.status!=='Idea').length; return n ? { n } : null; }
   } catch(e) {}
   return null;
 };
@@ -3261,7 +3288,7 @@ const TrashPanel = ({ type, onRestoreBusiness, onRestore }) => {
     refresh();
   };
   const handleDelete = id => { permanentDelete(id); refresh(); };
-  const typeLabel = { Person:'Person', task:'Task', goal:'Goal', business:'Business', notebook_page:'Note', idea:'Idea', calendar_event:'Calendar Event', course:'Course', assignment:'Assignment', habit:'Habit', bucket_item:'Bucket List Item', project:'Project', social_account:'Social Account', social_content:'Content Item', book:'Book' };
+  const typeLabel = { Person:'Person', task:'Task', goal:'Goal', business:'Business', notebook_page:'Note', idea:'Idea', calendar_event:'Calendar Event', course:'Course', assignment:'Assignment', habit:'Habit', bucket_item:'Bucket List Item', project:'Project', social_account:'Social Account', social_content:'Content Item', studio_episode:'Episode', book:'Book' };
   return (
     <div className="fade-in" style={{ maxWidth:620 }}>
       <PageTitle>Recently Deleted</PageTitle>
@@ -10993,6 +11020,23 @@ const SecondBrainPanel = ({ sub }) => {
 };
 
 /* ── Router ─────────────────────────────────────────────────────── */
+// Hub pages live in their own files. If one failed to load (boot.js skips a broken
+// file), its page says so instead of taking the whole app down.
+const HubView = ({ name, sub }) => {
+  const all = {
+    NetworkPage:   typeof NetworkPage   !== 'undefined' ? NetworkPage   : null,
+    RadarPanel:    typeof RadarPanel    !== 'undefined' ? RadarPanel    : null,
+    StudioPanel:   typeof StudioPanel   !== 'undefined' ? StudioPanel   : null,
+    MoneyPanel:    typeof MoneyPanel    !== 'undefined' ? MoneyPanel    : null,
+    BrandVault:    typeof BrandVault    !== 'undefined' ? BrandVault    : null,
+    SchoolPanel:   typeof SchoolPanel   !== 'undefined' ? SchoolPanel   : null,
+    LearningPanel: typeof LearningPanel !== 'undefined' ? LearningPanel : null,
+    WellnessPanel: typeof WellnessPanel !== 'undefined' ? WellnessPanel : null,
+  };
+  const Comp = all[name];
+  if (typeof Comp !== 'function') return <EmptyState icon="🌷" title="This page didn’t load" text="Reload Nyla OS. If it keeps happening, this hub’s file has a problem." />;
+  return <Comp sub={sub} />;
+};
 const MainContent = ({ navId, sub, rev=0 }) => (
   <div key={`${navId}__${sub}${navId==='notebook'||navId==='agents'?'':`__${rev}`}`} className={`fade-in page-${navId}`} style={navId==='notebook'?{ height:'100%' }:undefined}>
     {navId==='home'       && (sub==='Overview'?<HomeOverview/>:sub==='Quick Notes'?<SimpleEditor sub="Quick Notes"/>:sub==='Voice Notes'?<VoiceNotes/>:sub==='Brain Dump'?<BrainDump/>:sub==='Year in Review'?<YearInReview/>:<FocusMode/>)}
@@ -11007,7 +11051,14 @@ const MainContent = ({ navId, sub, rev=0 }) => (
     {navId==='social'     && <SocialMediaPanel sub={sub} />}
     {navId==='cosmic'     && (sub==='Timing' ? <CosmicTiming/> : sub==='Financial Astrology' ? <MoneySkyPage/> : <CosmicPanel sub={sub} />)}
     {navId==='reflect'    && (sub==='Weekly Review' ? <WeeklyReview/> : sub==='Patterns' ? <PatternsPage/> : <CloseDayPage/>)}
-    {navId==='people'     && <PeoplePanel sub={sub} />}
+    {navId==='people'     && (sub==='Network' ? <HubView name="NetworkPage"/> : <PeoplePanel sub={sub} />)}
+    {navId==='radar'      && <HubView name="RadarPanel" sub={sub}/>}
+    {navId==='studio'     && <HubView name="StudioPanel" sub={sub}/>}
+    {navId==='money'      && <HubView name="MoneyPanel" sub={sub}/>}
+    {navId==='brand'      && <HubView name="BrandVault"/>}
+    {navId==='school'     && <HubView name="SchoolPanel" sub={sub}/>}
+    {navId==='learning'   && <HubView name="LearningPanel" sub={sub}/>}
+    {navId==='wellness'   && <HubView name="WellnessPanel" sub={sub}/>}
     {/* University was removed from the nav; UniversityPanel is kept in the file but not routed. */}
     {navId==='agents'     && <AgentsPanel />}
     {navId==='settings'   && <SettingsPanel sub={sub} />}
@@ -11068,6 +11119,7 @@ const buildAgentContext = (agentName = null) => {
     } catch(e) {}
 
     try { ctx += agentTaskContext(); } catch(e) {}
+    try { if (window.nylaHubContext) ctx += window.nylaHubContext(); } catch(e) {}
     ctx += '\n--- END CONTEXT ---\n';
     return ctx;
   } catch(e) { return ''; }
@@ -11734,6 +11786,10 @@ const App = () => {
   // Global cross-section navigation bridge (e.g. "Open Notebook Page" from an Idea Bank card)
   useEffect(() => {
     window._navigateTo = (nav, sub) => {
+      // Sections that now live inside a hub (Nov 30, 2026).
+      const ALIAS = { university:['school', { Dashboard:'Overview', Courses:'Classes', Assignments:'Assignments & Exams', 'GPA Calculator':'GPA', 'Upload Syllabus':'Syllabus' }],
+                      books:['learning', { 'My Library':'Books', Overview:'Books' }], social:['studio', {}] };
+      if (ALIAS[nav]) { const [to, map] = ALIAS[nav]; sub = map[sub] || sub; nav = to; }
       const item = NAV.find(n=>n.id===nav);
       if (!item) return; // e.g. an old link to the removed Business section
       setActiveNav(nav); setActiveSub(sub && item.sub.includes(sub) ? sub : (item.sub[0]||''));
