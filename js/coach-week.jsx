@@ -137,7 +137,7 @@ const CoachWeek = () => {
                 <span style={{ fontSize: 10.5, letterSpacing: 1.4, textTransform: 'uppercase', color: isToday ? C.rose : C.textMuted, fontWeight: 700 }}>{range === 'week' ? weekDayName(k) : 'Week of'}</span>
                 
               </div>
-              <div style={{ fontFamily: coachSerif, fontSize: 30, color: C.text, lineHeight: 1 }}>{range === 'week' ? weekDayNum(k) : weekPretty(k).replace(/^\w+, /, '')}</div>
+              <div style={{ fontFamily: coachSerif, fontSize: 22, color: C.text, lineHeight: 1 }}>{range === 'week' ? weekDayNum(k) : weekPretty(k).replace(/^\w+, /, '')}</div>
               {sky[k] && <div style={{ fontSize: 10.5, color: C.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sky[k].text.split(',')[0].replace(/^\S+\s/, '')}</div>}
               {c && <span style={{ alignSelf: 'flex-start', fontSize: 10.5, padding: '3px 8px', borderRadius: 10, background: `${c.color}1f`, color: c.color, fontWeight: 700 }}>{c.phase}</span>}
               {t ? <div style={{ marginTop: 4, padding: '8px 10px', borderRadius: 12, background: `${COACH_GOLD}14`, fontSize: 12.5, color: C.text, lineHeight: 1.35 }}><b>{t.theme}</b>{t.note && <div style={{ fontSize: 11.5, color: C.textLight, marginTop: 3, fontWeight: 400 }}>{t.note}</div>}</div>
@@ -151,7 +151,7 @@ const CoachWeek = () => {
       {busy && (
         <div className="coach-rise" style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 22, padding: '18px 22px', borderRadius: 20, background: C.card, border: `0.5px solid ${C.border}` }}>
           <CoachOrb size={36} busy/>
-          <div style={{ fontSize: 14, color: C.textLight }}>Weighing deadlines, classes, every venture{profile.cycleOn ? ', your cycle' : ''}{profile.cosmicOn ? ', the sky' : ''}…</div>
+          <div style={{ fontSize: 13, color: C.textLight }}>Weighing deadlines, classes, every venture{profile.cycleOn ? ', your cycle' : ''}{profile.cosmicOn ? ', the sky' : ''}…</div>
         </div>
       )}
 
@@ -160,7 +160,7 @@ const CoachWeek = () => {
           {res.strategy && (
             <div style={{ marginTop: 24, padding: '22px 26px', borderRadius: 16, background: C.card, borderLeft: `2px solid ${C.rose}`, border: `0.5px solid ${C.border}` }}>
               <div style={{ fontSize: 10.5, letterSpacing: 1.8, textTransform: 'uppercase', color: COACH_GOLD, fontWeight: 700 }}>The strategy</div>
-              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 19 : 22, color: C.text, lineHeight: 1.45, marginTop: 8, fontStyle: 'italic' }}>{res.strategy}</div>
+              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 14 : 16, color: C.text, lineHeight: 1.45, marginTop: 8, fontStyle: 'italic' }}>{res.strategy}</div>
               {res.protect.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 14 }}>{res.protect.map((p, i) => <span key={i} style={{ fontSize: 12, padding: '5px 11px', borderRadius: 12, background: `${C.lavender}40`, color: C.text }}>{p}</span>)}</div>}
             </div>
           )}
@@ -169,13 +169,13 @@ const CoachWeek = () => {
             right={res.moves.length > 0 && (undo
               ? <button className="coach-press" onClick={() => { undo(); setUndo(null); toast('Moves taken back', 'info', 1500); }} style={coachBtn('quiet')}>Undo</button>
               : <button className="coach-press" onClick={apply} disabled={!chosen} style={coachBtn('primary', { opacity: chosen ? 1 : .5 })}>Apply {chosen} move{chosen === 1 ? '' : 's'}</button>)}>
-            {res.moves.length === 0 ? <div style={{ fontSize: 14, color: C.textLight }}>Your Coach would leave your tasks where they are. The themes above are the plan.</div> : (
+            {res.moves.length === 0 ? <div style={{ fontSize: 13, color: C.textLight }}>Your Coach would leave your tasks where they are. The themes above are the plan.</div> : (
               <div style={{ display: 'grid', gap: 8 }}>
                 {res.moves.map((m, i) => (
                   <label key={m.taskId} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', borderRadius: 16, background: C.card, border: `0.5px solid ${pick[i] ? COACH_GOLD + '88' : C.border}`, cursor: undo ? 'default' : 'pointer', opacity: pick[i] ? 1 : .55 }}>
                     <input type="checkbox" checked={!!pick[i]} disabled={!!undo} onChange={() => setPick(p => p.map((v, j) => (j === i ? !v : v)))} style={{ width: 18, height: 18, accentColor: C.rose }}/>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14.5, color: C.text }}>{m.text}{m.venture && <span style={{ marginLeft: 8, fontSize: 11, padding: '2px 8px', borderRadius: 10, background: `${C.accent}18`, color: C.accent, fontWeight: 600 }}>{m.venture}</span>}</div>
+                      <div style={{ fontSize: 13, color: C.text }}>{m.text}{m.venture && <span style={{ marginLeft: 8, fontSize: 11, padding: '2px 8px', borderRadius: 10, background: `${C.accent}18`, color: C.accent, fontWeight: 600 }}>{m.venture}</span>}</div>
                       {m.why && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 3, fontStyle: 'italic' }}>{m.why}</div>}
                     </div>
                     <div style={{ textAlign: 'right', fontSize: 12.5, whiteSpace: 'nowrap' }}>

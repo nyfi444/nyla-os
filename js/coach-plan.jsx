@@ -69,7 +69,7 @@ const PlanBuilder = ({ dreamId, onClose }) => {
   };
 
   if (!dream) return null;
-  const glassInput = { width: '100%', boxSizing: 'border-box', padding: '16px 18px', borderRadius: 18, border: '0.5px solid rgba(60,30,40,.14)', background: 'rgba(60,30,40,.04)', color: C.text, fontFamily: 'inherit', fontSize: 16, lineHeight: 1.55, outline: 'none', resize: 'none' };
+  const glassInput = { width: '100%', boxSizing: 'border-box', padding: '16px 18px', borderRadius: 18, border: '0.5px solid rgba(60,30,40,.14)', background: 'rgba(60,30,40,.04)', color: C.text, fontFamily: 'inherit', fontSize: 13, lineHeight: 1.55, outline: 'none', resize: 'none' };
   const a = NC.areaOf(dream.area);
 
   return (
@@ -81,7 +81,7 @@ const PlanBuilder = ({ dreamId, onClose }) => {
             <CoachOrb size={40} busy={stage === 'asking' || stage === 'building'}/>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 10.5, letterSpacing: 2, textTransform: 'uppercase', color: COACH_GOLD_LIT, fontWeight: 700 }}>Make it real</div>
-              <div style={{ fontFamily: coachSerif, fontSize: 19, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dream.title}</div>
+              <div style={{ fontFamily: coachSerif, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{dream.title}</div>
             </div>
             <button onClick={onClose} aria-label="Close" className="coach-press" style={coachBtn('glass', { width: 38, padding: 0, justifyContent: 'center' })}>✕</button>
           </div>
@@ -89,16 +89,16 @@ const PlanBuilder = ({ dreamId, onClose }) => {
           {(stage === 'asking' || stage === 'building') && (
             <div className="coach-rise" style={{ textAlign: 'center', paddingTop: isMobile ? 120 : 160 }}>
               <div style={{ display: 'inline-block' }}><CoachOrb size={84} busy/></div>
-              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 28 : 36, marginTop: 28 }}>{stage === 'asking' ? 'Getting to know this dream…' : <>Drafting your <span style={{ fontStyle: 'italic', color: C.rose }}>roadmap</span></>}</div>
-              <div key={line} className="coach-rise" style={{ fontSize: 14, color: C.textLight, marginTop: 12 }}>{PLAN_BUILD_LINES[line % PLAN_BUILD_LINES.length]}</div>
+              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 21 : 27, marginTop: 28 }}>{stage === 'asking' ? 'Getting to know this dream…' : <>Drafting your <span style={{ fontStyle: 'italic', color: C.rose }}>roadmap</span></>}</div>
+              <div key={line} className="coach-rise" style={{ fontSize: 13, color: C.textLight, marginTop: 12 }}>{PLAN_BUILD_LINES[line % PLAN_BUILD_LINES.length]}</div>
             </div>
           )}
 
           {stage === 'error' && (
             <div className="coach-rise" style={{ textAlign: 'center', paddingTop: 140 }}>
-              <div style={{ fontSize: 40 }}></div>
-              <div style={{ fontFamily: coachSerif, fontSize: 28, marginTop: 10 }}>That didn't come through</div>
-              <div style={{ fontSize: 14, color: C.textLight, marginTop: 8, maxWidth: 420, marginInline: 'auto', lineHeight: 1.55 }}>{err}</div>
+              <div style={{ fontSize: 30 }}></div>
+              <div style={{ fontFamily: coachSerif, fontSize: 21, marginTop: 10 }}>That didn't come through</div>
+              <div style={{ fontSize: 13, color: C.textLight, marginTop: 8, maxWidth: 420, marginInline: 'auto', lineHeight: 1.55 }}>{err}</div>
               <button className="coach-press" onClick={() => (qs.length ? build() : loadQuestions())} style={coachBtn('gold', { marginTop: 20 })}>Try again</button>
             </div>
           )}
@@ -109,7 +109,7 @@ const PlanBuilder = ({ dreamId, onClose }) => {
                 {qs.map((_, n) => <div key={n} style={{ height: 3, flex: 1, borderRadius: 2, background: n <= i ? C.rose : C.border, transition: 'background .4s' }}/>)}
               </div>
               <div style={{ fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: COACH_GOLD_LIT, fontWeight: 700 }}>Question {i + 1} of {qs.length}</div>
-              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 30 : 42, lineHeight: 1.12, letterSpacing: -.4, marginTop: 12 }}>{qs[i]}</div>
+              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 22 : 31, lineHeight: 1.12, letterSpacing: -.4, marginTop: 12 }}>{qs[i]}</div>
               <div style={{ position: 'relative', marginTop: 26 }}>
                 <textarea ref={inputRef} rows={4} value={answers[i]} placeholder="Say it how it is…" aria-label={qs[i]}
                   onChange={e => setAnswers(x => x.map((v, n) => (n === i ? e.target.value : v)))}
@@ -128,15 +128,15 @@ const PlanBuilder = ({ dreamId, onClose }) => {
 
           {stage === 'review' && roadmap && (
             <div className="coach-rise" style={{ paddingTop: 34 }}>
-              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 32 : 44, lineHeight: 1.06, letterSpacing: -.4 }}>Here's your <span style={{ fontStyle: 'italic', color: C.rose }}>path.</span></div>
-              {roadmap.summary && <div style={{ marginTop: 16, fontSize: 15.5, lineHeight: 1.65, color: C.text }}>{roadmap.summary}</div>}
+              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 24 : 33, lineHeight: 1.06, letterSpacing: -.4 }}>Here's your <span style={{ fontStyle: 'italic', color: C.rose }}>path.</span></div>
+              {roadmap.summary && <div style={{ marginTop: 16, fontSize: 13, lineHeight: 1.65, color: C.text }}>{roadmap.summary}</div>}
 
               {roadmap.firstStep && (
                 <div style={{ marginTop: 22, padding: 1.5, borderRadius: 20, background: coachHalo(150) }}>
                   <div style={{ borderRadius: 18.5, background: C.card, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
                     <div style={{ flex: 1, minWidth: 200 }}>
                       <div style={{ fontSize: 10.5, letterSpacing: 2, textTransform: 'uppercase', color: COACH_GOLD_LIT, fontWeight: 700 }}>Today's move</div>
-                      <div style={{ fontSize: 15.5, marginTop: 4 }}>{roadmap.firstStep}</div>
+                      <div style={{ fontSize: 13, marginTop: 4 }}>{roadmap.firstStep}</div>
                     </div>
                     <button className="coach-press" onClick={() => { NC.applyAction({ type: 'task', text: roadmap.firstStep, date: NC.dateKey(), dreamId }); toast('On today ', 'success', 1400); }} style={coachBtn('glass')}>Make it a task</button>
                   </div>
@@ -151,7 +151,7 @@ const PlanBuilder = ({ dreamId, onClose }) => {
                       <div style={{ position: 'absolute', left: -25, top: 15, width: 11, height: 11, borderRadius: '50%', background: n === roadmap.milestones.length - 1 ? C.text : C.rose }}/>
                       <div style={{ flex: 1 }}>
                         {m.date && <div style={{ fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase', color: COACH_GOLD_LIT, fontWeight: 600 }}>{planMonth(m.date)}</div>}
-                        <div style={{ fontFamily: coachSerif, fontSize: 19, lineHeight: 1.3, marginTop: 2 }}>{m.text}</div>
+                        <div style={{ fontFamily: coachSerif, fontSize: 14, lineHeight: 1.3, marginTop: 2 }}>{m.text}</div>
                       </div>
                       <PlanTick on={sel.milestones[n]} onClick={() => toggle('milestones', n)} label={`Include ${m.text}`}/>
                     </div>
@@ -164,10 +164,10 @@ const PlanBuilder = ({ dreamId, onClose }) => {
                   {roadmap.quarters.map((q, n) => (
                     <div key={n} style={{ ...planGlassCard, minWidth: 230, maxWidth: 260, flexShrink: 0, opacity: sel.quarters[n] ? 1 : .45 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <span style={{ fontFamily: coachSerif, fontSize: 22, color: COACH_GOLD_LIT }}>{q.period.replace('-', ' · ')}</span>
+                        <span style={{ fontFamily: coachSerif, fontSize: 16, color: COACH_GOLD_LIT }}>{q.period.replace('-', ' · ')}</span>
                         <PlanTick on={sel.quarters[n]} onClick={() => toggle('quarters', n)} label={`Include ${q.title}`}/>
                       </div>
-                      <div style={{ fontSize: 15, lineHeight: 1.4, marginTop: 8, fontWeight: 600 }}>{q.title}</div>
+                      <div style={{ fontSize: 13, lineHeight: 1.4, marginTop: 8, fontWeight: 600 }}>{q.title}</div>
                       {q.milestones.map((t, k) => <div key={k} style={{ fontSize: 12.5, color: C.textLight, marginTop: 6, lineHeight: 1.4 }}>· {t}</div>)}
                     </div>
                   ))}
@@ -179,7 +179,7 @@ const PlanBuilder = ({ dreamId, onClose }) => {
                   {roadmap.week.map((w, n) => (
                     <div key={n} style={{ ...planGlassCard, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 14, opacity: sel.week[n] ? 1 : .45 }}>
                       <div style={{ width: 54, flexShrink: 0, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', color: COACH_GOLD_LIT, fontWeight: 700, lineHeight: 1.3 }}>{planDay(w.date).replace(',', '\n')}</div>
-                      <div style={{ flex: 1, fontSize: 14.5, lineHeight: 1.45 }}>{w.text}</div>
+                      <div style={{ flex: 1, fontSize: 13, lineHeight: 1.45 }}>{w.text}</div>
                       <PlanTick on={sel.week[n]} onClick={() => toggle('week', n)} label={`Include ${w.text}`}/>
                     </div>
                   ))}
@@ -190,15 +190,15 @@ const PlanBuilder = ({ dreamId, onClose }) => {
                 <div style={{ display: 'grid', gridTemplateColumns: isMobile ? 'minmax(0,1fr)' : 'repeat(2, minmax(0,1fr))', gap: 10 }}>
                   {NP.NEEDS.filter(k => roadmap.needs[k].length).map(k => (
                     <div key={k} style={planGlassCard}>
-                      <div style={{ fontSize: 13, fontWeight: 700 }}><span style={{ fontSize: 20, marginRight: 6 }}>{PLAN_NEED_EMOJI[k]}</span>{NP.NEED_LABEL[k]}</div>
-                      {roadmap.needs[k].map((x, n) => <div key={n} style={{ fontSize: 13, marginTop: 8, lineHeight: 1.45 }}>{x.text}{x.note && <span style={{ color: C.textMuted }}> · {x.note}</span>}</div>)}
+                      <div style={{ fontSize: 12.5, fontWeight: 700 }}><span style={{ fontSize: 15, marginRight: 6 }}>{PLAN_NEED_EMOJI[k]}</span>{NP.NEED_LABEL[k]}</div>
+                      {roadmap.needs[k].map((x, n) => <div key={n} style={{ fontSize: 12.5, marginTop: 8, lineHeight: 1.45 }}>{x.text}{x.note && <span style={{ color: C.textMuted }}> · {x.note}</span>}</div>)}
                     </div>
                   ))}
                 </div>
               </>}
 
               {roadmap.risks.length > 0 && <>{planLabel('︎ Watch for')}
-                {roadmap.risks.map((r, n) => <div key={n} style={{ fontSize: 14, color: C.textLight, lineHeight: 1.55, marginBottom: 6 }}>— {r}</div>)}
+                {roadmap.risks.map((r, n) => <div key={n} style={{ fontSize: 13, color: C.textLight, lineHeight: 1.55, marginBottom: 6 }}>— {r}</div>)}
               </>}
             </div>
           )}
@@ -206,8 +206,8 @@ const PlanBuilder = ({ dreamId, onClose }) => {
           {stage === 'done' && result && (
             <div className="coach-rise" style={{ textAlign: 'center', paddingTop: isMobile ? 90 : 130 }}>
               <div style={{ display: 'inline-block' }}><CoachRing pct={100} size={110} stroke={3} label="Done"/></div>
-              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 32 : 44, marginTop: 22, lineHeight: 1.08 }}>It's in motion.</div>
-              <div style={{ fontSize: 15, color: C.textLight, marginTop: 12 }}>
+              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 24 : 33, marginTop: 22, lineHeight: 1.08 }}>It's in motion.</div>
+              <div style={{ fontSize: 13, color: C.textLight, marginTop: 12 }}>
                 {[result.counts.milestones && `${result.counts.milestones} milestone${result.counts.milestones === 1 ? '' : 's'}`, result.counts.goals && `${result.counts.goals} quarterly goal${result.counts.goals === 1 ? '' : 's'}`, result.counts.tasks && `${result.counts.tasks} step${result.counts.tasks === 1 ? '' : 's'} on your to-do list`].filter(Boolean).join(' · ')}
               </div>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginTop: 26, flexWrap: 'wrap' }}>
@@ -275,20 +275,20 @@ const CoachPlans = () => {
               <div style={{ position: 'relative', minHeight: isMobile ? 150 : 230 }}>
                 <div style={{ position: 'absolute', inset: 0 }}><DreamArt dream={d} height="100%" big={false}/></div>
                 <div style={{ position: 'absolute', left: 18, right: 18, bottom: 16, color: COACH_INK_ON_DARK, display: 'flex', alignItems: 'flex-end', gap: 10 }}>
-                  <div style={{ fontFamily: coachSerif, fontSize: 22, lineHeight: 1.1, flex: 1 }}>{d.title}</div>
+                  <div style={{ fontFamily: coachSerif, fontSize: 16, lineHeight: 1.1, flex: 1 }}>{d.title}</div>
                   <CoachRing pct={dreamProgressOf(d, goals, tasks)} size={50} dark/>
                 </div>
               </div>
               <div style={{ padding: '18px 22px' }}>
-                <div style={{ fontSize: 13.5, color: C.textLight, lineHeight: 1.6 }}>{p.roadmap.summary}</div>
+                <div style={{ fontSize: 12.5, color: C.textLight, lineHeight: 1.6 }}>{p.roadmap.summary}</div>
                 <div style={{ display: 'flex', gap: 18, marginTop: 14, flexWrap: 'wrap' }}>
                   {[[q.length, 'quarterly goals'], [open, 'open steps'], [(road && road.milestones || []).filter(m => m.done).length + '/' + ((road && road.milestones) || []).length, 'milestones']].map(([v, l]) => (
-                    <div key={l}><span style={{ fontFamily: coachSerif, fontSize: 22, color: C.rose }}>{v}</span> <span style={{ fontSize: 12, color: C.textMuted }}>{l}</span></div>
+                    <div key={l}><span style={{ fontFamily: coachSerif, fontSize: 16, color: C.rose }}>{v}</span> <span style={{ fontSize: 12, color: C.textMuted }}>{l}</span></div>
                   ))}
                 </div>
                 {nextMs.length > 0 && <div style={{ marginTop: 14 }}>
                   <div style={{ fontSize: 10.5, letterSpacing: 1.6, textTransform: 'uppercase', color: COACH_GOLD, fontWeight: 700 }}>Next up</div>
-                  {nextMs.map(m => <div key={m.id} style={{ fontSize: 13.5, color: C.text, marginTop: 6 }}>{m.text}{m.date && <span style={{ color: C.textMuted }}> · {planMonth(m.date)}</span>}</div>)}
+                  {nextMs.map(m => <div key={m.id} style={{ fontSize: 12.5, color: C.text, marginTop: 6 }}>{m.text}{m.date && <span style={{ color: C.textMuted }}> · {planMonth(m.date)}</span>}</div>)}
                 </div>}
                 {needs.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 14 }}>
                   {needs.map((x, n) => <span key={n} style={{ fontSize: 11.5, padding: '4px 10px', borderRadius: 12, background: C.pinkLight, color: C.textLight }}>{PLAN_NEED_EMOJI[x.k]} {x.text}</span>)}

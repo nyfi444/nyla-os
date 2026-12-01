@@ -77,10 +77,10 @@ const CoachHero = ({ eyebrow, title, accent, sub, right, children, compact }) =>
       <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, flexWrap: 'wrap' }}>
         <div style={{ minWidth: 0, flex: '1 1 360px' }}>
           {eyebrow && <CoachLabel>{eyebrow}</CoachLabel>}
-          <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 32 : compact ? 34 : 42, lineHeight: 1.05, letterSpacing: -.5, marginTop: 10, color: C.text }}>
+          <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 24 : compact ? 25 : 31, lineHeight: 1.05, letterSpacing: -.5, marginTop: 10, color: C.text }}>
             {title}{accent && <> <span style={{ fontStyle: 'italic', color: C.rose }}>{accent}</span></>}
           </div>
-          {sub && <div style={{ fontSize: 14, color: C.textLight, marginTop: 10, lineHeight: 1.6, maxWidth: 600 }}>{sub}</div>}
+          {sub && <div style={{ fontSize: 13, color: C.textLight, marginTop: 10, lineHeight: 1.6, maxWidth: 600 }}>{sub}</div>}
         </div>
         {right && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{right}</div>}
       </div>
@@ -94,7 +94,7 @@ const CoachStats = ({ items }) => (
   <div style={{ display: 'flex', marginTop: 22, flexWrap: 'wrap', rowGap: 12 }}>
     {items.map((it, i) => (
       <div key={it.label} style={{ paddingRight: 26, marginRight: 26, borderRight: i < items.length - 1 ? `0.5px solid ${C.border}` : 'none' }}>
-        <div style={{ fontFamily: coachSerif, fontSize: 30, lineHeight: 1, color: C.text }}>{it.value}</div>
+        <div style={{ fontFamily: coachSerif, fontSize: 22, lineHeight: 1, color: C.text }}>{it.value}</div>
         <div style={{ fontSize: 10.5, letterSpacing: 1.6, textTransform: 'uppercase', color: C.textMuted, marginTop: 7 }}>{it.label}</div>
       </div>
     ))}
@@ -134,7 +134,7 @@ const CoachRing = ({ pct = 0, size = 56, stroke = 3, label, sub, dark }) => {
 
 // Buttons. gold = the main action (solid ink); glass = outlined; primary = her rose.
 const coachBtn = (kind = 'quiet', extra = {}) => {
-  const base = { height: 38, padding: '0 18px', borderRadius: 10, fontFamily: 'inherit', fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7, whiteSpace: 'nowrap', fontWeight: 500, letterSpacing: .2 };
+  const base = { height: 38, padding: '0 18px', borderRadius: 10, fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7, whiteSpace: 'nowrap', fontWeight: 500, letterSpacing: .2 };
   if (kind === 'gold') return { ...base, border: `1px solid ${C.text}`, color: C.cream, background: C.text, ...extra };
   if (kind === 'primary') return { ...base, border: `1px solid ${C.rose}`, color: '#fff', background: C.rose, ...extra };
   if (kind === 'glass') return { ...base, border: `0.5px solid ${C.text}55`, color: C.text, background: 'transparent', ...extra };
@@ -156,7 +156,7 @@ const CoachSection = ({ eyebrow, title, right, children, style }) => (
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
       <div>
         {eyebrow && <CoachLabel>{eyebrow}</CoachLabel>}
-        {title && <div style={{ fontFamily: coachSerif, fontSize: 24, color: C.text, lineHeight: 1.15, marginTop: 4 }}>{title}</div>}
+        {title && <div style={{ fontFamily: coachSerif, fontSize: 18, color: C.text, lineHeight: 1.15, marginTop: 4 }}>{title}</div>}
       </div>
       {right}
     </div>
@@ -171,7 +171,7 @@ const coachCelebrate = (message) => { if (message) toast(message, 'success', 260
 const CoachTopButton = ({ compact }) => (
   <button className="coach-press" onClick={() => openCoach({})} title="Your Coach (⌘J)" aria-label="Open your Coach"
     style={{ height: 34, padding: compact ? 0 : '0 14px 0 5px', width: compact ? 36 : undefined, borderRadius: 17, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-      border: compact ? 'none' : `0.5px solid ${C.border}`, background: 'transparent', color: C.text, fontFamily: 'inherit', fontSize: 13, flexShrink: 0 }}>
+      border: compact ? 'none' : `0.5px solid ${C.border}`, background: 'transparent', color: C.text, fontFamily: 'inherit', fontSize: 12.5, flexShrink: 0 }}>
     <CoachOrb size={24}/>{!compact && <span>Coach</span>}
   </button>
 );

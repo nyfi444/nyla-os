@@ -57,6 +57,11 @@ const DreamCard = ({ dream, goals, tasks, onOpen, star }) => {
   const hasRoadmap = NC.dreamGoals(dream, goals).length > 0;
   const real = dream.status === 'real';
   const isMobile = useIsMobile();
+  const dGoals = NC.dreamGoals(dream, goals);
+  const road = dGoals.find(g => g.layer === 'roadmap');
+  const nextMs = road && (road.milestones || []).find(m => !m.done);
+  const gIds = new Set(dGoals.map(g => g.id));
+  const openSteps = tasks.filter(t => !t.done && (t.dreamId === dream.id || gIds.has(t.goalId))).length;
   const h = star ? (isMobile ? 380 : 360) : (isMobile ? 340 : 360);
   return (
     <div className="coach-card" role="button" tabIndex={0} onClick={onOpen} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } }}
@@ -72,9 +77,12 @@ const DreamCard = ({ dream, goals, tasks, onOpen, star }) => {
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: star ? '0 26px 24px' : '0 20px 20px', color: COACH_INK_ON_DARK }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: coachSerif, fontSize: star ? (isMobile ? 30 : 38) : 24, lineHeight: 1.06, letterSpacing: -.3, textShadow: '0 2px 18px rgba(0,0,0,.25)' }}>{dream.title}</div>
-            {dream.why && <div style={{ fontSize: 13, lineHeight: 1.5, marginTop: 8, color: 'rgba(255,250,247,.82)', fontStyle: 'italic', display: '-webkit-box', WebkitLineClamp: star ? 3 : 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: 520 }}>“{dream.why}”</div>}
+            <div style={{ fontFamily: coachSerif, fontSize: star ? (isMobile ? 22 : 28) : 18, lineHeight: 1.06, letterSpacing: -.3, textShadow: '0 2px 18px rgba(0,0,0,.25)' }}>{dream.title}</div>
+            {dream.why && <div style={{ fontSize: 12.5, lineHeight: 1.5, marginTop: 8, color: 'rgba(255,250,247,.82)', fontStyle: 'italic', display: '-webkit-box', WebkitLineClamp: star ? 3 : 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: 520 }}>“{dream.why}”</div>}
             <div style={{ fontSize: 11.5, marginTop: 10, color: 'rgba(255,250,247,.75)', letterSpacing: 1.2, textTransform: 'uppercase', fontWeight: 600 }}>{dreamWhen(dream)}</div>
+            {(nextMs || openSteps > 0) && <div style={{ fontSize: 11.5, marginTop: 6, color: 'rgba(255,250,247,.82)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {nextMs ? `Next: ${nextMs.text}` : ''}{nextMs && openSteps ? ' · ' : ''}{openSteps ? `${openSteps} open step${openSteps === 1 ? '' : 's'}` : ''}
+            </div>}
           </div>
           <div style={{ ...dreamGlass, borderRadius: '50%', padding: 5 }}><CoachRing pct={pct} size={star ? 74 : 58} stroke={star ? 5 : 4} dark/></div>
         </div>
@@ -125,14 +133,14 @@ const DreamEditor = ({ initial, onClose, onSaved }) => {
     } catch (e) { toast(e.message, 'error'); }
   };
   const label = t => <div style={{ fontSize: 11, letterSpacing: .8, textTransform: 'uppercase', color: C.textMuted, fontWeight: 600, margin: '16px 0 6px' }}>{t}</div>;
-  const field = { width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.card, color: C.text, fontFamily: 'inherit', fontSize: 14, outline: 'none' };
+  const field = { width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.card, color: C.text, fontFamily: 'inherit', fontSize: 13, outline: 'none' };
   const preview = { ...f, image: link.trim() && /^https:\/\//i.test(link.trim()) ? { kind: 'url', ref: link.trim() } : f.image };
   return (
     <Modal onClose={onClose} width={620}>
       <div style={{ borderRadius: 22, overflow: 'hidden' }}>
       <DreamArt dream={preview} height={150}/>
       <div style={{ padding: '6px 26px 26px' }}>
-      <div style={{ fontFamily: coachSerif, fontSize: 24, color: C.rose, marginTop: 16 }}>{initial && initial.id ? 'Edit dream' : 'A new dream'}</div>
+      <div style={{ fontFamily: coachSerif, fontSize: 18, color: C.rose, marginTop: 16 }}>{initial && initial.id ? 'Edit dream' : 'A new dream'}</div>
       {label('The dream')}
       <input autoFocus value={f.title} onChange={e => set('title', e.target.value)} placeholder="Own a home with a garden studio" style={field} onKeyDown={e => { if (e.key === 'Enter') save(); }}/>
       {label('Area of life')}
@@ -199,17 +207,17 @@ const DreamDetail = ({ dreamId, onClose, onEdit }) => {
       <div style={{ position: 'relative' }}>
         <DreamArt dream={dream} height={280} big/>
         <span style={{ ...dreamGlass, position: 'absolute', left: 22, top: 18, padding: '5px 11px', borderRadius: 14, fontSize: 11.5, fontWeight: 600 }}>{a.label}</span>
-        <button onClick={onClose} aria-label="Close" style={{ ...dreamGlass, position: 'absolute', right: 16, top: 14, width: 34, height: 34, borderRadius: '50%', cursor: 'pointer', fontSize: 14 }}>✕</button>
+        <button onClick={onClose} aria-label="Close" style={{ ...dreamGlass, position: 'absolute', right: 16, top: 14, width: 34, height: 34, borderRadius: '50%', cursor: 'pointer', fontSize: 13 }}>✕</button>
         <div style={{ position: 'absolute', left: 28, right: 28, bottom: 22, display: 'flex', alignItems: 'flex-end', gap: 18, color: COACH_INK_ON_DARK }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: coachSerif, fontSize: 38, lineHeight: 1.04, letterSpacing: -.4 }}>{dream.title}</div>
+            <div style={{ fontFamily: coachSerif, fontSize: 28, lineHeight: 1.04, letterSpacing: -.4 }}>{dream.title}</div>
             <div style={{ fontSize: 11.5, marginTop: 10, color: 'rgba(255,250,247,.75)', letterSpacing: 1.2, textTransform: 'uppercase', fontWeight: 600 }}>{dreamWhen(dream)} · {dream.status === 'real' ? 'Made real' : dream.status}</div>
           </div>
           <div style={{ ...dreamGlass, borderRadius: '50%', padding: 6 }}><CoachRing pct={pct} size={92} stroke={6} sub="there" dark/></div>
         </div>
       </div>
       <div style={{ padding: '0 28px 28px' }}>
-      {dream.why && <div style={{ marginTop: 22, paddingLeft: 16, borderLeft: `2px solid ${COACH_GOLD}`, fontFamily: coachSerif, fontSize: 18, color: C.text, lineHeight: 1.5, fontStyle: 'italic' }}>“{dream.why}”</div>}
+      {dream.why && <div style={{ marginTop: 22, paddingLeft: 16, borderLeft: `2px solid ${COACH_GOLD}`, fontFamily: coachSerif, fontSize: 13, color: C.text, lineHeight: 1.5, fontStyle: 'italic' }}>“{dream.why}”</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 18 }}>
         {dream.status !== 'real' && <button className="coach-press" onClick={() => { onClose(); openPlanBuilder(dream.id); }} style={coachBtn('primary')}>Make it real</button>}
         <button className="coach-press" onClick={() => { onClose(); openCoach({ newThread: true, prompt: `About my dream "${dream.title}": ` }); }} style={coachBtn('soft')}>Ask the Coach</button>
@@ -226,15 +234,15 @@ const DreamDetail = ({ dreamId, onClose, onEdit }) => {
           {road.milestones.map(m => (
             <label key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: m.done ? `${COACH_GOLD}10` : C.card, cursor: 'pointer' }}>
               <input type="checkbox" checked={!!m.done} onChange={() => toggleMs(m.id)} style={{ accentColor: C.rose, width: 16, height: 16 }}/>
-              <span style={{ flex: 1, fontSize: 13.5, color: m.done ? C.textMuted : C.text, textDecoration: m.done ? 'line-through' : 'none' }}>{m.text}</span>
+              <span style={{ flex: 1, fontSize: 12.5, color: m.done ? C.textMuted : C.text, textDecoration: m.done ? 'line-through' : 'none' }}>{m.text}</span>
               {m.date && <span style={{ fontSize: 11.5, color: C.textMuted }}>{m.date}</span>}
             </label>
           ))}
         </div>
-      ) : <div style={{ fontSize: 13, color: C.textLight }}>No milestones yet. "Make it real" lets the Coach build them with you, or add one here.</div>}
+      ) : <div style={{ fontSize: 12.5, color: C.textLight }}>No milestones yet. "Make it real" lets the Coach build them with you, or add one here.</div>}
       <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
         <input value={ms} onChange={e => setMs(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addMs(); }} placeholder="Add a milestone"
-          style={{ flex: 1, padding: '9px 12px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.card, color: C.text, fontFamily: 'inherit', fontSize: 13, outline: 'none' }}/>
+          style={{ flex: 1, padding: '9px 12px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.card, color: C.text, fontFamily: 'inherit', fontSize: 12.5, outline: 'none' }}/>
         <button onClick={addMs} style={coachBtn('soft')}>Add</button>
       </div>
 
@@ -244,7 +252,7 @@ const DreamDetail = ({ dreamId, onClose, onEdit }) => {
           {dGoals.filter(g => g.layer !== 'roadmap').map(g => (
             <div key={g.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 12, border: `0.5px solid ${C.border}` }}>
               <CoachRing pct={typeof goalProgress === 'function' ? goalProgress(g, tasks) : (g.progress || 0)} size={32} stroke={3}/>
-              <span style={{ flex: 1, fontSize: 13.5, color: C.text }}>{g.title}</span>
+              <span style={{ flex: 1, fontSize: 12.5, color: C.text }}>{g.title}</span>
             </div>
           ))}
         </div>
@@ -253,9 +261,9 @@ const DreamDetail = ({ dreamId, onClose, onEdit }) => {
       {section(`Open steps${linked.length ? ` · ${linked.length}` : ''}`)}
       {linked.length ? (
         <div style={{ display: 'grid', gap: 4 }}>
-          {linked.slice(0, 12).map(t => <div key={t.id} style={{ fontSize: 13, color: C.text, padding: '6px 2px', borderBottom: `0.5px solid ${C.border}` }}>○ {t.text}{t.calendarDate ? <span style={{ color: C.textMuted }}> · {t.calendarDate}</span> : null}</div>)}
+          {linked.slice(0, 12).map(t => <div key={t.id} style={{ fontSize: 12.5, color: C.text, padding: '6px 2px', borderBottom: `0.5px solid ${C.border}` }}>○ {t.text}{t.calendarDate ? <span style={{ color: C.textMuted }}> · {t.calendarDate}</span> : null}</div>)}
         </div>
-      ) : <div style={{ fontSize: 13, color: C.textLight }}>No open steps linked yet.</div>}
+      ) : <div style={{ fontSize: 12.5, color: C.textLight }}>No open steps linked yet.</div>}
       </div>
       </div>
     </Modal>
@@ -307,8 +315,8 @@ const DreamVault = () => {
       {dreams.length === 0 ? (
         <div style={{ padding: isMobile ? '40px 6px' : '64px 20px', textAlign: 'center', borderTop: `0.5px solid ${C.border}` }}>
           <CoachLabel>The vault is empty</CoachLabel>
-          <div style={{ fontFamily: coachSerif, fontSize: 30, marginTop: 12, color: C.text }}>Name what you are building.</div>
-          <div style={{ fontSize: 14, color: C.textLight, maxWidth: 440, margin: '10px auto 0', lineHeight: 1.6 }}>A dream for any part of your life: a business, school, your health, love, travel. Each one gets a plan you can actually follow.</div>
+          <div style={{ fontFamily: coachSerif, fontSize: 22, marginTop: 12, color: C.text }}>Name what you are building.</div>
+          <div style={{ fontSize: 13, color: C.textLight, maxWidth: 440, margin: '10px auto 0', lineHeight: 1.6 }}>A dream for any part of your life: a business, school, your health, love, travel. Each one gets a plan you can actually follow.</div>
           <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', marginTop: 22 }}>
             <button className="coach-press" onClick={() => setEditing({})} style={coachBtn('gold')}>Add your first dream</button>
             {blueprint.length > 0 && <button className="coach-press" onClick={fromBlueprint} style={coachBtn('glass')}>Start from my Dream Life Blueprint</button>}
@@ -321,8 +329,8 @@ const DreamVault = () => {
           <button className="coach-card coach-press" onClick={() => setEditing({ area: area === 'all' ? 'life' : area })}
             style={{ minHeight: isMobile ? 160 : 380, borderRadius: 22, border: `0.5px solid ${C.border}`, background: 'transparent', cursor: 'pointer', color: C.textLight, fontFamily: 'inherit', display: 'grid', placeItems: 'center' }}>
             <div>
-              <div style={{ width: 52, height: 52, margin: '0 auto', borderRadius: '50%', display: 'grid', placeItems: 'center', fontFamily: coachSerif, fontSize: 24, color: C.text, border: `0.5px solid ${C.text}` }}>+</div>
-              <div style={{ fontFamily: coachSerif, fontSize: 19, color: C.text, marginTop: 12 }}>Add a dream</div>
+              <div style={{ width: 52, height: 52, margin: '0 auto', borderRadius: '50%', display: 'grid', placeItems: 'center', fontFamily: coachSerif, fontSize: 18, color: C.text, border: `0.5px solid ${C.text}` }}>+</div>
+              <div style={{ fontFamily: coachSerif, fontSize: 14, color: C.text, marginTop: 12 }}>Add a dream</div>
               <div style={{ fontSize: 12.5, marginTop: 3 }}>Business, school, health, love, travel</div>
             </div>
           </button>
