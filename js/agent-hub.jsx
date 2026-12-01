@@ -1100,7 +1100,7 @@ const AgentHub = ({ agents, onSave }) => {
           <div style={{ position:'fixed', inset:0, zIndex:9990, background:C.cream, display:'flex', flexDirection:'column' }}>{workspace}</div>
         )}
       </>) : (
-        <div style={{ display:'grid', gridTemplateColumns:'minmax(230px, 290px) minmax(0, 1fr)', gap:16, height:'calc(100vh - 196px)', minHeight:540 }}>
+        <div style={{ display:'grid', gridTemplateColumns:'minmax(230px, 290px) minmax(0, 1fr)', gap:16, height:'calc(100vh / var(--uiz,1) - 196px)', minHeight:540 }}>
           <Card style={{ padding:12, display:'flex', flexDirection:'column', minHeight:0, overflow:'hidden' }}>{listPane}</Card>
           <Card style={{ padding:0, display:'flex', flexDirection:'column', minHeight:0, overflow:'hidden' }}>{workspace}</Card>
         </div>

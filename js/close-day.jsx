@@ -725,7 +725,7 @@ const CdRitual = ({ day, onClose, startStep = 0 }) => {
     <div className="cd-sheet" role="dialog" aria-modal="true" aria-label="Close the day" onClick={e => e.stopPropagation()}
       style={isMobile
         ? { position: 'absolute', inset: 0, background: C.cream, display: 'flex', flexDirection: 'column', overflow: 'hidden' }
-        : { width: 'min(580px, calc(100vw - 48px))', height: 'min(720px, calc(100vh - 64px))', background: C.cream, borderRadius: 26, border: `0.5px solid ${C.border}`, boxShadow: '0 30px 80px rgba(30,10,40,.35)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        : { width: 'min(580px, calc(100vw / var(--uiz,1) - 48px))', height: 'min(720px, calc(100vh / var(--uiz,1) - 64px))', background: C.cream, borderRadius: 26, border: `0.5px solid ${C.border}`, boxShadow: '0 30px 80px rgba(30,10,40,.35)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       {step === 5 ? <CdEnding day={day} mood={mood} sentence={sentence.trim()} streak={streak} onDone={onClose}/> : (
         <React.Fragment>
           <div style={{ padding: `calc(${isMobile ? 12 : 16}px + env(safe-area-inset-top,0px)) ${isMobile ? 12 : 20}px 8px`, borderBottom: `0.5px solid ${C.border}`, flexShrink: 0 }}>

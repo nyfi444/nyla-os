@@ -136,6 +136,11 @@
       main > .fade-in > .fade-in { max-width: 1200px !important; margin-left: auto !important; margin-right: auto !important; }
       main > .page-notebook > .fade-in, main > .page-ideas > .fade-in { max-width: none !important; }
     }
+    /* Big laptops (16") and monitors: the page grows too, on top of the screen-size zoom. */
+    @media (min-width: 1500px) {
+      main > .fade-in > .fade-in { max-width: 1340px !important; }
+      main > .page-notebook > .fade-in, main > .page-ideas > .fade-in { max-width: none !important; }
+    }
     .ql-tile .ql-icon { transition: transform .18s ease; }
     .ql-tile:hover .ql-icon { transform: translateY(-2px); }
     .ql-tile:active .ql-icon { transform: scale(.94); }
@@ -209,6 +214,7 @@
 <script type="text/nyla-jsx" src="js/university.jsx"></script>
 <script type="text/nyla-jsx" src="js/books.jsx"></script>
 <script type="text/nyla-jsx" src="js/hubs-core.js"></script>
+<script type="text/nyla-jsx" src="js/hub-ui.jsx"></script>
 <script type="text/nyla-jsx" src="js/network.jsx"></script>
 <script type="text/nyla-jsx" src="js/radar.jsx"></script>
 <script type="text/nyla-jsx" src="js/studio.jsx"></script>
@@ -1555,6 +1561,28 @@ if(_ap.fontSize === 'small')  document.documentElement.style.fontSize = '13px';
 const DENSITY_SCALE = { compact:0.8, comfortable:1, spacious:1.25 };
 document.documentElement.style.setProperty('--nyla-space', DENSITY_SCALE[_ap.density] ?? 1);
 
+// Screen size (Nov 30, 2026). The app was sized for a 13-14" laptop, so on Nyla's 16" MacBook
+// (about 1728 px wide) everything looked small with empty space on the right. The whole app now
+// scales with the window on big screens, kept per device (nyla_ prefix, so it does not sync:
+// the phone and the 16" want different sizes). 'auto' picks by width; Settings › Appearance has
+// fixed sizes. Zoom also scales vh/vw, so full-height layouts divide by --uiz.
+const UI_SCALES = { '100':1, '110':1.1, '120':1.2, '130':1.3, '145':1.45 };
+const uiScalePref = () => { try { return localStorage.getItem('nyla_ui_scale') || 'auto'; } catch(e) { return 'auto'; } };
+const uiScaleNow = () => {
+  const v = uiScalePref();
+  if (UI_SCALES[v]) return UI_SCALES[v];
+  const w = window.innerWidth;
+  return w >= 2300 ? 1.35 : w >= 1900 ? 1.25 : w >= 1600 ? 1.15 : w >= 1440 ? 1.06 : 1;
+};
+const applyUiScale = () => {
+  const z = window.innerWidth < 768 ? 1 : uiScaleNow();
+  document.documentElement.style.setProperty('--uiz', String(z));
+  const r = document.getElementById('root');
+  if (r) r.style.zoom = z === 1 ? '' : String(z);
+};
+applyUiScale();
+window.addEventListener('resize', applyUiScale);
+
 // Motion token — toggles global transition/animation behavior via a class on <html>.
 if (_ap.motion && _ap.motion !== 'full') document.documentElement.classList.add(`motion-${_ap.motion}`);
 
@@ -1853,6 +1881,24 @@ const icons = {
   search:        `<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>`,
   check:         `<polyline points="20 6 9 17 4 12"/>`,
   trash:         `<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>`,
+};
+
+// Settings › Appearance: how big the whole app is on this device.
+const UiScaleCard = ({ btnSt }) => {
+  const [v, setV] = useState(uiScalePref());
+  const pick = id => { try { if (id==='auto') localStorage.removeItem('nyla_ui_scale'); else localStorage.setItem('nyla_ui_scale', id); } catch(e) {} setV(id); applyUiScale(); };
+  const autoPct = Math.round((window.innerWidth >= 2300 ? 1.35 : window.innerWidth >= 1900 ? 1.25 : window.innerWidth >= 1600 ? 1.15 : window.innerWidth >= 1440 ? 1.06 : 1) * 100);
+  return (
+    <Card style={{ marginBottom:14 }}>
+      <SectionHeading>Size on this screen</SectionHeading>
+      <div style={{ fontSize:12, color:C.textMuted, marginBottom:10 }}>Makes everything bigger or smaller on this device only. Auto grows with big screens (now {autoPct}%).</div>
+      <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+        {[['auto','Auto'],['100','100%'],['110','110%'],['120','120%'],['130','130%'],['145','145%']].map(([id,label]) => (
+          <button key={id} onClick={()=>pick(id)} style={btnSt(v===id)}>{label}</button>
+        ))}
+      </div>
+    </Card>
+  );
 };
 
 /* ── Primitives ─────────────────────────────────────────────────── */
@@ -4781,7 +4827,7 @@ const SimpleEditor = ({ sub }) => {
         </div>
         <textarea value={content} onChange={e=>{setContent(e.target.value);localStorage.setItem(key,e.target.value);}}
           placeholder={placeholders[sub]||'Start writing...'}
-          style={{ width:'100%', height:'calc(100vh - 240px)', minHeight:360, resize:'none', border:'none',
+          style={{ width:'100%', height:'calc(100vh / var(--uiz,1) - 240px)', minHeight:360, resize:'none', border:'none',
             borderRadius:'0 0 16px 16px', padding:'20px 24px', fontSize:14.5, lineHeight:1.85,
             color:C.rose, background:'transparent', fontFamily:'inherit' }} />
       </Card>
@@ -9890,7 +9936,7 @@ const AgentsChat = () => {
   );
 
   return (
-    <div className="fade-in" style={{ maxWidth:600, display:'flex', flexDirection:'column', height:'calc(100vh - 152px)' }}>
+    <div className="fade-in" style={{ maxWidth:600, display:'flex', flexDirection:'column', height:'calc(100vh / var(--uiz,1) - 152px)' }}>
       <PageTitle>AI Chat</PageTitle>
       {keyCard}
       <Card style={{ flex:1, display:'flex', flexDirection:'column', padding:0, overflow:'hidden' }}>
@@ -10093,15 +10139,8 @@ const AppearancePanel = () => {
         )}
       </Card>
 
-      {/* Font size */}
-      <Card style={{ marginBottom:14 }}>
-        <SectionHeading>Text Size</SectionHeading>
-        <div style={{ display:'flex', gap:10 }}>
-          {[{id:'small',label:'Small'},{id:'default',label:'Default'},{id:'large',label:'Large'}].map(f => (
-            <button key={f.id} onClick={()=>update('fontSize', f.id)} style={btnSt(fontSize===f.id)}>{f.label}</button>
-          ))}
-        </div>
-      </Card>
+      {/* Size on this screen (replaced the old Text Size buttons, which only changed text that used rem) */}
+      <UiScaleCard btnSt={btnSt} />
 
       {/* Density */}
       <Card style={{ marginBottom:14 }}>
@@ -11553,7 +11592,7 @@ const FloatingChat = () => {
   return (
     <div style={{ position:'fixed', bottom:24, right:24, zIndex:1000, display:'flex', flexDirection:'column', alignItems:'flex-end' }}>
       {open && (
-        <div style={{ width:'min(380px, calc(100vw - 32px))', height:'min(540px, calc(100vh - 120px))', background:C.cream, borderRadius:20, boxShadow:`0 12px 40px ${C.pink}70,0 2px 12px rgba(0,0,0,0.08)`, border:`0.5px solid ${C.border}`, display:'flex', flexDirection:'column', marginBottom:12, overflow:'hidden' }}>
+        <div style={{ width:'min(380px, calc(100vw / var(--uiz,1) - 32px))', height:'min(540px, calc(100vh / var(--uiz,1) - 120px))', background:C.cream, borderRadius:20, boxShadow:`0 12px 40px ${C.pink}70,0 2px 12px rgba(0,0,0,0.08)`, border:`0.5px solid ${C.border}`, display:'flex', flexDirection:'column', marginBottom:12, overflow:'hidden' }}>
           <div style={{ padding:'12px 16px', borderBottom:`0.5px solid ${C.border}`, display:'flex', alignItems:'center', gap:9, background:C.sidebarBg, flexShrink:0 }}>
             <div style={{ width:30,height:30,borderRadius:9,background:C.gradA,display:'flex',alignItems:'center',justifyContent:'center',fontSize:13,fontFamily:"'DM Serif Display',serif",fontWeight:600,color:C.rose }}>N</div>
             <div style={{ flex:1 }}>
@@ -11809,7 +11848,7 @@ const App = () => {
   const mainPadding = isNotebook ? '0' : isMobile ? 'calc(16px * var(--nyla-space,1)) calc(14px * var(--nyla-space,1)) calc(20px * var(--nyla-space,1))' : 'calc(22px * var(--nyla-space,1)) calc(32px * var(--nyla-space,1))';
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', height:'100vh', overflow:'hidden', background:(()=>{
+    <div style={{ display:'flex', flexDirection:'column', height:'calc(100vh / var(--uiz,1))', overflow:'hidden', background:(()=>{
       const WALLPAPERS = {gradient1:'linear-gradient(135deg,#fce4ec,#f3e5f5,#e8eaf6)',gradient2:'linear-gradient(135deg,#e0f2f1,#e1f5fe,#ede7f6)',gradient3:'linear-gradient(135deg,#fce4ec,#fff3e0,#fce4ec)',gradient4:'linear-gradient(135deg,#1a0a2e,#2d1450,#120820)',gradient5:'linear-gradient(135deg,#1b3a2d,#0d2818,#2a4a3a)',customGradient:_ap.customGradientCss};
       if(_ap.wallpaperUrl) return `url(${_ap.wallpaperUrl}) center/cover fixed`;
       if(_ap.wallpaper&&WALLPAPERS[_ap.wallpaper]) return WALLPAPERS[_ap.wallpaper];
