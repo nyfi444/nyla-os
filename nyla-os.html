@@ -61,6 +61,8 @@
   <script src="js/cosmic-timing-core.js"></script>
   <script src="js/money-sky-core.js"></script>
   <script src="js/money-sky-view.js"></script>
+  <script src="js/coach-core.js"></script>
+  <script src="js/coach-ai.js"></script>
   <!-- Firebase (cross-device sync) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -206,6 +208,10 @@
 <script type="text/nyla-jsx" src="js/cosmic-timing.jsx"></script>
 <script type="text/nyla-jsx" src="js/money-sky.jsx"></script>
 <script type="text/nyla-jsx" src="js/close-day.jsx"></script>
+<script type="text/nyla-jsx" src="js/coach-ui.jsx"></script>
+<script type="text/nyla-jsx" src="js/coach-chat.jsx"></script>
+<script type="text/nyla-jsx" src="js/coach-dreams.jsx"></script>
+<script type="text/nyla-jsx" src="js/coach-page.jsx"></script>
 <script type="text/nyla-jsx" src="js/safety-panel.jsx"></script>
 <!-- Every text/nyla-jsx script (the modules above and the main script below) is run by js/boot.js:
      translated once with Babel (preset react only, plus flow-strip-types, so the rest stays modern
@@ -235,7 +241,7 @@ const AI_MODEL = 'claude-sonnet-5';
    thing proving it is her, on a site that is otherwise public. */
 const AI_PROXY = 'https://nyla-os-ai.semesterhq.workers.dev/v1/messages';
 
-const callClaude = async ({ system, messages, maxTokens=8000, effort='medium' }) => {
+const callClaude = async ({ system, messages, maxTokens=8000, effort='medium', model=AI_MODEL }) => {
   if (!_fbUser) throw new Error('Sign in (top right) to use AI — your Claude key lives on your server now, and signing in is what proves it is you.');
   let idToken;
   // Firebase refreshes this itself when it is close to expiring.
@@ -243,12 +249,12 @@ const callClaude = async ({ system, messages, maxTokens=8000, effort='medium' })
   catch(e) { throw new Error('Could not confirm your sign-in. Sign out and back in, then try again.'); }
   const send = async (withFallback) => {
     const headers = { 'Content-Type':'application/json', 'Authorization':`Bearer ${idToken}` };
-    const body = { model:AI_MODEL, max_tokens:maxTokens, system, messages, output_config:{ effort } };
+    const body = { model, max_tokens:maxTokens, system, messages, output_config:{ effort } };
     if (withFallback) { body.fallbacks = 'default'; }
     return fetch(AI_PROXY, { method:'POST', headers, body:JSON.stringify(body) });
   };
   // Server-side fallbacks only apply to the Opus 5 / Fable tier.
-  const fallbackCapable = /opus-5|fable/.test(AI_MODEL);
+  const fallbackCapable = /opus-5|fable/.test(model);
   let res = await send(fallbackCapable);
   if (fallbackCapable && res.status === 400) {
     const err = await res.clone().json().catch(()=>({}));
@@ -1581,6 +1587,7 @@ const TAG_COLORS = {
 
 /* ── Nav ────────────────────────────────────────────────────────── */
 const NAV = [
+  { id:'coach',      label:'Coach',      sub:['Dream Vault','Conversations','Memory'] },
   { id:'home',       label:'Home',       sub:['Overview','Quick Notes','Focus Mode','Voice Notes','Brain Dump','Year in Review'] },
   { id:'calendar',   label:'Calendar',   sub:['Monthly','Weekly','Daily','Agenda','Quarterly','Yearly','Event Planner','Recently Deleted'] },
   { id:'tasks',      label:'Tasks',      sub:['Today','Upcoming','All Tasks','To Do List','Eisenhower','Projects','Completed','Recently Deleted'] },
@@ -1806,6 +1813,7 @@ const VersionHistoryPanel = ({ entity, trackedFields, onRestore, onClose }) => {
 
 /* ── Icons ──────────────────────────────────────────────────────── */
 const icons = {
+  coach:         `<path d="M12 2l1.9 5.8L20 9.7l-5.1 3.7L16.8 20 12 16.4 7.2 20l1.9-6.6L4 9.7l6.1-1.9z"/><circle cx="12" cy="12" r="10.5" opacity=".35"/>`,
   home:          `<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>`,
   calendar:      `<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>`,
   tasks:         `<polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>`,
@@ -2231,6 +2239,7 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
       <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:C.rose, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', maxWidth:'52vw', textAlign:'center' }}>{item?.label}</div>
       <div style={{ display:'flex', justifyContent:'flex-end', gap:2 }}>
         {showSearch && <GlobalSearch onClose={()=>setShowSearch(false)}/>}
+        <CoachTopButton compact/>
         <button onClick={()=>setShowSearch(s=>!s)} aria-label="Search everything" style={iconBtn}><Ico d={icons.search} size={19} active={showSearch} /></button>
         {darkToggle}
       </div>
@@ -2249,6 +2258,7 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
         <span style={{ flex:1, textAlign:'left' }}>Search</span>
         <span style={{ fontSize:11, color:C.textMuted }}>{/Mac|iPhone|iPad/.test(navigator.platform)?'⌘K':'Ctrl K'}</span>
       </button>
+      <CoachTopButton/>
       <QuickAdd variant="bar"/>
       <SyncButton />
       {darkToggle}
@@ -2263,7 +2273,7 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
 // People, Social Media and Reflect (Close the Day, Weekly Review, Patterns) were removed from the nav
 // on Oct 13, 2026, at Nyla's request, the same way University was: their data keys stay untouched and
 // their components are still in this file, but nothing opens them.
-const NAV_GROUPS = [['home','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['period','cosmic'], ['agents']];
+const NAV_GROUPS = [['coach'], ['home','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['period','cosmic'], ['agents']];
 
 // Little counts beside sub-pages, so you can see what's waiting without clicking.
 const navBadge = (navId, sub) => {
@@ -11398,6 +11408,7 @@ const MainContent = ({ navId, sub, rev=0 }) => (
     {navId==='people'     && <PeoplePanel sub={sub} />}
     {/* University was removed from the nav; UniversityPanel is kept in the file but not routed. */}
     {navId==='agents'     && <AgentsPanel />}
+    {navId==='coach'      && <CoachPage sub={sub} />}
     {navId==='settings'   && <SettingsPanel sub={sub} />}
   </div>
 );
@@ -12166,6 +12177,7 @@ const App = () => {
       </div>
       {isMobile && <MobileBottomNav activeNav={activeNav} onNavSelect={handleNavSelect} />}
       {isMobile && <QuickAdd variant="fab" />}
+      <CoachPanel navId={activeNav} sub={activeSub} />
       <ToastContainer />
     </div>
   );
