@@ -1,11 +1,13 @@
 // Overlay: greeting, search, planet list, note card, dock and replay chip.
 import { createSpace } from './space.js';
 import { buildGraph, readThroughBridge } from './graph.js';
+import { noteToHtml } from './note-md.js';
 
 // Where the notes come from, in order:
 // 1. Inside Nyla OS: the vault folder linked in Second Brain (window.Vault in the parent page).
 // 2. On its own on this Mac: data/vault.js from scan.mjs (git-ignored, never published).
 const $e = id => document.getElementById(id);
+let bridge = null;   // window.Vault in Nyla OS, for reading a note fresh when it is opened
 const say = (text, btn, onClick) => {
   $e('empty').hidden = false; $e('emptyText').textContent = text;
   const b = $e('emptyBtn'); b.hidden = !btn; b.textContent = btn || ''; b.onclick = onClick || null;
@@ -21,7 +23,9 @@ async function load() {
     }
     say('Reading your vault…');
     const files = await readThroughBridge(V, (n, total) => { if (n % 50 === 0 || n === total) say(`Reading your vault… ${n} of ${total} notes`); });
-    return { vault: V.name, ...buildGraph(files) };
+    bridge = V;
+    // Note text stays in this page's memory only, for the reader; it is never stored.
+    return { vault: V.name, ...buildGraph(files), texts: files.map(f => f.text) };
   }
   if (V) { say('Link your Obsidian vault in Second Brain first, then come back here.'); return; }
   await new Promise(res => { const s = document.createElement('script'); s.src = 'data/vault.js'; s.onload = s.onerror = res; document.head.appendChild(s); });
@@ -54,7 +58,7 @@ function start(data) {
       else { const p = space.planets[hit.planet]; tip.innerHTML = `${esc(p.label)}<small>${p.idx.length} notes · click to visit</small>`; }
     },
     onSelect: showCard,
-    onPlanet(pi) { markPlanet(pi); card.hidden = true; },
+    onPlanet(pi) { markPlanet(pi); card.hidden = true; document.body.classList.remove('reading'); showing = -1; },
   });
 
   const week = Date.now() / 1000 - 7 * 86400;
@@ -73,21 +77,43 @@ function start(data) {
   });
   const markPlanet = pi => pBtns.forEach((b, k) => b.classList.toggle('on', k === pi));
 
-  // Note card
+  // Note reader: click a note and it opens here, readable, with its links clickable.
   const obsidianUrl = n => `obsidian://open?vault=${encodeURIComponent(data.vault)}&file=${encodeURIComponent(n.path.replace(/\.md$/, ''))}`;
-  function showCard(i) {
+  const byName = new Map();
+  data.notes.forEach((n, i) => { const k = n.name.toLowerCase(); if (!byName.has(k)) byName.set(k, i); byName.set(n.path.replace(/\.md$/, '').toLowerCase(), i); });
+  const findNote = name => byName.get(name.toLowerCase()) ?? byName.get(name.toLowerCase().split('/').pop());
+  async function readText(i) {
+    if (bridge) { try { return await bridge.read(data.notes[i].path); } catch (e) { /* fall back to the copy read at open */ } }
+    return data.texts ? data.texts[i] : null;
+  }
+  let showing = -1;
+  function closeCard() { card.hidden = true; document.body.classList.remove('reading'); showing = -1; space.deselect(); }
+  async function showCard(i) {
     const n = data.notes[i], nb = space.neighbors[i];
+    showing = i;
     markPlanet(space.planetOf[i]);
-    const edited = new Date(n.mtime * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    document.body.classList.add('reading');
+    const edited = new Date(n.mtime * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     card.innerHTML = `<button class="x" aria-label="Close">×</button>
       <div class="cap">${esc(n.path.split('/').slice(0, -1).join(' / ') || 'Vault root')}</div>
       <h2>${esc(n.name)}</h2>
       <div class="meta"><span>${fmt(n.words)} words</span><span>${nb.length} links</span><span>edited ${edited}</span></div>
       <a class="open" href="${obsidianUrl(n)}">Open in Obsidian ↗</a>
-      <ul>${nb.slice(0, 40).map(j => `<li data-i="${j}"><span class="dot" style="color:${space.colorOf(j)}"></span>${esc(data.notes[j].name)}</li>`).join('')}</ul>`;
-    card.hidden = false;
-    card.querySelector('.x').onclick = () => { card.hidden = true; space.deselect(); };
-    card.querySelectorAll('li').forEach(li => li.onclick = () => { const j = +li.dataset.i; space.select(j); showCard(j); });
+      <article class="note"><p class="muted">Opening…</p></article>
+      ${nb.length ? `<div class="cap linked">Linked notes</div><ul>${nb.slice(0, 60).map(j => `<li data-i="${j}"><span class="dot" style="color:${space.colorOf(j)}"></span>${esc(data.notes[j].name)}</li>`).join('')}</ul>` : ''}`;
+    card.hidden = false; card.scrollTop = 0;
+    card.querySelector('.x').onclick = closeCard;
+    card.querySelectorAll('li[data-i]').forEach(li => li.onclick = () => selectNote(+li.dataset.i));
+    const text = await readText(i);
+    if (showing !== i) return;   // she clicked another note while this one was loading
+    const art = card.querySelector('.note');
+    art.innerHTML = text == null ? '<p class="muted">Open this inside Nyla OS to read notes here.</p>'
+      : text.trim() ? noteToHtml(text) : '<p class="muted">This note is empty.</p>';
+    art.querySelectorAll('button.wl').forEach(b => {
+      const j = findNote(b.dataset.note);
+      if (j == null) { b.classList.add('missing'); b.title = 'No note with this name yet'; return; }
+      b.onclick = () => selectNote(j);
+    });
   }
   function selectNote(i) { space.select(i); showCard(i); }
 
@@ -123,7 +149,7 @@ function start(data) {
     space.setLinks(b.dataset.links);
     document.querySelectorAll('[data-links]').forEach(x => x.classList.toggle('on', x === b));
   });
-  const goHome = () => { card.hidden = true; markPlanet(-1); space.overview(); };
+  const goHome = () => { card.hidden = true; document.body.classList.remove('reading'); showing = -1; markPlanet(-1); space.overview(); };
   $('home').onclick = goHome;
   $('replay').onclick = () => {
     card.hidden = true; chip.hidden = false;
@@ -136,6 +162,6 @@ function start(data) {
     if (document.activeElement === q) return;
     if (e.key === '/') { q.focus(); e.preventDefault(); }
     else if (e.key === ' ') { togglePause(); e.preventDefault(); }
-    else if (e.key === 'Escape') goHome();
+    else if (e.key === 'Escape') { if (!card.hidden) closeCard(); else goHome(); }
   });
 }

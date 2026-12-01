@@ -15,6 +15,8 @@ The Obsidian vault as a solar system: the vault is the sun, each top-level folde
 
 - `js/graph.js`: notes → planets, regions (subfolders), word counts, dates and resolved wiki links.
   Tested by `tests/space-graph.test.mjs`.
+- `js/note-md.js`: a note's markdown as safe HTML for the reader (click a note to read it; its
+  `[[links]]` fly to that note). Tested by `tests/space-note-md.test.mjs`.
 - `js/space.js`: the scene (sun, planets, rings, moons, links, stars, nebulae, camera, picking).
 - `js/shaders.js`: GLSL for planets, sun, rings, moons, links and stars.
 - `js/main.js`: loads the notes, then the overlay (greeting, search, planet list, note card, dock).

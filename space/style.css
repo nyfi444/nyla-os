@@ -54,15 +54,45 @@ h1 em { font-style: italic; color: #d9c9ff; }
   font: 400 17px 'Instrument Serif', serif; color: var(--ink); text-shadow: 0 0 12px #000, 0 0 3px #000; transition: opacity .3s; }
 .pl small { display: block; font: 500 9px 'JetBrains Mono', monospace; letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
 
-/* Note card */
-.card { position: fixed; left: 40px; bottom: 96px; width: 340px; max-height: calc(100vh - 420px); min-height: 150px; padding: 18px; overflow: auto; }
-.card h2 { font: 400 28px/1.05 'Instrument Serif', serif; margin: 6px 0 8px; }
-.card .meta { color: var(--dim); font: 11px 'JetBrains Mono', monospace; display: flex; gap: 14px; margin-bottom: 14px; }
+/* Note reader */
+.card { position: fixed; right: 28px; top: 34px; bottom: 88px; width: min(480px, calc(100vw - 56px)); padding: 22px 24px 26px; overflow: auto;
+  background: rgba(10, 10, 26, .78); }
+body.reading .legend { display: none; }
+.card h2 { font: 400 32px/1.05 'Instrument Serif', serif; margin: 8px 40px 10px 0; }
+.card .meta { color: var(--dim); font: 11px 'JetBrains Mono', monospace; display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; }
 .card .open { display: inline-block; padding: 8px 14px; border-radius: 999px; background: #efe9ff; color: #120d2a; font-weight: 600; text-decoration: none; }
-.card .x { position: absolute; top: 12px; right: 12px; color: var(--faint); font-size: 18px; }
-.card ul { list-style: none; padding: 0; margin: 14px 0 0; }
+.card .x { position: absolute; top: 14px; right: 16px; color: var(--dim); font-size: 22px; width: 32px; height: 32px; border-radius: 50%; }
+.card .x:hover { background: rgba(255, 255, 255, .08); color: var(--ink); }
+.card .linked { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+.card ul { list-style: none; padding: 0; margin: 10px 0 0; }
 .card li { display: flex; gap: 9px; align-items: center; padding: 5px 6px; border-radius: 8px; cursor: pointer; }
 .card li:hover { background: rgba(255, 255, 255, .07); }
+
+.note { margin-top: 20px; font-size: 14px; line-height: 1.65; color: rgba(236, 236, 255, .88); overflow-wrap: anywhere; }
+.note .muted { color: var(--faint); }
+.note h3, .note h4, .note h5, .note h6 { font: 400 22px/1.2 'Instrument Serif', serif; color: #fff; margin: 22px 0 6px; }
+.note h4 { font-size: 19px; } .note h5, .note h6 { font-size: 16px; }
+.note p { margin: 0 0 12px; }
+.note ul, .note ol { margin: 0 0 12px; padding-left: 20px; }
+.note li { display: list-item; padding: 2px 0; cursor: auto; }
+.note li:hover { background: none; }
+.note li.task { list-style: none; margin-left: -18px; }
+.note li.task::before { content: '☐ '; color: var(--dim); }
+.note li.task.done { opacity: .55; text-decoration: line-through; }
+.note li.task.done::before { content: '☑ '; }
+.note a { color: #b9d4ff; }
+.note .wl { color: #d9c9ff; border-bottom: 1px dashed rgba(217, 201, 255, .5); padding: 0; cursor: pointer; }
+.note .wl:hover { color: #fff; border-bottom-color: #fff; }
+.note .wl.missing { color: var(--faint); border-bottom-color: transparent; cursor: default; }
+.note code { font: 12.5px 'JetBrains Mono', monospace; background: rgba(255, 255, 255, .07); padding: 1px 5px; border-radius: 5px; }
+.note pre { background: rgba(255, 255, 255, .05); padding: 12px; border-radius: 10px; overflow-x: auto; }
+.note pre code { background: none; padding: 0; }
+.note blockquote { margin: 0 0 12px; padding: 8px 14px; border-left: 2px solid rgba(217, 201, 255, .5); color: var(--dim); background: rgba(255, 255, 255, .03); border-radius: 0 8px 8px 0; }
+.note mark { background: rgba(255, 226, 138, .25); color: #fff; padding: 0 2px; }
+.note hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.note table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 12.5px; }
+.note th, .note td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.note th { color: #d9c9ff; font-weight: 600; }
 
 /* Dock */
 .dock { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; white-space: nowrap; }
@@ -87,7 +117,7 @@ h1 em { font-style: italic; color: #d9c9ff; }
 @media (max-width: 900px) {
   .legend { display: none; }
   .hero { left: 20px; top: 20px; }
-  .card { left: 12px; right: 12px; width: auto; }
+  .card { left: 12px; right: 12px; top: 12px; width: auto; }
   .dock { max-width: calc(100vw - 16px); overflow-x: auto; }
 }
 .chip[hidden], .card[hidden], .tip[hidden] { display: none; }
