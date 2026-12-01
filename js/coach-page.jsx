@@ -18,7 +18,7 @@ const CoachConversations = () => {
       <CoachStyles/>
       <PageTitle subtitle="Every conversation with your Coach, newest first." right={<button className="coach-press" onClick={() => openCoach({ newThread: true })} style={coachBtn('primary')}>New conversation</button>}>Conversations</PageTitle>
       {threads.length === 0 ? (
-        <EmptyState icon="✦" title="No conversations yet" text="Open the Coach from the top bar or press ⌘J. Ask it anything about your goals, your week or a decision."/>
+        <EmptyState icon="" title="No conversations yet" text="Open the Coach from the top bar or press ⌘J. Ask it anything about your goals, your week or a decision."/>
       ) : (
         <div style={{ display: 'grid', gap: 8 }}>
           {threads.map(t => {
@@ -63,7 +63,7 @@ const CoachMemoryList = ({ field, title, hint, placeholder }) => {
         {p[field].length === 0 && <div style={{ fontSize: 12.5, color: C.textMuted, fontStyle: 'italic' }}>Nothing yet.</div>}
         {p[field].map(item => (
           <div key={item.id} className="coach-msg" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '8px 10px', borderRadius: 12, background: `${C.lavender}26` }}>
-            <span style={{ color: COACH_GOLD, lineHeight: 1.5 }}>✦</span>
+            <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: '50%', background: C.rose, marginTop: 8, flexShrink: 0 }}/>
             <span style={{ flex: 1, fontSize: 13, color: C.text, lineHeight: 1.5 }}>{item.text}</span>
             <button onClick={() => remove(item)} aria-label={`Remove ${item.text}`} title="Remove" style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textMuted, fontSize: 13, padding: '0 2px' }}>✕</button>
           </div>
@@ -99,8 +99,8 @@ const CoachMemory = () => {
           {NC.MODES.map(m => (
             <button key={m.id} className="coach-press" onClick={() => NC.saveProfile({ ...p, mode: m.id })} aria-pressed={p.mode === m.id}
               style={{ textAlign: 'left', padding: '10px 14px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', minWidth: 170, flex: isMobile ? '1 1 100%' : '0 1 auto',
-                border: p.mode === m.id ? '1.5px solid transparent' : `0.5px solid ${C.border}`,
-                background: p.mode === m.id ? `linear-gradient(${C.card},${C.card}) padding-box, ${coachHalo()} border-box` : 'transparent' }}>
+                border: `0.5px solid ${p.mode === m.id ? C.text : C.border}`,
+                background: 'transparent' }}>
               <div style={{ fontSize: 13.5, color: C.text, fontWeight: 600 }}>{m.label}</div>
               <div style={{ fontSize: 11.5, color: C.textLight, marginTop: 2 }}>{m.hint}</div>
             </button>

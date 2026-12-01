@@ -183,7 +183,7 @@ ${tasks.map(t => `${t.id} | ${t.text} | ${t.calendarDate || 'no date'} | ${t.ven
 Rules: keep hard deadlines on or before their due date unless moving later is clearly smarter, and say why. Protect exam and class days. Group work by venture so she is not switching businesses every hour. Put connect work (pitches, calls, filming) on high-energy days, deep focus on steady days, rest and admin on low days. Spread the load: no day over about 5 focused tasks. Do not move a task just to move it.`,
       output: `Answer with ONE JSON object and nothing else:
 {"strategy":"3-5 sentences: the shape of the ${range} and why, including any push-back",
- "days":[{"date":"YYYY-MM-DD","theme":"2-4 words","emoji":"one emoji","note":"optional, one line"}],   (${range === 'week' ? 'every day' : 'one per week, on its Monday'})
+ "days":[{"date":"YYYY-MM-DD","theme":"2-4 words","note":"optional, one line"}],   (${range === 'week' ? 'every day' : 'one per week, on its Monday'})
  "moves":[{"taskId":<id>,"to":"YYYY-MM-DD","why":"one short line"}],
  "protect":["things she should guard this ${range}, one line each"]}`,
     });

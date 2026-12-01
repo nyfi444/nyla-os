@@ -31,14 +31,15 @@
     ideas: 'nylaos_ideas',
   };
 
-  // glyph: the quiet mark; emoji: her app's personality; deep: the mesh behind a dream with no photo.
+  // tone: the quiet solid color behind a dream with no photo (Dec 1: the emoji and
+  // multicolor mesh read as childish to her, so the cards use tone). emoji/deep are unused.
   const DREAM_AREAS = [
-    { id: 'life',          label: 'Life',          glyph: '✦', emoji: '✨', ink: '#c4607a', wash: ['#f6d6de', '#ecdff8'], deep: ['#e07a9a', '#8f5fc4', '#f3c58f'] },
-    { id: 'business',      label: 'Business',      glyph: '◆', emoji: '💼', ink: '#7b5ea7', wash: ['#e4dcf6', '#f4e2ea'], deep: ['#5b3a96', '#c4607a', '#e9c27d'] },
-    { id: 'school',        label: 'School',        glyph: '❖', emoji: '🎓', ink: '#4a7ec4', wash: ['#dce8f6', '#ece4fa'], deep: ['#3f6fbf', '#9a78d6', '#f0c9a0'] },
-    { id: 'wellness',      label: 'Wellness',      glyph: '❀', emoji: '🌿', ink: '#4f9d8a', wash: ['#d8eee6', '#f2ecf6'], deep: ['#3f9a84', '#9fcf9a', '#f2d3a6'] },
-    { id: 'relationships', label: 'Relationships', glyph: '♡', emoji: '💕', ink: '#c0587e', wash: ['#f8dce6', '#f6ead8'], deep: ['#d0527e', '#f39ab0', '#c79be0'] },
-    { id: 'travel',        label: 'Travel',        glyph: '✈', emoji: '✈️', ink: '#c4844a', wash: ['#f6e4d2', '#e6e0f6'], deep: ['#e08a4f', '#e86f8f', '#7c8fe0'] },
+    { id: 'life',          label: 'Life',          glyph: '✦', emoji: '✨', ink: '#c4607a', wash: ['#f6d6de', '#ecdff8'], deep: ['#e07a9a', '#8f5fc4', '#f3c58f'], tone: '#7d4a58' },
+    { id: 'business',      label: 'Business',      glyph: '◆', emoji: '💼', ink: '#7b5ea7', wash: ['#e4dcf6', '#f4e2ea'], deep: ['#5b3a96', '#c4607a', '#e9c27d'], tone: '#3b3446' },
+    { id: 'school',        label: 'School',        glyph: '❖', emoji: '🎓', ink: '#4a7ec4', wash: ['#dce8f6', '#ece4fa'], deep: ['#3f6fbf', '#9a78d6', '#f0c9a0'], tone: '#3c5063' },
+    { id: 'wellness',      label: 'Wellness',      glyph: '❀', emoji: '🌿', ink: '#4f9d8a', wash: ['#d8eee6', '#f2ecf6'], deep: ['#3f9a84', '#9fcf9a', '#f2d3a6'], tone: '#4f6355' },
+    { id: 'relationships', label: 'Relationships', glyph: '♡', emoji: '💕', ink: '#c0587e', wash: ['#f8dce6', '#f6ead8'], deep: ['#d0527e', '#f39ab0', '#c79be0'], tone: '#8c5860' },
+    { id: 'travel',        label: 'Travel',        glyph: '✈', emoji: '✈️', ink: '#c4844a', wash: ['#f6e4d2', '#e6e0f6'], deep: ['#e08a4f', '#e86f8f', '#7c8fe0'], tone: '#7f6447' },
   ];
   const AREA_IDS = DREAM_AREAS.map(a => a.id);
   const DREAM_STATUSES = ['dreaming', 'planning', 'active', 'real'];
