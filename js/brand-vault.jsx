@@ -24,7 +24,8 @@
 
 const BV_KEY = 'nylaos_brand_vault';
 const BV_ACTIVE_KEY = 'nyla_bv_active';
-const BV_ASSET_KINDS = [['Headshot', '📸'], ['Pitch deck', '📊'], ['Logo', '✦'], ['Media kit', '🗂️'], ['Other', '📎']];
+// [kind, short mark shown on a tile with no image]
+const BV_ASSET_KINDS = [['Headshot', 'Portrait'], ['Pitch deck', 'Deck'], ['Logo', 'Logo'], ['Media kit', 'Kit'], ['Other', 'File']];
 const BV_BIO_LABELS = ['Short', 'Long', 'Speaker'];
 
 const bv_blank = name => ({ id: hub_id(), name, colors: [], fonts: [], bios: [], links: [], assets: [] });
@@ -50,15 +51,15 @@ const bv_url = v => { const s = String(v || '').trim(); if (!s) return ''; retur
 const bv_safeUrl = v => /^https?:\/\//i.test(String(v || '')) ? v : '';
 const bv_isImage = u => /\.(png|jpe?g|gif|webp|avif|svg)(\?|#|$)/i.test(String(u || '')) || /images\.unsplash\.com|googleusercontent\.com/i.test(String(u || ''));
 const bv_copy = async (text, what) => {
-  try { await navigator.clipboard.writeText(String(text || '')); toast(`${what || 'Copied'} ✓`, 'success', 1300); }
-  catch (e) { toast('Couldn’t copy — select it and copy instead.', 'error', 3000); }
+  try { await navigator.clipboard.writeText(String(text || '')); toast(what || 'Copied', 'success', 1300); }
+  catch (e) { toast('Couldn’t copy. Select it and copy instead.', 'error', 3000); }
 };
 const bv_pressKit = b => {
   const bio = (b.bios.find(x => x.label === 'Short') || b.bios[0] || {}).text || '';
   const lines = [b.name, ''];
   if (bio.trim()) lines.push(bio.trim(), '');
   if (b.links.length) { lines.push('Links'); b.links.forEach(l => lines.push(`• ${l.label || 'Link'}: ${l.url}`)); lines.push(''); }
-  if (b.assets.length) { lines.push('Assets'); b.assets.forEach(a => lines.push(`• ${a.kind}${a.label ? ` — ${a.label}` : ''}: ${a.url}`)); lines.push(''); }
+  if (b.assets.length) { lines.push('Assets'); b.assets.forEach(a => lines.push(`• ${a.kind}${a.label ? `, ${a.label}` : ''}: ${a.url}`)); lines.push(''); }
   if (b.colors.length) lines.push(`Colors: ${b.colors.map(c => `${c.name ? c.name + ' ' : ''}${c.hex}`).join(', ')}`);
   if (b.fonts.length) lines.push(`Fonts: ${b.fonts.map(f => `${f.name}${f.use ? ` (${f.use})` : ''}`).join(', ')}`);
   return lines.join('\n').trim();
@@ -76,21 +77,19 @@ window.nylaHubs.brand = {
 };
 
 // ── Small pieces ───────────────────────────────────────────────────────
-const bv_btn = primary => {
-  const m = hub_mood('brand');
-  return {
-    padding:'7px 14px', borderRadius:14, fontSize:12.5, cursor:'pointer', fontFamily:'inherit', whiteSpace:'nowrap', fontWeight: primary ? 500 : 400,
-    border: primary ? 'none' : `0.5px solid ${m.a}44`, background: primary ? `linear-gradient(135deg, ${m.a}, ${m.b})` : C.card, color: primary ? '#fff' : C.rose,
-    boxShadow: primary ? `0 6px 16px ${m.a}40` : 'none', textAlign:'center',
-  };
-};
-const bv_small = () => ({ ...bv_btn(false), padding:'3px 10px', fontSize:11.5 });
-const bv_field = () => ({ width:'100%', boxSizing:'border-box', padding:'8px 11px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:13, fontFamily:'inherit' });
+const bv_ink = () => (typeof HUB_INK !== 'undefined' ? HUB_INK : '#4a1f33');
+const bv_lab = () => ({ ...(typeof hub_label !== 'undefined' ? hub_label : { fontSize:10.5, letterSpacing:1.6, textTransform:'uppercase', fontWeight:600 }), fontSize:10, color:'#8a6a78' });
+const bv_btn = primary => ({
+  padding:'7px 15px', borderRadius:999, fontSize:12.5, cursor:'pointer', fontFamily:'inherit', whiteSpace:'nowrap', fontWeight: primary ? 500 : 400, letterSpacing:.1,
+  border: primary ? 'none' : `1px solid ${bv_ink()}33`, background: primary ? bv_ink() : 'transparent', color: primary ? '#fff8f4' : bv_ink(), textAlign:'center',
+});
+const bv_small = () => ({ ...bv_btn(false), padding:'3px 11px', fontSize:11.5 });
+const bv_field = () => ({ width:'100%', boxSizing:'border-box', padding:'8px 11px', borderRadius:10, border:`1px solid ${C.border}`, background:C.card, color:C.text, fontSize:13, fontFamily:'inherit' });
 const BvX = ({ onClick, title }) => (
-  <button onClick={onClick} title={title || 'Remove'} style={{ border:'none', background:'transparent', color:C.textMuted, cursor:'pointer', fontSize:15, padding:'0 4px', lineHeight:1 }}>×</button>
+  <button onClick={onClick} title={title || 'Remove'} style={{ border:'none', background:'transparent', color:'#9a8a92', cursor:'pointer', fontSize:15, padding:'0 4px', lineHeight:1 }}>×</button>
 );
-const BvSection = ({ icon, title, children, hint, right }) => (
-  <HubSection hub="brand" emoji={icon} title={title} sub={hint} right={right} style={{ marginBottom:0 }}>{children}</HubSection>
+const BvSection = ({ title, children, hint, right }) => (
+  <HubSection hub="brand" title={title} sub={hint} right={right} style={{ marginBottom:0 }}>{children}</HubSection>
 );
 
 // ── Sections ───────────────────────────────────────────────────────────
@@ -103,15 +102,15 @@ const BvColors = ({ b }) => {
     if (bv_patchBrand(b.id, x => ({ ...x, colors: [...x.colors, { hex: h, name: name.trim() }] }))) { setHex(''); setName(''); }
   };
   return (
-    <BvSection icon="🎨" title="Colors" hint="Tap a swatch to copy its hex.">
-      {b.colors.length === 0 && <div style={{ marginBottom:12 }}><HubEmpty hub="brand" emoji="🎨" title="Your palette lives here" text="Pick a role to name the first color, then choose the shade below." starters={['Primary', 'Accent', 'Neutral', 'Background']} onStarter={t => setName(t)}/></div>}
+    <BvSection title="Colors" hint="Tap a swatch to copy its hex.">
+      {b.colors.length === 0 && <div style={{ marginBottom:12 }}><HubEmpty hub="brand" title="Your palette lives here" text="Pick a role to name the first color, then choose the shade below." starters={['Primary', 'Accent', 'Neutral', 'Background']} onStarter={t => setName(t)}/></div>}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(104px, 1fr))', gap:12, marginBottom: b.colors.length ? 14 : 0 }}>
         {b.colors.map((c, i) => (
           <div key={i} style={{ position:'relative' }}>
-            <button onClick={() => bv_copy(c.hex, `${c.hex} copied`)} style={{ width:'100%', height:96, borderRadius:18, border:'0.5px solid rgba(0,0,0,.06)', background: bv_hex(c.hex) || '#ccc', cursor:'pointer',
-              boxShadow:`0 12px 26px ${(bv_hex(c.hex) && bv_hex(c.hex).length === 7 ? bv_hex(c.hex) : '#c4607a')}55, inset 0 1px 0 rgba(255,255,255,.35)` }} title={`Copy ${c.hex}`}/>
-            <div style={{ fontSize:12.5, color:C.text, marginTop:8, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name || c.hex}</div>
-            <div style={{ fontSize:10.5, color:C.textMuted, letterSpacing:.6, textTransform:'uppercase' }}>{c.hex}</div>
+            <button onClick={() => bv_copy(c.hex, `${c.hex} copied`)} style={{ width:'100%', height:110, borderRadius:12, border:'1px solid rgba(0,0,0,.08)', background: bv_hex(c.hex) || '#ccc', cursor:'pointer',
+              boxShadow:'0 1px 2px rgba(40,20,30,.08)' }} title={`Copy ${c.hex}`}/>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:14.5, color:bv_ink(), marginTop:8, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name || c.hex}</div>
+            <div style={{ ...bv_lab(), fontSize:10 }}>{c.hex}</div>
             <span style={{ position:'absolute', top:4, right:4, background:'rgba(255,255,255,.75)', borderRadius:10 }}><BvX onClick={() => bv_patchBrand(b.id, x => ({ ...x, colors: x.colors.filter((_, j) => j !== i) }))}/></span>
           </div>
         ))}
@@ -134,15 +133,15 @@ const BvFonts = ({ b }) => {
     if (bv_patchBrand(b.id, x => ({ ...x, fonts: [...x.fonts, { name: name.trim(), use: use.trim() }] }))) { setName(''); setUse(''); }
   };
   return (
-    <BvSection icon="🔤" title="Fonts">
-      {b.fonts.length === 0 && <HubEmpty hub="brand" emoji="🔤" title="Type that sounds like you" text="Pick what the font is for, then type its name below." starters={['Headings', 'Body', 'Accent / script']} onStarter={t => setUse(t)}/>}
+    <BvSection title="Fonts">
+      {b.fonts.length === 0 && <HubEmpty hub="brand" title="Type that sounds like you" text="Pick what the font is for, then type its name below." starters={['Headings', 'Body', 'Accent / script']} onStarter={t => setUse(t)}/>}
       {b.fonts.map((f, i) => (
-        <div key={i} style={{ display:'flex', alignItems:'center', gap:12, padding:'12px 0', borderBottom:`0.5px solid ${C.border}` }}>
-          <div style={{ fontFamily:`'${String(f.name).replace(/'/g, '')}', 'DM Sans', sans-serif`, fontSize:46, lineHeight:1, color:C.rose, width:70, flexShrink:0, textAlign:'center' }}>Aa</div>
+        <div key={i} style={{ display:'flex', alignItems:'center', gap:14, padding:'14px 0', borderTop:`1px solid ${C.border}` }}>
+          <div style={{ fontFamily:`'${String(f.name).replace(/'/g, '')}', 'DM Sans', sans-serif`, fontSize:52, lineHeight:1, color:bv_ink(), width:74, flexShrink:0, textAlign:'center' }}>Aa</div>
           <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ fontFamily:`'${String(f.name).replace(/'/g, '')}', 'DM Sans', sans-serif`, fontSize:19, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{f.name}</div>
-            <div style={{ fontFamily:`'${String(f.name).replace(/'/g, '')}', 'DM Sans', sans-serif`, fontSize:12.5, color:C.textLight, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>Your entire life, beautifully in one place.</div>
-            {f.use && <div style={{ fontSize:10.5, color:C.textMuted, textTransform:'uppercase', letterSpacing:.7, marginTop:2 }}>{f.use}</div>}
+            <div style={{ fontFamily:`'${String(f.name).replace(/'/g, '')}', 'DM Sans', sans-serif`, fontSize:20, color:bv_ink(), overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{f.name}</div>
+            <div style={{ fontFamily:`'${String(f.name).replace(/'/g, '')}', 'DM Sans', sans-serif`, fontSize:13, color:'#6b4a57', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>The quick brown fox jumps over the lazy dog.</div>
+            {f.use && <div style={{ ...bv_lab(), marginTop:4 }}>{f.use}</div>}
           </div>
           <button onClick={() => bv_copy(f.name, 'Font name copied')} style={bv_small()}>Copy</button>
           <BvX onClick={() => bv_patchBrand(b.id, x => ({ ...x, fonts: x.fonts.filter((_, j) => j !== i) }))}/>
@@ -162,16 +161,15 @@ const BvBio = ({ b, bio }) => {
   React.useEffect(() => { setText(bio.text || ''); }, [bio.text]);
   const save = () => { if (text !== (bio.text || '')) bv_patchBrand(b.id, x => ({ ...x, bios: x.bios.map(y => y.id === bio.id ? { ...y, text } : y) })); };
   return (
-    <div style={{ position:'relative', marginBottom:14, padding:'14px 14px 12px', borderRadius:16, background:`linear-gradient(150deg, ${hub_mood('brand').a}10, ${hub_mood('brand').b}14)`, border:`0.5px solid ${hub_mood('brand').a}30` }}>
-      <div aria-hidden="true" style={{ position:'absolute', left:10, top:-6, fontFamily:"'DM Serif Display',serif", fontSize:54, lineHeight:1, color:hub_mood('brand').a, opacity:.35, pointerEvents:'none' }}>“</div>
-      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:6, paddingLeft:26, flexWrap:'wrap' }}>
-        <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:C.rose, flex:1 }}>{bio.label} bio</span>
-        <span style={{ fontSize:11, color:C.textMuted }}>{text.length} chars · {text.trim() ? text.trim().split(/\s+/).length : 0} words</span>
+    <div style={{ marginBottom:16, padding:'2px 0 2px 16px', borderLeft:`2px solid ${bv_ink()}30` }}>
+      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:8, flexWrap:'wrap' }}>
+        <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:bv_ink(), flex:1 }}>{bio.label} bio</span>
+        <span style={{ fontSize:11, color:'#8a6a78' }}>{text.length} chars · {text.trim() ? text.trim().split(/\s+/).length : 0} words</span>
         <button onClick={() => bv_copy(text, `${bio.label} bio copied`)} disabled={!text.trim()} style={{ ...bv_small(), opacity: text.trim() ? 1 : .5 }}>Copy</button>
         <BvX onClick={() => { if (!text.trim() || confirm(`Remove the ${bio.label} bio?`)) bv_patchBrand(b.id, x => ({ ...x, bios: x.bios.filter(y => y.id !== bio.id) })); }}/>
       </div>
-      <TextArea value={text} onChange={e => setText(e.target.value)} onBlur={save} placeholder={`Your ${String(bio.label).toLowerCase()} bio, in your own words…`} height={bio.label === 'Short' ? 80 : 130}
-        style={{ fontFamily:"'DM Serif Display',serif", fontStyle:'italic', fontSize:14.5, background: hub_isDark() ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.7)' }}/>
+      <TextArea value={text} onChange={e => setText(e.target.value)} onBlur={save} placeholder={`Your ${String(bio.label).toLowerCase()} bio, in your own words`} height={bio.label === 'Short' ? 80 : 130}
+        style={{ fontFamily:"'DM Serif Display',serif", fontStyle:'italic', fontSize:15, background: hub_isDark() ? 'rgba(255,255,255,.04)' : '#fffdfb', border:`1px solid ${C.border}` }}/>
     </div>
   );
 };
@@ -184,11 +182,11 @@ const BvBios = ({ b }) => {
   };
   const missing = BV_BIO_LABELS.filter(l => !b.bios.some(x => x.label === l));
   return (
-    <BvSection icon="💬" title="Bios" hint="Saved when you click away.">
-      {b.bios.length === 0 && <div style={{ marginBottom:12 }}><HubEmpty hub="brand" emoji="💬" title="Say who you are, three ways" text="A short one for socials, a long one for press, a speaker intro for stages. Pick one to open a blank card." starters={[...BV_BIO_LABELS, 'Podcast intro']} onStarter={add}/></div>}
+    <BvSection title="Bios" hint="Saved when you click away.">
+      {b.bios.length === 0 && <div style={{ marginBottom:12 }}><HubEmpty hub="brand" title="Say who you are, three ways" text="A short one for socials, a long one for press, a speaker intro for stages. Pick one to open a blank card." starters={[...BV_BIO_LABELS, 'Podcast intro']} onStarter={add}/></div>}
       {b.bios.map(bio => <BvBio key={bio.id} b={b} bio={bio}/>)}
       <div style={{ display:'flex', gap:6, flexWrap:'wrap', alignItems:'center' }}>
-        {b.bios.length > 0 && missing.map(l => <HubChip key={l} hub="brand" onClick={() => add(l)}>+ {l}</HubChip>)}
+        {b.bios.length > 0 && missing.map(l => <HubChip key={l} hub="brand" onClick={() => add(l)}>Add {l.toLowerCase()} bio</HubChip>)}
         <input value={custom} onChange={e => setCustom(e.target.value)} onKeyDown={e => e.key === 'Enter' && add(custom)} placeholder="Other (e.g. Podcast intro)" style={{ ...bv_field(), flex:'1 1 150px', width:'auto' }}/>
         {custom.trim() && <button onClick={() => add(custom)} style={bv_btn(false)}>Add</button>}
       </div>
@@ -205,14 +203,13 @@ const BvLinks = ({ b }) => {
     if (bv_patchBrand(b.id, x => ({ ...x, links: [...x.links, { id: hub_id(), label: label.trim(), url: u }] }))) { setLabel(''); setUrl(''); }
   };
   return (
-    <BvSection icon="🔗" title="Links">
-      {b.links.length === 0 && <HubEmpty hub="brand" emoji="🔗" title="Everywhere you live online" text="Pick one to label it, then paste the link below." starters={['Website', 'Instagram', 'TikTok', 'Link in bio', 'Booking page']} onStarter={t => setLabel(t)}/>}
+    <BvSection title="Links">
+      {b.links.length === 0 && <HubEmpty hub="brand" title="Everywhere you live online" text="Pick one to label it, then paste the link below." starters={['Website', 'Instagram', 'TikTok', 'Link in bio', 'Booking page']} onStarter={t => setLabel(t)}/>}
       {b.links.map(l => (
-        <div key={l.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'9px 0', borderBottom:`0.5px solid ${C.border}`, flexWrap:'wrap' }}>
-          <HubBadge hub="brand" emoji="🔗" size={30}/>
+        <div key={l.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 0', borderTop:`1px solid ${C.border}`, flexWrap:'wrap' }}>
           <div style={{ flex:'1 1 140px', minWidth:0 }}>
-            <div style={{ fontSize:13, color:C.text }}>{l.label || 'Link'}</div>
-            <div style={{ fontSize:11, color:C.textMuted, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{l.url}</div>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:bv_ink() }}>{l.label || 'Link'}</div>
+            <div style={{ fontSize:11.5, color:'#8a6a78', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{l.url}</div>
           </div>
           <button onClick={() => bv_copy(l.url, 'Link copied')} style={bv_small()}>Copy</button>
           {bv_safeUrl(l.url) && <a href={bv_safeUrl(l.url)} target="_blank" rel="noopener noreferrer" style={{ ...bv_small(), textDecoration:'none' }}>Open</a>}
@@ -221,7 +218,7 @@ const BvLinks = ({ b }) => {
       ))}
       <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginTop:10 }}>
         <input value={label} onChange={e => setLabel(e.target.value)} placeholder="Label" style={{ ...bv_field(), flex:'1 1 110px', width:'auto' }}/>
-        <input value={url} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} placeholder="https://…" style={{ ...bv_field(), flex:'2 1 180px', width:'auto' }}/>
+        <input value={url} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} placeholder="https://" style={{ ...bv_field(), flex:'2 1 180px', width:'auto' }}/>
         <button onClick={add} style={bv_btn(false)}>Add</button>
       </div>
     </BvSection>
@@ -238,20 +235,21 @@ const BvAssets = ({ b }) => {
     if (bv_patchBrand(b.id, x => ({ ...x, assets: [...x.assets, { id: hub_id(), label: label.trim(), kind, url: u }] }))) { setLabel(''); setUrl(''); }
   };
   return (
-    <BvSection icon="📸" title="Headshots, decks & files" hint="Paste a share link from Drive, Canva or Dropbox — files stay where they are.">
-      {b.assets.length === 0 && <div style={{ marginBottom:12 }}><HubEmpty hub="brand" emoji="📸" title="Your press-ready files" text="Pick a kind, then paste its share link below. The files stay where they are." starters={BV_ASSET_KINDS.map(k => ({ label:`${k[1]} ${k[0]}`, kind:k[0] }))} onStarter={s => setKind(s.kind)}/></div>}
+    <BvSection title="Headshots, decks & files" hint="Paste a share link from Drive, Canva or Dropbox. The files stay where they are.">
+      {b.assets.length === 0 && <div style={{ marginBottom:12 }}><HubEmpty hub="brand" title="Your press-ready files" text="Pick a kind, then paste its share link below. The files stay where they are." starters={BV_ASSET_KINDS.map(k => ({ label:k[0], kind:k[0] }))} onStarter={s => setKind(s.kind)}/></div>}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(min(170px, 100%), 1fr))', gap:12, marginBottom: b.assets.length ? 14 : 0 }}>
         {b.assets.map(a => {
-          const emoji = (BV_ASSET_KINDS.find(k => k[0] === a.kind) || BV_ASSET_KINDS[4])[1];
+          const mark = (BV_ASSET_KINDS.find(k => k[0] === a.kind) || BV_ASSET_KINDS[4])[1];
           const safe = bv_safeUrl(a.url);
           return (
-            <div key={a.id} className="nyla-card" style={{ border:`0.5px solid ${C.border}`, borderRadius:18, overflow:'hidden', background:C.card, boxShadow:`0 10px 24px ${hub_mood('brand').a}1f` }}>
-              <div style={{ height:132, display:'grid', placeItems:'center', background:`linear-gradient(145deg, ${hub_mood('brand').a}2a, ${hub_mood('brand').b}33)`, fontSize:40, overflow:'hidden' }}>
-                {safe && bv_isImage(safe) ? <img src={safe} alt={a.label || a.kind} referrerPolicy="no-referrer" style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={e => { e.currentTarget.style.display = 'none'; }}/> : emoji}
+            <div key={a.id} style={{ border:`1px solid ${C.border}`, borderRadius:12, overflow:'hidden', background:'#fffdfb' }}>
+              <div style={{ height:132, display:'grid', placeItems:'center', background: hub_isDark() ? 'rgba(255,255,255,.04)' : '#f6efea', overflow:'hidden', borderBottom:`1px solid ${C.border}` }}>
+                {safe && bv_isImage(safe) ? <img src={safe} alt={a.label || a.kind} referrerPolicy="no-referrer" style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={e => { e.currentTarget.style.display = 'none'; }}/>
+                  : <span style={{ fontFamily:"'DM Serif Display',serif", fontStyle:'italic', fontSize:22, color:`${bv_ink()}99` }}>{mark}</span>}
               </div>
-              <div style={{ padding:'8px 10px' }}>
-                <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:14.5, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{a.label || a.kind}</div>
-                <div style={{ fontSize:10.5, color:C.textMuted, marginBottom:6 }}>{a.kind}</div>
+              <div style={{ padding:'10px 12px' }}>
+                <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:bv_ink(), overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{a.label || a.kind}</div>
+                <div style={{ ...bv_lab(), marginBottom:8, marginTop:2 }}>{a.kind}</div>
                 <div style={{ display:'flex', gap:4, flexWrap:'wrap', alignItems:'center' }}>
                   <button onClick={() => bv_copy(a.url, 'Link copied')} style={bv_small()}>Copy</button>
                   {safe && <a href={safe} target="_blank" rel="noopener noreferrer" style={{ ...bv_small(), textDecoration:'none' }}>Open</a>}
@@ -263,7 +261,7 @@ const BvAssets = ({ b }) => {
         })}
       </div>
       <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
-        <select value={kind} onChange={e => setKind(e.target.value)} style={{ ...bv_field(), width:'auto', flex:'0 1 130px' }}>{BV_ASSET_KINDS.map(k => <option key={k[0]} value={k[0]}>{k[1]} {k[0]}</option>)}</select>
+        <select value={kind} onChange={e => setKind(e.target.value)} style={{ ...bv_field(), width:'auto', flex:'0 1 130px' }}>{BV_ASSET_KINDS.map(k => <option key={k[0]} value={k[0]}>{k[0]}</option>)}</select>
         <input value={label} onChange={e => setLabel(e.target.value)} placeholder="Label" style={{ ...bv_field(), flex:'1 1 110px', width:'auto' }}/>
         <input value={url} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} placeholder="Share link" style={{ ...bv_field(), flex:'2 1 170px', width:'auto' }}/>
         <button onClick={add} style={bv_btn(false)}>Add</button>
@@ -293,7 +291,7 @@ const BrandVault = () => {
   const [newName, setNewName] = React.useState('');
   const pick = id => { setActiveId(id); try { localStorage.setItem(BV_ACTIVE_KEY, id); } catch (e) {} };
 
-  if (!data.ok) return <HubEmpty hub="brand" emoji="🔒" title="Couldn’t read the Brand Vault" text="Something unexpected is stored there, so nothing was changed. Backup & Restore in Settings has earlier copies."/>;
+  if (!data.ok) return <HubEmpty hub="brand" title="Couldn’t read the Brand Vault" text="Something unexpected is stored there, so nothing was changed. Backup & Restore in Settings has earlier copies."/>;
   const brands = data.brands;
   const b = brands.find(x => String(x.id) === String(activeId)) || brands[0];
   const filled = b ? [b.colors, b.fonts, b.bios.filter(x => String(x.text || '').trim()), b.links, b.assets].filter(x => x.length).length : 0;
@@ -304,7 +302,7 @@ const BrandVault = () => {
     if (!n) return;
     if (brands.some(x => x.name.toLowerCase() === n.toLowerCase())) { toast('That brand is already here', 'info'); return; }
     const nb = bv_blank(n);
-    if (bv_update(list => [...list, nb])) { pick(nb.id); setAdding(false); setNewName(''); toast(`${n} added ✨`, 'success', 1300); }
+    if (bv_update(list => [...list, nb])) { pick(nb.id); setAdding(false); setNewName(''); toast(`${n} added`, 'success', 1300); }
   };
   const removeBrand = () => {
     if (!b || !confirm(`Remove ${b.name} and everything saved for it?`)) return;
@@ -322,26 +320,26 @@ const BrandVault = () => {
   return (
     <div>
       <HubHero hub="brand" eyebrow="Your brand, ready to send" title="Brand Vault"
-        line={b ? `${b.name} · ${filled}/5 sections filled in${brands.length > 1 ? ` · ${brands.length} brands` : ''}` : 'Colors, fonts, bios, headshots and links — ready to copy or send.'}
+        line={b ? `${b.name} · ${filled} of 5 sections filled in${brands.length > 1 ? ` · ${brands.length} brands` : ''}` : 'Colors, fonts, bios, headshots and links, ready to copy or send.'}
         chips={b ? [
-          { text:`🎨 ${b.colors.length} color${b.colors.length === 1 ? '' : 's'}` },
-          { text:`🔤 ${b.fonts.length} font${b.fonts.length === 1 ? '' : 's'}` },
-          { text:`💬 ${b.bios.filter(x => String(x.text || '').trim()).length} bio${b.bios.length === 1 ? '' : 's'}` },
-          { text:`📸 ${b.assets.length} file${b.assets.length === 1 ? '' : 's'}` },
-          { text:`🔗 ${b.links.length} link${b.links.length === 1 ? '' : 's'}` },
+          { text:`${b.colors.length} color${b.colors.length === 1 ? '' : 's'}` },
+          { text:`${b.fonts.length} font${b.fonts.length === 1 ? '' : 's'}` },
+          { text:`${b.bios.filter(x => String(x.text || '').trim()).length} bio${b.bios.length === 1 ? '' : 's'}` },
+          { text:`${b.assets.length} file${b.assets.length === 1 ? '' : 's'}` },
+          { text:`${b.links.length} link${b.links.length === 1 ? '' : 's'}` },
         ] : []}
         actions={[
-          { label:'+ Add brand', primary: !b, onClick:() => setAdding(true) },
-          b ? { label:'📋 Copy press kit', primary:true, onClick:() => bv_copy(bv_pressKit(b), 'Press kit copied') } : null,
+          b ? { label:'Copy press kit', primary:true, onClick:() => bv_copy(bv_pressKit(b), 'Press kit copied') } : null,
+          { label:'Add brand', primary: !b, onClick:() => setAdding(true) },
           b && typeof navigator !== 'undefined' && navigator.share ? { label:'Share', onClick:share } : null,
         ].filter(Boolean)}/>
       <div style={{ display:'flex', flexWrap:'wrap', gap:8, marginBottom:16, alignItems:'center' }}>
         {brands.map(x => <HubChip key={x.id} hub="brand" active={b && x.id === b.id} onClick={() => pick(x.id)}>{x.name}</HubChip>)}
-        {!adding && <HubChip hub="brand" onClick={() => setAdding(true)}>+ Add brand</HubChip>}
+        {!adding && <HubChip hub="brand" onClick={() => setAdding(true)}>Add brand</HubChip>}
         {adding && (
           <span style={{ display:'flex', gap:6, flexWrap:'wrap', alignItems:'center' }}>
             {ventures.length > 0 && <select defaultValue="" onChange={e => e.target.value && addBrand(e.target.value)} style={{ ...bv_field(), width:'auto' }}>
-              <option value="">From a venture…</option>
+              <option value="">From a venture</option>
               {ventures.map(v => <option key={v}>{v}</option>)}
             </select>}
             <input value={newName} onChange={e => setNewName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addBrand(newName)} placeholder="Or type a name" autoFocus style={{ ...bv_field(), width:150 }}/>
@@ -351,10 +349,10 @@ const BrandVault = () => {
         )}
       </div>
       {!b
-        ? <HubEmpty hub="brand" emoji="✨" title="No brands yet" text="Add your personal brand or one of your ventures to start." starters={['Nyla (personal)', ...ventures.slice(0, 4)]} onStarter={addBrand} action={<button onClick={() => addBrand('Nyla (personal)')} style={bv_btn(true)}>Add Nyla (personal)</button>}/>
+        ? <HubEmpty hub="brand" title="No brands yet" text="Add your personal brand or one of your ventures to start." starters={['Nyla (personal)', ...ventures.slice(0, 4)]} onStarter={addBrand} action={<button onClick={() => addBrand('Nyla (personal)')} style={bv_btn(true)}>Add Nyla (personal)</button>}/>
         : <div>
             <div style={{ display:'flex', gap:8, alignItems:'center', marginBottom:12, flexWrap:'wrap' }}>
-              <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:20, color:C.text }}>{b.name}</span>
+              <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:24, color:bv_ink(), letterSpacing:-.2 }}>{b.name}</span>
               <button onClick={rename} style={bv_small()}>Rename</button>
               {brands.length > 1 && <button onClick={removeBrand} style={bv_small()}>Remove</button>}
             </div>

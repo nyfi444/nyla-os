@@ -24,7 +24,9 @@ const MNY_CATEGORIES = {
   income: ['Sales', 'Services', 'Sponsorship', 'Affiliate', 'Grant', 'Paycheck', 'Other'],
   expense: ['Inventory', 'Software', 'Ads', 'Contractors', 'Fees', 'Supplies', 'Shipping', 'Education', 'Personal', 'Other'],
 };
-const MNY_COLORS = ['#c4607a', '#9080d8', '#5b8ed6', '#4f9d8a', '#c4904a', '#a8467a', '#d0843e', '#7a9a4a', '#b07ad0', '#6a8caf'];
+// Muted, ink-like venture colors (Nov 30 round 3: grown-up, no candy tones).
+const MNY_COLORS = ['#3f6b58', '#7a2f52', '#a87b3a', '#4d5f7a', '#5b4a8a', '#8a5a44', '#5f6b3a', '#7a5a68', '#3f6b6b', '#4a1f33'];
+const MNY_INCOME = '#3f6b58', MNY_EXPENSE = '#7a2f52', MNY_OCHRE = '#a87b3a';
 
 // ── Data ─────────────────────────────────────────────────────────────────
 const mny_clean = raw => {
@@ -95,40 +97,36 @@ window.nylaHubs.money = {
 };
 
 // ── Small pieces ─────────────────────────────────────────────────────────
-// The look comes from js/hub-ui.jsx (HubHero, HubStats, HubSection, HubEmpty, HubChip).
-const mny_mood = () => (typeof HUB_MOODS !== 'undefined' && HUB_MOODS.money) || { a: '#5fa58a', b: '#d8b25a', glow: '#bfe0c8' };
-const mny_field = () => ({ padding: '9px 11px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.pinkLight, color: C.text, fontSize: 13.5, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box' });
-const mny_btn = primary => {
-  const m = mny_mood();
-  return { padding: '9px 16px', borderRadius: 14, border: primary ? 'none' : `0.5px solid ${m.a}55`, background: primary ? `linear-gradient(135deg, ${m.a}, ${m.b})` : C.card,
-    color: primary ? '#fff' : C.rose, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', fontWeight: primary ? 500 : 400, boxShadow: primary ? `0 6px 16px ${m.a}40` : 'none' };
-};
+// The look comes from js/hub-ui.jsx: editorial, hairlines, ink buttons, no emoji.
+const mny_ink = () => (hub_isDark() ? '#f0dce6' : (typeof HUB_INK !== 'undefined' ? HUB_INK : '#4a1f33'));
+const mny_line = () => (hub_isDark() ? 'rgba(255,255,255,.08)' : C.border);
+const mny_muted = () => (hub_isDark() ? C.textLight : '#8a6a78');
+const mny_field = () => ({ padding: '9px 11px', borderRadius: 10, border: `1px solid ${mny_line()}`, background: hub_isDark() ? 'rgba(255,255,255,.03)' : '#fffdfb', color: C.text, fontSize: 13.5, fontFamily: 'inherit', minWidth: 0, width: '100%', boxSizing: 'border-box' });
+const mny_btn = primary => ({ padding: '9px 18px', borderRadius: 999, border: primary ? 'none' : `1px solid ${mny_ink()}33`, background: primary ? mny_ink() : 'transparent',
+  color: primary ? (hub_isDark() ? '#2a1620' : '#fff8f4') : mny_ink(), fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', fontWeight: 500, letterSpacing: .2 });
+const mny_iconBtn = { border: 'none', background: 'none', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit', padding: '2px 4px', textDecoration: 'underline', textUnderlineOffset: 3 };
 const mny_go = (sub, venture) => { if (venture) window._mnyPrefill = { venture }; if (window._navigateTo) window._navigateTo('money', sub); };
+const mny_kicker = text => <div style={{ ...hub_label, fontSize: 10, color: mny_muted(), marginBottom: 6 }}>{text}</div>;
 
-const MnyBar = ({ value, max, color, label, right, muted }) => {
-  const m = mny_mood(), c = color || m.a;
-  return (
-    <div style={{ marginBottom: 9 }}>
-      {(label || right) && <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, color: C.text, marginBottom: 5 }}>
-        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: 500 }}>{label}</span>
-        <span style={{ color: C.textLight, flexShrink: 0 }}>{right}</span>
-      </div>}
-      <div style={{ height: muted ? 7 : 11, borderRadius: 11, background: `${m.a}14`, overflow: 'hidden' }}>
-        <div style={{ width: `${max > 0 ? Math.min(100, Math.max(0, value / max * 100)) : 0}%`, height: '100%', borderRadius: 11, transition: 'width .5s ease',
-          background: muted ? `repeating-linear-gradient(135deg, ${C.textMuted}66 0 6px, ${C.textMuted}40 6px 12px)` : `linear-gradient(90deg, ${c}, ${m.b})`,
-          boxShadow: muted ? 'none' : `0 2px 8px ${c}40` }} />
-      </div>
+const MnyBar = ({ value, max, color, label, right, muted }) => (
+  <div style={{ marginBottom: 10 }}>
+    {(label || right) && <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, color: C.text, marginBottom: 5 }}>
+      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+      <span style={{ color: mny_muted(), flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>{right}</span>
+    </div>}
+    <div style={{ height: muted ? 4 : 6, borderRadius: 1, background: hub_isDark() ? 'rgba(255,255,255,.06)' : '#f1e9e4' }}>
+      <div style={{ width: `${max > 0 ? Math.min(100, Math.max(0, value / max * 100)) : 0}%`, height: '100%', borderRadius: 1, transition: 'width .5s ease',
+        background: muted ? MNY_EXPENSE : (color || MNY_INCOME), opacity: muted ? .55 : 1 }} />
     </div>
-  );
-};
+  </div>
+);
 
 const MnyMonthPicker = ({ ym, setYm }) => {
-  const m = mny_mood();
-  const arrow = { width: 30, height: 30, borderRadius: 15, border: `0.5px solid ${m.a}44`, background: 'rgba(255,255,255,.6)', color: C.rose, cursor: 'pointer', fontSize: 15, fontFamily: 'inherit' };
+  const arrow = { width: 28, height: 28, borderRadius: 14, border: 'none', background: 'transparent', color: mny_ink(), cursor: 'pointer', fontSize: 15, fontFamily: 'inherit' };
   return (
-    <div className="glass-chip" style={{ padding: '4px 6px', gap: 4 }}>
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 2, padding: '2px 4px', borderRadius: 999, border: `1px solid ${mny_line()}` }}>
       <button onClick={() => setYm(mny_shiftYm(ym, -1))} style={arrow} aria-label="Previous month">‹</button>
-      <span style={{ fontSize: 13, color: C.rose, minWidth: 116, textAlign: 'center', fontWeight: 500 }}>{mny_ymLabel(ym, true)}</span>
+      <span style={{ fontSize: 12.5, color: mny_ink(), minWidth: 116, textAlign: 'center', letterSpacing: .3 }}>{mny_ymLabel(ym, true)}</span>
       <button onClick={() => setYm(mny_shiftYm(ym, 1))} style={arrow} aria-label="Next month">›</button>
     </div>
   );
@@ -145,26 +143,27 @@ const MnyEntryForm = ({ kind, initial, preset, onSave, onCancel }) => {
     if (!initial) setF(x => ({ ...x, amount: '', note: '' }));
   };
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, alignItems: 'end' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, alignItems: 'end' }}>
       <div><FieldLabel>Amount</FieldLabel><input autoFocus={!!preset} inputMode="decimal" value={f.amount} onChange={e => set('amount', e.target.value)} onKeyDown={e => e.key === 'Enter' && save()} placeholder="$0" style={{ ...mny_field(), fontFamily: "'DM Serif Display',serif", fontSize: 17 }} /></div>
       <div><FieldLabel>Date</FieldLabel><input type="date" value={f.date} onChange={e => set('date', e.target.value)} style={mny_field()} /></div>
       <div><FieldLabel>Venture</FieldLabel><select value={f.venture} onChange={e => set('venture', e.target.value)} style={mny_field()}>{mny_ventures().map(v => <option key={v}>{v}</option>)}</select></div>
       <div><FieldLabel>Category</FieldLabel><select value={f.category} onChange={e => set('category', e.target.value)} style={mny_field()}>{MNY_CATEGORIES[kind].map(v => <option key={v}>{v}</option>)}</select></div>
       <div style={{ gridColumn: '1 / -1' }}><FieldLabel>Note</FieldLabel><input value={f.note} onChange={e => set('note', e.target.value)} onKeyDown={e => e.key === 'Enter' && save()} placeholder={kind === 'income' ? 'e.g. November orders' : 'e.g. Shopify plan'} style={mny_field()} /></div>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: C.textLight, cursor: 'pointer' }}>
-        <input type="checkbox" checked={f.recurring === 'monthly'} onChange={e => set('recurring', e.target.checked ? 'monthly' : null)} /> ↻ Repeats every month
+      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: mny_muted(), cursor: 'pointer' }}>
+        <input type="checkbox" checked={f.recurring === 'monthly'} onChange={e => set('recurring', e.target.checked ? 'monthly' : null)} style={{ accentColor: mny_ink() }} /> Repeats every month
       </label>
       <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
         {onCancel && <button onClick={onCancel} style={mny_btn()}>Cancel</button>}
-        <button onClick={save} style={mny_btn(true)}>{initial ? 'Save' : kind === 'income' ? '+ Add income' : '+ Add expense'}</button>
+        <button onClick={save} style={mny_btn(true)}>{initial ? 'Save' : kind === 'income' ? 'Add income' : 'Add expense'}</button>
       </div>
     </div>
   );
 };
 
-const MnyDot = ({ v, size = 30 }) => (
-  <span style={{ width: size, height: size, borderRadius: size * .34, flexShrink: 0, display: 'grid', placeItems: 'center', color: '#fff', fontSize: size * .42, fontFamily: "'DM Serif Display',serif",
-    background: `linear-gradient(140deg, ${mny_color(v)}, ${mny_color(v)}aa)`, boxShadow: `0 6px 14px ${mny_color(v)}40` }}>{String(v).trim()[0] || '✦'}</span>
+// A small colored mark for a venture: a hairline ring with its initial.
+const MnyDot = ({ v, size = 26 }) => (
+  <span style={{ width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', color: mny_color(v), fontSize: size * .44,
+    fontFamily: "'DM Serif Display',serif", border: `1px solid ${mny_color(v)}66`, background: 'transparent' }}>{String(v).trim()[0] || '·'}</span>
 );
 
 // ── Income / Expenses ────────────────────────────────────────────────────
@@ -178,35 +177,36 @@ const MnyLedger = ({ kind }) => {
   const groups = {};
   list.forEach(e => { const v = e.venture || 'Personal'; (groups[v] = groups[v] || []).push(e); });
   const total = list.reduce((s, e) => s + Math.abs(Number(e.amount) || 0), 0);
-  const add = f => { update(d => ({ ...d, entries: [...d.entries, { ...f, id: hub_id(), created: new Date().toISOString() }] })); toast(kind === 'income' ? 'Income added 💸' : 'Expense added', 'success', 1400); };
+  const add = f => { update(d => ({ ...d, entries: [...d.entries, { ...f, id: hub_id(), created: new Date().toISOString() }] })); toast(kind === 'income' ? 'Income added' : 'Expense added', 'success', 1400); };
   const saveEdit = f => { update(d => ({ ...d, entries: d.entries.map(e => e.id === editing.id ? { ...e, ...f, updated: new Date().toISOString() } : e) })); setEditing(null); };
   const remove = e => { if (!confirm(`Delete ${hub_money(e.amount)}${e.note ? ` (${e.note})` : ''}?`)) return; update(d => ({ ...d, entries: d.entries.filter(x => x.id !== e.id) })); };
   const startWith = v => { setPreset({ venture: v }); setFormKey(k => k + 1); };
   const word = kind === 'income' ? 'Income' : 'Expenses';
   const monthly = list.filter(e => e.recurring === 'monthly').length;
+  const nV = Object.keys(groups).length;
   return (
     <div>
-      <HubHero hub="money" compact eyebrow={mny_ymLabel(ym, true)} title={word} art={kind === 'income' ? '💸' : '🧾'}
-        line={kind === 'income' ? 'Every dollar that came in, by venture' : 'What each venture costs to run'}
-        chips={[{ text: `${kind === 'income' ? '💸' : '🧾'} ${hub_money(total)} this month` }, { text: `✦ ${Object.keys(groups).length} venture${Object.keys(groups).length === 1 ? '' : 's'}` }, monthly ? { text: `↻ ${monthly} monthly` } : null]} />
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><MnyMonthPicker ym={ym} setYm={setYm} /></div>
-      <HubSection hub="money" emoji={kind === 'income' ? '💸' : '🧾'} title={kind === 'income' ? 'Add income' : 'Add an expense'} sub={preset && preset.venture ? `for ${preset.venture}` : 'Monthly ones only need adding once'}>
+      <HubHero hub="money" compact eyebrow={mny_ymLabel(ym, true)} title={word}
+        line={kind === 'income' ? 'Every dollar that came in, by venture.' : 'What each venture costs to run.'}
+        chips={[{ text: `${hub_money(total)} this month` }, { text: `${nV} venture${nV === 1 ? '' : 's'}` }, monthly ? { text: `${monthly} monthly` } : null]} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}><MnyMonthPicker ym={ym} setYm={setYm} /></div>
+      <HubSection hub="money" title={kind === 'income' ? 'Add income' : 'Add an expense'} sub={preset && preset.venture ? `For ${preset.venture}` : 'Monthly ones only need adding once.'}>
         <MnyEntryForm key={formKey} kind={kind} preset={preset} onSave={add} />
       </HubSection>
-      {!list.length && <HubEmpty hub="money" emoji={kind === 'income' ? '💸' : '🧾'} title={`No ${word.toLowerCase()} in ${mny_ymLabel(ym, true)} yet`}
-        text="Pick a venture to start the form with it. Monthly ones (a subscription, a retainer) only need adding once." starters={mny_ventures().slice(0, 6)} onStarter={startWith} />}
+      {!list.length && <HubEmpty hub="money" title={`No ${word.toLowerCase()} in ${mny_ymLabel(ym, true)}`}
+        text="Choose a venture to start the form with it. Recurring items, like a subscription or a retainer, only need adding once." starters={mny_ventures().slice(0, 6)} onStarter={startWith} />}
       {Object.entries(groups).sort((a, b) => b[1].reduce((s, e) => s + Number(e.amount), 0) - a[1].reduce((s, e) => s + Number(e.amount), 0)).map(([v, rows]) => (
         <HubSection key={v} hub="money" title={<span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><MnyDot v={v} />{v}</span>} sub={`${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}`}
-          right={<span style={{ fontFamily: "'DM Serif Display',serif", fontSize: 20, color: kind === 'income' ? mny_mood().a : C.rose }}>{hub_money(rows.reduce((s, e) => s + Math.abs(Number(e.amount) || 0), 0))}</span>}>
-          {rows.map(e => editing && editing.id === e.id ? (
-            <div key={e.id} style={{ padding: '10px 0', borderTop: `0.5px solid ${C.border}` }}><MnyEntryForm kind={kind} initial={e} onSave={saveEdit} onCancel={() => setEditing(null)} /></div>
+          right={<span style={{ fontFamily: "'DM Serif Display',serif", fontSize: 22, color: kind === 'income' ? MNY_INCOME : MNY_EXPENSE, fontVariantNumeric: 'tabular-nums' }}>{hub_money(rows.reduce((s, e) => s + Math.abs(Number(e.amount) || 0), 0))}</span>}>
+          {rows.map((e, i) => editing && editing.id === e.id ? (
+            <div key={e.id} style={{ padding: '12px 0', borderTop: i ? `1px solid ${mny_line()}` : 'none' }}><MnyEntryForm kind={kind} initial={e} onSave={saveEdit} onCancel={() => setEditing(null)} /></div>
           ) : (
-            <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', marginTop: 6, borderRadius: 12, background: `${mny_color(v)}0d`, fontSize: 13 }}>
-              <span style={{ color: C.textLight, width: 50, flexShrink: 0, fontSize: 12 }}>{hub_fmt(e.date)}</span>
-              <span style={{ flex: 1, minWidth: 0, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.note || e.category}{e.recurring === 'monthly' && <span title="Repeats every month" style={{ marginLeft: 6, fontSize: 11, color: C.accent }}>↻ monthly</span>}</span>
-              <span style={{ color: C.text, flexShrink: 0, fontWeight: 500 }}>{hub_money(e.amount)}</span>
-              <button onClick={() => setEditing(e)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.accent, fontSize: 13 }} aria-label="Edit">✎</button>
-              <button onClick={() => remove(e)} style={{ border: 'none', background: 'none', cursor: 'pointer', color: C.textMuted, fontSize: 13 }} aria-label="Delete">✕</button>
+            <div key={e.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: i ? `1px solid ${mny_line()}` : 'none', fontSize: 13 }}>
+              <span style={{ color: mny_muted(), width: 52, flexShrink: 0, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{hub_fmt(e.date)}</span>
+              <span style={{ flex: 1, minWidth: 0, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.note || e.category}{e.recurring === 'monthly' && <span title="Repeats every month" style={{ ...hub_label, fontSize: 9.5, marginLeft: 8, color: MNY_OCHRE }}>Monthly</span>}</span>
+              <span style={{ color: C.text, flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>{hub_money(e.amount)}</span>
+              <button onClick={() => setEditing(e)} style={{ ...mny_iconBtn, color: mny_ink() }}>Edit</button>
+              <button onClick={() => remove(e)} style={{ ...mny_iconBtn, color: mny_muted() }}>Delete</button>
             </div>
           ))}
         </HubSection>
@@ -217,27 +217,27 @@ const MnyLedger = ({ kind }) => {
 
 // ── Overview ─────────────────────────────────────────────────────────────
 const MnyTrend = ({ data, months }) => {
-  const m = mny_mood();
   const series = months.map(ym => mny_totals(data, ym));
   const ventures = mny_ventures().filter(v => series.some(s => s.by[v] && s.by[v].inc > 0));
   const max = Math.max(1, ...series.map(s => s.inc));
-  if (!ventures.length) return <div style={{ fontSize: 12.5, color: C.textMuted }}>Revenue shows here once you add some income.</div>;
+  if (!ventures.length) return <div style={{ fontSize: 12.5, color: mny_muted() }}>Revenue shows here once you add some income.</div>;
+  const grid = mny_line();
   return (
     <div>
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 10, height: 150, padding: '0 2px', backgroundImage: `linear-gradient(${m.a}14 1px, transparent 1px)`, backgroundSize: '100% 25%' }}>
+      <div style={{ position: 'relative', display: 'flex', alignItems: 'flex-end', gap: 14, height: 150, padding: '0 2px', borderBottom: `1px solid ${grid}`,
+        backgroundImage: `linear-gradient(${grid} 1px, transparent 1px)`, backgroundSize: '100% 25%' }}>
         {series.map((s, i) => (
           <div key={months[i]} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: '100%', justifyContent: 'flex-end' }} title={`${mny_ymLabel(months[i], true)}: ${hub_money(s.inc)}`}>
-            {s.inc > 0 && <div style={{ fontSize: 10, color: C.textLight, textAlign: 'center', marginBottom: 3, whiteSpace: 'nowrap', overflow: 'hidden' }}>{hub_money(Math.round(s.inc))}</div>}
-            <div style={{ display: 'flex', flexDirection: 'column-reverse', borderRadius: '10px 10px 6px 6px', overflow: 'hidden', height: `${s.inc / max * 82}%`, minHeight: s.inc ? 4 : 0,
-              boxShadow: s.inc ? `0 8px 18px ${m.a}30` : 'none', opacity: i === series.length - 1 ? 1 : .82 }}>
-              {ventures.map(v => s.by[v] && s.by[v].inc ? <div key={v} style={{ height: `${s.by[v].inc / s.inc * 100}%`, background: `linear-gradient(180deg, ${mny_color(v)}cc, ${mny_color(v)})` }} /> : null)}
+            {s.inc > 0 && <div style={{ fontSize: 10, color: mny_muted(), textAlign: 'center', marginBottom: 4, whiteSpace: 'nowrap', overflow: 'hidden', fontVariantNumeric: 'tabular-nums' }}>{hub_money(Math.round(s.inc))}</div>}
+            <div style={{ display: 'flex', flexDirection: 'column-reverse', height: `${s.inc / max * 82}%`, minHeight: s.inc ? 3 : 0, opacity: i === series.length - 1 ? 1 : .72 }}>
+              {ventures.map(v => s.by[v] && s.by[v].inc ? <div key={v} style={{ height: `${s.by[v].inc / s.inc * 100}%`, background: mny_color(v), borderTop: '1px solid rgba(255,255,255,.5)' }} /> : null)}
             </div>
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>{months.map((ym, i) => <div key={ym} style={{ flex: 1, textAlign: 'center', fontSize: 11, color: i === months.length - 1 ? C.rose : C.textMuted, fontWeight: i === months.length - 1 ? 600 : 400 }}>{mny_ymLabel(ym)}</div>)}</div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
-        {ventures.map(v => <span key={v} className="glass-chip"><span style={{ width: 8, height: 8, borderRadius: 4, background: mny_color(v) }} />{v}</span>)}
+      <div style={{ display: 'flex', gap: 14, marginTop: 8 }}>{months.map((ym, i) => <div key={ym} style={{ flex: 1, textAlign: 'center', ...hub_label, fontSize: 9.5, color: i === months.length - 1 ? mny_ink() : mny_muted() }}>{mny_ymLabel(ym)}</div>)}</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', marginTop: 14 }}>
+        {ventures.map(v => <span key={v} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, color: mny_muted() }}><span style={{ width: 10, height: 10, background: mny_color(v) }} />{v}</span>)}
       </div>
     </div>
   );
@@ -256,34 +256,34 @@ const MnyOverview = () => {
   const goals = (data.goals && data.goals[ym]) || {};
   const totalGoal = Object.values(goals).reduce((s, n) => s + Number(n || 0), 0);
   const monthName = mny_ymLabel(ym, true).split(' ')[0];
-  const line = !data.entries.length ? 'Start with one number, and see which ventures pay their way'
-    : top ? `${top[0]} is carrying ${monthName}${t.net >= 0 ? ' ✨' : ''}`
-      : t.exp ? `Nothing in yet for ${monthName}, and ${hub_money(t.exp)} out` : `A quiet ${monthName} so far`;
-  const m = mny_mood();
+  const line = !data.entries.length ? 'Start with one number, and see which ventures pay their way.'
+    : top ? `${top[0]} is carrying ${monthName}.`
+      : t.exp ? `Nothing in yet for ${monthName}, and ${hub_money(t.exp)} out.` : `A quiet ${monthName} so far.`;
+  const ink = mny_ink();
   return (
     <div>
       <HubHero hub="money" eyebrow={`Money · ${mny_ymLabel(ym, true)}`} title="Money" line={line}
-        chips={[{ text: `💸 ${hub_money(t.inc)} in` }, { text: `${t.net >= 0 ? '✦' : '🌧'} net ${hub_money(t.net)}`, tone: t.net < 0 ? C.rose : undefined },
-          { text: `🛟 ${r.months != null ? `${r.months.toFixed(1)} months runway` : data.cash == null ? 'add cash on hand' : 'cash-flow positive'}`, onClick: () => mny_go('Goals & Runway') }]}
-        actions={[{ label: '+ Add income', primary: true, onClick: () => mny_go('Income') }, { label: '+ Add expense', onClick: () => mny_go('Expenses') }]} />
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><MnyMonthPicker ym={ym} setYm={setYm} /></div>
+        chips={[{ text: `${hub_money(t.inc)} in` }, { text: `Net ${hub_money(t.net)}`, tone: t.net < 0 ? MNY_EXPENSE : undefined },
+          { text: r.months != null ? `${r.months.toFixed(1)} months runway` : data.cash == null ? 'Add cash on hand' : 'Cash-flow positive', onClick: () => mny_go('Goals & Runway') }]}
+        actions={[{ label: 'Add income', primary: true, onClick: () => mny_go('Income') }, { label: 'Add expense', onClick: () => mny_go('Expenses') }]} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}><MnyMonthPicker ym={ym} setYm={setYm} /></div>
       <HubStats hub="money" items={[
-        { label: 'Revenue', emoji: '💸', value: hub_money(t.inc), color: m.a, sub: totalGoal ? `goal ${hub_money(totalGoal)}` : 'this month', pct: totalGoal ? t.inc / totalGoal * 100 : undefined, onClick: () => mny_go('Income') },
-        { label: 'Expenses', emoji: '🧾', value: hub_money(t.exp), sub: t.inc ? `${Math.round(t.exp / t.inc * 100)}% of revenue` : 'this month', onClick: () => mny_go('Expenses') },
-        { label: 'Net', emoji: '✦', value: hub_money(t.net), color: t.net >= 0 ? m.a : C.rose, sub: t.inc ? `${Math.round(t.net / t.inc * 100)}% margin` : null },
-        { label: 'Runway', emoji: '🛟', value: r.months != null ? `${r.months.toFixed(1)} mo` : data.cash == null ? '—' : '∞', sub: r.months != null ? 'at your recent burn' : data.cash == null ? 'add cash on hand' : 'cash-flow positive', onClick: () => mny_go('Goals & Runway') },
+        { label: 'Revenue', value: hub_money(t.inc), color: MNY_INCOME, sub: totalGoal ? `Goal ${hub_money(totalGoal)}` : 'This month', pct: totalGoal ? t.inc / totalGoal * 100 : undefined, onClick: () => mny_go('Income') },
+        { label: 'Expenses', value: hub_money(t.exp), sub: t.inc ? `${Math.round(t.exp / t.inc * 100)}% of revenue` : 'This month', onClick: () => mny_go('Expenses') },
+        { label: 'Net', value: hub_money(t.net), color: t.net >= 0 ? MNY_INCOME : MNY_EXPENSE, sub: t.inc ? `${Math.round(t.net / t.inc * 100)}% margin` : null },
+        { label: 'Runway', value: r.months != null ? `${r.months.toFixed(1)} mo` : data.cash == null ? '—' : '∞', sub: r.months != null ? 'At your recent burn' : data.cash == null ? 'Add cash on hand' : 'Cash-flow positive', onClick: () => mny_go('Goals & Runway') },
       ]} />
-      {!data.entries.length && <HubEmpty hub="money" emoji="💰" title="Start with one number" text="Tap a venture to add its first income for this month. This page then shows which businesses are paying their way."
+      {!data.entries.length && <HubEmpty hub="money" title="Start with one number" text="Choose a venture to record its first income this month. This page then shows which businesses are paying their way."
         starters={mny_ventures().slice(0, 6)} onStarter={v => mny_go('Income', v)} />}
       {!!data.entries.length && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, alignItems: 'start' }}>
-          <HubSection hub="money" emoji="📊" title="By venture" sub={`${mny_ymLabel(ym, true)} · in and out`}>
-            {!rows.length && <div style={{ fontSize: 12.5, color: C.textMuted }}>Nothing recorded this month.</div>}
-            {rows.map(([v, x]) => (
-              <div key={v} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 12 }}>
-                <MnyDot v={v} size={28} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, alignItems: 'start' }}>
+          <HubSection hub="money" title="By venture" sub={`${mny_ymLabel(ym, true)} · in and out`}>
+            {!rows.length && <div style={{ fontSize: 12.5, color: mny_muted() }}>Nothing recorded this month.</div>}
+            {rows.map(([v, x], i) => (
+              <div key={v} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '10px 0', borderTop: i ? `1px solid ${mny_line()}` : 'none' }}>
+                <MnyDot v={v} size={26} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <MnyBar label={v} value={x.inc} max={max} color={mny_color(v)} right={`${hub_money(x.inc)} in`} />
+                  <MnyBar label={v} value={x.inc} max={max} color={MNY_INCOME} right={`${hub_money(x.inc)} in`} />
                   {x.exp > 0 && <MnyBar muted value={x.exp} max={max} right={`${hub_money(x.exp)} out · net ${hub_money(x.inc - x.exp)}`} label=" " />}
                 </div>
               </div>
@@ -291,19 +291,18 @@ const MnyOverview = () => {
           </HubSection>
           <div style={{ display: 'grid', gap: 0, alignContent: 'start' }}>
             {top && (
-              <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '16px 18px', marginBottom: 14, background: `linear-gradient(135deg, ${m.a}, ${m.b})`, color: '#fff', boxShadow: `0 14px 30px ${m.a}45` }}>
-                <div style={{ position: 'absolute', right: -10, top: -14, fontSize: 70, opacity: .25, transform: 'rotate(-10deg)' }}>🏆</div>
-                <div style={{ fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase', opacity: .9 }}>Top earner this month</div>
-                <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 24, marginTop: 4 }}>{top[0]}</div>
-                <div style={{ fontSize: 12.5, opacity: .92 }}>{hub_money(top[1].inc)} revenue · {hub_money(top[1].inc - top[1].exp)} net</div>
+              <div style={{ borderRadius: 18, padding: '18px 20px', marginBottom: 16, background: hub_isDark() ? 'rgba(255,255,255,.05)' : ink, color: hub_isDark() ? '#f6e8ee' : '#fff8f4' }}>
+                <div style={{ ...hub_label, fontSize: 10, color: typeof HUB_CHAMPAGNE !== 'undefined' ? HUB_CHAMPAGNE : '#c9a77c' }}>Top earner this month</div>
+                <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 28, marginTop: 6, letterSpacing: -.3 }}>{top[0]}</div>
+                <div style={{ fontSize: 12.5, opacity: .8, marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>{hub_money(top[1].inc)} revenue · {hub_money(top[1].inc - top[1].exp)} net</div>
               </div>
             )}
             {losing.length > 0 && (
-              <HubSection hub="money" emoji="🌧" title="Costing more than it makes" sub="worth a look, not a worry">
-                {losing.map(([v, x]) => <div key={v} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: C.text, padding: '5px 0' }}><MnyDot v={v} size={22} /><span style={{ flex: 1 }}>{v}</span><span style={{ color: C.rose, fontWeight: 500 }}>{hub_money(x.inc - x.exp)}</span></div>)}
+              <HubSection hub="money" title="Costing more than it makes" sub="Worth a look, not a worry.">
+                {losing.map(([v, x], i) => <div key={v} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: C.text, padding: '8px 0', borderTop: i ? `1px solid ${mny_line()}` : 'none' }}><MnyDot v={v} size={22} /><span style={{ flex: 1 }}>{v}</span><span style={{ color: MNY_EXPENSE, fontVariantNumeric: 'tabular-nums' }}>{hub_money(x.inc - x.exp)}</span></div>)}
               </HubSection>
             )}
-            <HubSection hub="money" emoji="📈" title="Last 6 months" sub="revenue, stacked by venture"><MnyTrend data={data} months={months} /></HubSection>
+            <HubSection hub="money" title="Last six months" sub="Revenue, stacked by venture"><MnyTrend data={data} months={months} /></HubSection>
           </div>
         </div>
       )}
@@ -319,7 +318,6 @@ const MnyGoals = () => {
   const goals = (data.goals && data.goals[ym]) || {};
   const t = mny_totals(data, ym);
   const r = mny_runway(data);
-  const m = mny_mood();
   const setGoal = (v, val) => {
     const n = Math.abs(Number(String(val).replace(/[$,\s]/g, '')));
     update(d => { const g = { ...(d.goals || {}) }; const mm = { ...(g[ym] || {}) }; if (n) mm[v] = n; else delete mm[v]; g[ym] = mm; return { ...d, goals: g }; });
@@ -331,36 +329,36 @@ const MnyGoals = () => {
     update(d => ({ ...d, cash: n, cashUpdated: hub_today() })); setCashDraft(null);
   };
   const totalGoal = Object.values(goals).reduce((s, n) => s + Number(n || 0), 0);
-  const runwayText = r.months != null ? `${r.months.toFixed(1)} months` : !r.haveHistory ? '—' : r.burn > 0 ? 'add cash' : '∞';
+  const runwayText = r.months != null ? `${r.months.toFixed(1)} months` : !r.haveHistory ? '—' : r.burn > 0 ? 'Add cash' : '∞';
   return (
     <div>
-      <HubHero hub="money" compact eyebrow={mny_ymLabel(ym, true)} title="Goals & Runway" art="🎯" line="Monthly revenue goals, and how long your cash lasts"
-        chips={[totalGoal ? { text: `🎯 ${Math.round(t.inc / totalGoal * 100)}% of ${hub_money(totalGoal)}` } : { text: '🎯 no goals set yet' }, { text: `🛟 ${runwayText}` }]} />
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}><MnyMonthPicker ym={ym} setYm={setYm} /></div>
+      <HubHero hub="money" compact eyebrow={mny_ymLabel(ym, true)} title="Goals & Runway" line="Monthly revenue goals, and how long your cash lasts."
+        chips={[totalGoal ? { text: `${Math.round(t.inc / totalGoal * 100)}% of ${hub_money(totalGoal)}` } : { text: 'No goals set yet' }, { text: `Runway ${runwayText}` }]} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 14 }}><MnyMonthPicker ym={ym} setYm={setYm} /></div>
       <HubStats hub="money" items={[
-        { label: 'Goal progress', emoji: '🎯', value: totalGoal ? `${Math.round(t.inc / totalGoal * 100)}%` : '—', sub: totalGoal ? `${hub_money(t.inc)} of ${hub_money(totalGoal)}` : 'set goals below', pct: totalGoal ? t.inc / totalGoal * 100 : undefined },
-        { label: 'Cash on hand', emoji: '🏦', value: data.cash == null ? '—' : hub_money(data.cash), sub: data.cashUpdated ? `updated ${hub_fmt(data.cashUpdated)}` : 'add it below' },
-        { label: 'Runway', emoji: '🛟', value: runwayText, color: m.a, sub: r.burn > 0 ? `${hub_money(r.burn)}/mo burn` : r.haveHistory ? 'cash-flow positive' : 'needs a month of records' },
+        { label: 'Goal progress', value: totalGoal ? `${Math.round(t.inc / totalGoal * 100)}%` : '—', sub: totalGoal ? `${hub_money(t.inc)} of ${hub_money(totalGoal)}` : 'Set goals below', pct: totalGoal ? t.inc / totalGoal * 100 : undefined },
+        { label: 'Cash on hand', value: data.cash == null ? '—' : hub_money(data.cash), sub: data.cashUpdated ? `Updated ${hub_fmt(data.cashUpdated)}` : 'Add it below' },
+        { label: 'Runway', value: runwayText, color: MNY_INCOME, sub: r.burn > 0 ? `${hub_money(r.burn)} a month burn` : r.haveHistory ? 'Cash-flow positive' : 'Needs a month of records' },
       ]} />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, alignItems: 'start' }}>
-        <HubSection hub="money" emoji="🎯" title="Revenue goals" sub="type a goal for each venture" right={<button onClick={copyLast} style={{ ...mny_btn(), padding: '5px 12px', fontSize: 12 }}>Copy last month</button>}>
-          {totalGoal > 0 && <MnyBar label="All ventures" value={t.inc} max={totalGoal} color={m.a} right={`${hub_money(t.inc)} of ${hub_money(totalGoal)}`} />}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, alignItems: 'start' }}>
+        <HubSection hub="money" title="Revenue goals" sub="A goal for each venture" right={<button onClick={copyLast} style={{ ...mny_btn(), padding: '5px 12px', fontSize: 12 }}>Copy last month</button>}>
+          {totalGoal > 0 && <MnyBar label="All ventures" value={t.inc} max={totalGoal} color={MNY_OCHRE} right={`${hub_money(t.inc)} of ${hub_money(totalGoal)}`} />}
           {mny_ventures().map(v => {
             const goal = Number(goals[v] || 0), got = (t.by[v] || {}).inc || 0;
             return (
-              <div key={v} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) 92px', gap: 10, alignItems: 'center', padding: '7px 0', borderTop: `0.5px solid ${C.border}` }}>
+              <div key={v} style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) 92px', gap: 12, alignItems: 'center', padding: '8px 0', borderTop: `1px solid ${mny_line()}` }}>
                 <MnyDot v={v} size={24} />
-                {goal ? <MnyBar label={v} value={got} max={goal} color={mny_color(v)} right={`${hub_money(got)} · ${Math.round(got / goal * 100)}%`} /> : <div style={{ fontSize: 12.5, color: C.textLight, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v}{got ? ` · ${hub_money(got)}` : ''}</div>}
+                {goal ? <MnyBar label={v} value={got} max={goal} color={mny_color(v)} right={`${hub_money(got)} · ${Math.round(got / goal * 100)}%`} /> : <div style={{ fontSize: 12.5, color: mny_muted(), overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v}{got ? ` · ${hub_money(got)}` : ''}</div>}
                 <input key={`${ym}-${v}-${goal}`} defaultValue={goal || ''} placeholder="Goal $" inputMode="decimal" onBlur={e => { if (String(e.target.value) !== String(goal || '')) setGoal(v, e.target.value); }} style={{ ...mny_field(), padding: '6px 9px', fontSize: 12.5 }} />
               </div>
             );
           })}
         </HubSection>
         <div style={{ display: 'grid', alignContent: 'start' }}>
-          <HubSection hub="money" emoji="🏦" title="Cash on hand" sub={data.cashUpdated ? `updated ${hub_fmt(data.cashUpdated)}` : 'what you have across your accounts'}>
+          <HubSection hub="money" title="Cash on hand" sub={data.cashUpdated ? `Updated ${hub_fmt(data.cashUpdated)}` : 'What you have across your accounts'}>
             {cashDraft == null ? (
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-                <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 30, color: C.rose }}>{data.cash == null ? '—' : hub_money(data.cash)}</div>
+                <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 32, color: mny_ink(), fontVariantNumeric: 'tabular-nums' }}>{data.cash == null ? '—' : hub_money(data.cash)}</div>
                 <button onClick={() => setCashDraft(data.cash == null ? '' : String(data.cash))} style={mny_btn()}>Update</button>
               </div>
             ) : (
@@ -370,23 +368,20 @@ const MnyGoals = () => {
               </div>
             )}
           </HubSection>
-          <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 20, padding: '18px 20px', marginBottom: 14, border: `0.5px solid ${m.a}33`,
-            background: hub_isDark() ? `${m.a}18` : `linear-gradient(140deg, ${m.a}1f, ${m.b}24)` }}>
-            <div style={{ position: 'absolute', right: -6, top: -10, fontSize: 64, opacity: .3, transform: 'rotate(-8deg)' }}>🛟</div>
-            <div style={{ fontSize: 11, color: m.a, letterSpacing: 1.1, textTransform: 'uppercase', fontWeight: 600 }}>Runway</div>
-            {!r.haveHistory ? <div style={{ fontSize: 13, color: C.textLight, lineHeight: 1.6, marginTop: 6, position: 'relative' }}>Once there's a month or more of income and expenses, this shows your average monthly burn and how many months your cash covers.</div>
+          <HubSection hub="money" title="Runway">
+            {!r.haveHistory ? <div style={{ fontSize: 13, color: mny_muted(), lineHeight: 1.65 }}>Once there's a month or more of income and expenses, this shows your average monthly burn and how many months your cash covers.</div>
               : r.burn > 0 ? (
-                <div style={{ position: 'relative' }}>
-                  <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 32, color: C.rose, marginTop: 2 }}>{r.months != null ? `${r.months.toFixed(1)} months` : 'Add cash on hand'}</div>
-                  <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 4 }}>Average net burn over the last 3 months: {hub_money(r.burn)} a month.</div>
+                <div>
+                  <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 32, color: mny_ink(), letterSpacing: -.3 }}>{r.months != null ? `${r.months.toFixed(1)} months` : 'Add cash on hand'}</div>
+                  <div style={{ fontSize: 12.5, color: mny_muted(), marginTop: 4 }}>Average net burn over the last three months: {hub_money(r.burn)} a month.</div>
                 </div>
               ) : (
-                <div style={{ position: 'relative' }}>
-                  <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 24, color: m.a, marginTop: 2 }}>You're cash-flow positive ✨</div>
-                  <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 4 }}>Average net over the last 3 months: {hub_money(r.avgNet)} a month.</div>
+                <div>
+                  <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 26, color: MNY_INCOME }}>You're cash-flow positive.</div>
+                  <div style={{ fontSize: 12.5, color: mny_muted(), marginTop: 4 }}>Average net over the last three months: {hub_money(r.avgNet)} a month.</div>
                 </div>
               )}
-          </div>
+          </HubSection>
         </div>
       </div>
     </div>
