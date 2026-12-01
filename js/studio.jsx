@@ -110,14 +110,47 @@ const StdStatusChip = ({ status }) => {
   return <span style={{ fontSize:11, padding:'3px 9px', borderRadius:20, background:`${s.color}22`, color:s.color, fontWeight:600, whiteSpace:'nowrap' }}>{s.emoji} {s.id}</span>;
 };
 const std_btn = (primary) => ({
-  padding:'8px 16px', borderRadius:20, fontSize:12.5, cursor:'pointer', fontFamily:'inherit',
-  border: primary ? 'none' : `0.5px solid ${C.border}`, background: primary ? C.rose : C.card, color: primary ? '#fff' : C.rose,
+  padding:'8px 16px', borderRadius:14, fontSize:12.5, cursor:'pointer', fontFamily:'inherit', fontWeight: primary ? 500 : 400,
+  border: primary ? 'none' : `0.5px solid ${hub_mood('studio').a}44`,
+  background: primary ? `linear-gradient(135deg, ${hub_mood('studio').a}, ${hub_mood('studio').b})` : C.card, color: primary ? '#fff' : C.rose,
+  boxShadow: primary ? `0 6px 16px ${hub_mood('studio').a}40` : 'none',
 });
 const std_field = () => ({ width:'100%', boxSizing:'border-box', padding:'9px 12px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:13.5, fontFamily:'inherit' });
 
 const StdCopyBtn = ({ text, what }) => (
   <button onClick={() => std_copy(text, what)} style={{ ...std_btn(false), padding:'4px 11px', fontSize:11.5 }}>Copy</button>
 );
+
+// Episode prompts for an empty show. They only prefill the editor; nothing is saved until she does.
+const STD_STARTERS = ['Solo episode: a lesson from this week', 'Guest: a founder friend', 'Q&A from DMs', 'Behind the scenes of a launch', 'Story time: a hard season', 'Myth vs truth in my industry'];
+const std_stepPct = status => { const i = Math.max(0, STD_STATUSES.findIndex(s => s.id === status)); return Math.round(((i + 1) / STD_STATUSES.length) * 100); };
+
+// One episode as a card: status color down the side, show badge, date, and a strip from Idea to Published.
+const StdEpisodeCard = ({ ep, onOpen, children }) => {
+  const st = STD_STATUSES.find(x => x.id === ep.status) || STD_STATUSES[0];
+  const m = hub_mood('studio');
+  return (
+    <div className="nyla-card" onClick={onOpen} style={{ position:'relative', overflow:'hidden', cursor: onOpen ? 'pointer' : 'default', background:C.card, borderRadius:18,
+      border:`0.5px solid ${C.border}`, padding:'15px 16px 14px 20px', boxShadow:`0 1px 2px rgba(64,24,40,.04), 0 10px 26px ${st.color}18` }}>
+      <div style={{ position:'absolute', left:0, top:0, bottom:0, width:5, background:`linear-gradient(180deg, ${st.color}, ${st.color}66)` }}/>
+      <div style={{ position:'absolute', right:-30, top:-30, width:90, height:90, borderRadius:'50%', background:`radial-gradient(circle, ${st.color}22, transparent 70%)` }}/>
+      <div style={{ display:'flex', gap:8, alignItems:'center', marginBottom:8, flexWrap:'wrap', position:'relative' }}>
+        <span style={{ fontSize:10.5, padding:'3px 9px', borderRadius:20, background:`linear-gradient(135deg, ${m.a}22, ${m.b}26)`, color:C.rose, fontWeight:600, letterSpacing:.3 }}>{/youtube/i.test(ep.show) ? '▶️' : '🎧'} {ep.show}</span>
+        <span style={{ marginLeft:'auto' }}><StdStatusChip status={ep.status}/></span>
+      </div>
+      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:17, color:C.text, lineHeight:1.25, overflowWrap:'anywhere', position:'relative' }}>{ep.title || 'Untitled'}</div>
+      <div style={{ fontSize:11.5, color:C.textMuted, margin:'5px 0 10px', position:'relative' }}>
+        📅 {ep.date ? hub_fmt(ep.date) : 'No date yet'}{ep.guest ? ` · with ${ep.guest}` : ''}{(ep.repurposed || []).length ? ` · ✨ ${ep.repurposed.length} pieces` : ''}
+      </div>
+      <div style={{ display:'flex', gap:3, marginBottom: children ? 12 : 0, position:'relative' }} title={`${ep.status} — step ${STD_STATUSES.findIndex(x => x.id === ep.status) + 1} of ${STD_STATUSES.length}`}>
+        {STD_STATUSES.map((x, i) => (
+          <span key={x.id} style={{ flex:1, height:5, borderRadius:5, background: i <= STD_STATUSES.findIndex(y => y.id === ep.status) ? `linear-gradient(90deg, ${m.a}, ${m.b})` : `${m.a}1a` }}/>
+        ))}
+      </div>
+      {children}
+    </div>
+  );
+};
 
 // ── Overview ───────────────────────────────────────────────────────────
 const StdOverview = () => {
@@ -128,49 +161,61 @@ const StdOverview = () => {
   const deals = std_list('nylaos_social_deals').filter(d => d && typeof d.status === 'string');
   const upcoming = content.filter(c => c.date >= today && c.status !== 'Posted').sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))).slice(0, 5);
   const inProg = eps.filter(std_inProgress);
+  const weekPosts = content.filter(c => c.date >= today && c.date <= week && c.status !== 'Posted');
+  const pubMonth = eps.filter(e => e.status === 'Published' && String(e.date || '').startsWith(month)).length;
+  const openDeals = deals.filter(d => !['Paid', 'Lost'].includes(d.status)).length;
+  const [editing, setEditing] = React.useState(null);
+  const shows = std_shows();
+  const line = inProg.length || weekPosts.length
+    ? `${inProg.length} episode${inProg.length === 1 ? '' : 's'} in the works · ${weekPosts.length} post${weekPosts.length === 1 ? '' : 's'} this week`
+    : 'One episode, many posts — your voice, everywhere.';
   return (
     <div>
-      <PageTitle subtitle="Podcast, YouTube and socials — one episode, many posts ✨">Content Studio</PageTitle>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(150px, 100%), 1fr))', gap:12, marginBottom:16 }}>
-        <StatTile icon="🎙️" label="Episodes in progress" value={inProg.length} color={C.rose}/>
-        <StatTile icon="🌸" label="Published this month" value={eps.filter(e => e.status === 'Published' && String(e.date || '').startsWith(month)).length} color="#4CAF77"/>
-        <StatTile icon="📅" label="Posts next 7 days" value={content.filter(c => c.date >= today && c.date <= week && c.status !== 'Posted').length} color={C.accent}/>
-        <StatTile icon="🤝" label="Open brand deals" value={deals.filter(d => !['Paid', 'Lost'].includes(d.status)).length} color="#5b8ed6"/>
+      <HubHero hub="studio" eyebrow="Love Nyla · Podcast · YouTube · Socials" title="Content Studio" line={line}
+        chips={[
+          { text:`🎙️ ${inProg.length} in progress`, onClick:() => std_go('Shows') },
+          { text:`📅 ${weekPosts.length} posts next 7 days`, onClick:() => std_go('Content Calendar') },
+          pubMonth ? { text:`🌸 ${pubMonth} published this month` } : null,
+          openDeals ? { text:`🤝 ${openDeals} open brand deal${openDeals === 1 ? '' : 's'}`, onClick:() => std_go('Brand Deals') } : null,
+        ]}
+        actions={[{ label:'+ New episode', primary:true, onClick:() => setEditing({ show: shows[0] }) }, { label:'✨ Repurpose', onClick:() => std_go('Repurpose') }]}/>
+      <HubStats hub="studio" items={[
+        { emoji:'🎙️', label:'Episodes in progress', value:inProg.length, sub: inProg[0] ? `next: ${String(inProg[0].title || 'Untitled').slice(0, 28)}` : 'none yet', onClick:() => std_go('Shows') },
+        { emoji:'🌸', label:'Published this month', value:pubMonth, color:'#4CAF77' },
+        { emoji:'📅', label:'Posts next 7 days', value:weekPosts.length, pct: Math.min(100, Math.round(weekPosts.length / 7 * 100)), sub:'aim for one a day', onClick:() => std_go('Content Calendar') },
+        { emoji:'🤝', label:'Open brand deals', value:openDeals, onClick:() => std_go('Brand Deals') },
+      ]}/>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap:14, alignItems:'start' }}>
+        <HubSection hub="studio" emoji="🎙️" title="In the works" sub="From idea to published"
+          right={<button onClick={() => std_go('Shows')} style={{ ...std_btn(false), padding:'5px 12px', fontSize:11.5 }}>All shows →</button>}>
+          {inProg.length === 0
+            ? <HubEmpty hub="studio" emoji="🎙️" title="Your next episode starts here" text="Pick a prompt to open a new episode with the title filled in." starters={STD_STARTERS.slice(0, 4)} onStarter={t => setEditing({ show: shows[0], title: t })}/>
+            : <div style={{ display:'grid', gap:10 }}>{inProg.slice(0, 4).map(e => <StdEpisodeCard key={e.id} ep={e} onOpen={() => setEditing(e)}/>)}</div>}
+        </HubSection>
+        <HubSection hub="studio" emoji="📅" title="Coming up on the calendar" sub="The next five posts"
+          right={<button onClick={() => std_go('Content Calendar')} style={{ ...std_btn(false), padding:'5px 12px', fontSize:11.5 }}>Calendar →</button>}>
+          {upcoming.length === 0
+            ? <HubEmpty hub="studio" emoji="📅" title="A quiet week" text="Repurpose an episode and one click fills the calendar with clips, posts and a newsletter." action={<button onClick={() => std_go('Repurpose')} style={std_btn(true)}>✨ Repurpose an episode</button>}/>
+            : upcoming.map(c => (
+              <div key={c.id} style={{ display:'flex', gap:12, alignItems:'center', padding:'9px 0', borderBottom:`0.5px solid ${C.border}` }}>
+                <span style={{ width:46, flexShrink:0, textAlign:'center', borderRadius:12, padding:'5px 0', background:`linear-gradient(140deg, ${hub_mood('studio').a}1f, ${hub_mood('studio').b}26)` }}>
+                  <div style={{ fontSize:9.5, color:C.textMuted, textTransform:'uppercase', letterSpacing:.6 }}>{hub_keyDate(c.date).toLocaleDateString('en-US', { month:'short' })}</div>
+                  <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:C.rose, lineHeight:1 }}>{hub_keyDate(c.date).getDate()}</div>
+                </span>
+                <span style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontSize:13, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.title || '(untitled)'}</div>
+                  <div style={{ fontSize:11, color:C.textMuted }}>{c.platform}{c.format ? ` · ${c.format}` : ''}{c.time ? ` · ${c.time}` : ''}</div>
+                </span>
+              </div>
+            ))}
+        </HubSection>
       </div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap:14, alignItems:'start' }}>
-        <Card>
-          <SectionHeading>📅 Coming up on the calendar</SectionHeading>
-          {upcoming.length === 0 && <div style={{ fontSize:12.5, color:C.textLight }}>Nothing scheduled yet. Repurpose an episode to fill the week.</div>}
-          {upcoming.map(c => (
-            <div key={c.id} style={{ display:'flex', gap:10, alignItems:'center', padding:'8px 0', borderBottom:`0.5px solid ${C.border}` }}>
-              <span style={{ fontSize:11.5, color:C.textMuted, width:52, flexShrink:0 }}>{hub_fmt(c.date)}</span>
-              <span style={{ flex:1, minWidth:0, fontSize:13, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.title || '(untitled)'}</span>
-              <span style={{ fontSize:11, color:C.textLight, flexShrink:0 }}>{c.platform}</span>
-            </div>
-          ))}
-          <button onClick={() => std_go('Content Calendar')} style={{ ...std_btn(false), marginTop:12 }}>Open the calendar →</button>
-        </Card>
-        <Card>
-          <SectionHeading>🎙️ In the works</SectionHeading>
-          {inProg.length === 0 && <div style={{ fontSize:12.5, color:C.textLight }}>No episodes in progress. Add one under Shows.</div>}
-          {inProg.slice(0, 6).map(e => (
-            <div key={e.id} style={{ display:'flex', gap:10, alignItems:'center', padding:'8px 0', borderBottom:`0.5px solid ${C.border}` }}>
-              <span style={{ flex:1, minWidth:0 }}>
-                <div style={{ fontSize:13, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e.title || 'Untitled'}</div>
-                <div style={{ fontSize:11, color:C.textMuted }}>{e.show}{e.date ? ` · ${hub_fmt(e.date)}` : ''}</div>
-              </span>
-              <StdStatusChip status={e.status}/>
-            </div>
-          ))}
-          <button onClick={() => std_go('Shows')} style={{ ...std_btn(false), marginTop:12 }}>All shows →</button>
-        </Card>
-      </div>
-      <Card style={{ marginTop:14 }}>
-        <SectionHeading>✦ Everything in the studio</SectionHeading>
+      <HubSection hub="studio" emoji="✦" title="Everything in the studio">
         <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
-          {STD_SUBS.map(s => <Pill key={s} onClick={() => std_go(s)}>{s}</Pill>)}
+          {STD_SUBS.map(x => <HubChip key={x} hub="studio" onClick={() => std_go(x)}>{x}</HubChip>)}
         </div>
-      </Card>
+      </HubSection>
+      {editing && <StdEpisodeEditor initial={editing} shows={shows} onClose={() => setEditing(null)}/>}
     </div>
   );
 };
@@ -244,32 +289,27 @@ const StdShows = () => {
   };
   return (
     <div>
-      <PageTitle subtitle="Every episode from idea to published" right={<button onClick={() => setEditing({ show: active })} style={std_btn(true)}>+ New episode</button>}>Shows</PageTitle>
+      <HubHero hub="studio" compact eyebrow="Content Studio" title="Shows" line="Every episode, from idea to published."
+        chips={shows.map(x => { const n = std_episodes().filter(e => e.show === x).length; return { text:`${/youtube/i.test(x) ? '▶️' : '🎧'} ${x} · ${n}`, onClick:() => setTab(x) }; })}
+        actions={[{ label:'+ New episode', primary:true, onClick:() => setEditing({ show: active }) }]}/>
       <div style={{ display:'flex', flexWrap:'wrap', gap:8, marginBottom:14, alignItems:'center' }}>
-        {shows.map(s => <Pill key={s} active={s === active} onClick={() => setTab(s)}>{s}</Pill>)}
+        {shows.map(s => <HubChip key={s} hub="studio" active={s === active} onClick={() => setTab(s)}>{s}</HubChip>)}
         <span style={{ display:'flex', gap:6, alignItems:'center', flexWrap:'wrap' }}>
           <InlineInput value={newShow} onChange={e => setNewShow(e.target.value)} onKeyDown={e => e.key === 'Enter' && addShow()} placeholder="Add a show…" style={{ width:150, padding:'6px 11px', fontSize:12.5 }}/>
           {newShow.trim() && <button onClick={addShow} style={{ ...std_btn(false), padding:'5px 12px' }}>Add</button>}
         </span>
       </div>
       {eps.length === 0
-        ? <EmptyState icon="🎙️" title={`No ${active} episodes yet`} text="Add an idea now — you can outline, record and repurpose it from here." action={<span style={{ display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap' }}><button onClick={() => setEditing({ show: active })} style={std_btn(true)}>+ New episode</button>{!STD_DEFAULT_SHOWS.includes(active) && <button onClick={() => removeShow(active)} style={std_btn(false)}>Remove this show</button>}</span>}/>
+        ? <HubEmpty hub="studio" emoji={/youtube/i.test(active) ? '▶️' : '🎙️'} title={`No ${active} episodes yet`} text="Pick a prompt to start one with the title filled in, or start from scratch." starters={STD_STARTERS} onStarter={t => setEditing({ show: active, title: t })} action={<span style={{ display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap' }}><button onClick={() => setEditing({ show: active })} style={std_btn(true)}>+ New episode</button>{!STD_DEFAULT_SHOWS.includes(active) && <button onClick={() => removeShow(active)} style={std_btn(false)}>Remove this show</button>}</span>}/>
         : <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(min(250px, 100%), 1fr))', gap:12 }}>
             {eps.map(ep => (
-              <Card key={ep.id} style={{ padding:16, cursor:'pointer' }} onClick={() => setEditing(ep)}>
-                <div style={{ display:'flex', justifyContent:'space-between', gap:8, alignItems:'flex-start', marginBottom:6 }}>
-                  <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:C.text, lineHeight:1.25, minWidth:0, overflowWrap:'anywhere' }}>{ep.title || 'Untitled'}</div>
-                  <StdStatusChip status={ep.status}/>
-                </div>
-                <div style={{ fontSize:11.5, color:C.textMuted, marginBottom:10 }}>
-                  {ep.date ? hub_fmt(ep.date) : 'No date'}{ep.guest ? ` · with ${ep.guest}` : ''}{(ep.repurposed || []).length ? ` · ✨ ${ep.repurposed.length} pieces` : ''}
-                </div>
+              <StdEpisodeCard key={ep.id} ep={ep} onOpen={() => setEditing(ep)}>
                 <div style={{ display:'flex', gap:6, flexWrap:'wrap' }} onClick={e => e.stopPropagation()}>
                   <button onClick={() => move(ep, -1)} disabled={ep.status === 'Idea'} style={{ ...std_btn(false), padding:'4px 10px', fontSize:11.5, opacity: ep.status === 'Idea' ? .4 : 1 }}>← Back</button>
                   <button onClick={() => move(ep, 1)} disabled={ep.status === 'Published'} style={{ ...std_btn(false), padding:'4px 10px', fontSize:11.5, opacity: ep.status === 'Published' ? .4 : 1 }}>Next →</button>
                   <button onClick={() => { try { window._studioRepurpose = ep.id; } catch (e) {} std_go('Repurpose'); }} style={{ ...std_btn(false), padding:'4px 10px', fontSize:11.5 }}>✨ Repurpose</button>
                 </div>
-              </Card>
+              </StdEpisodeCard>
             ))}
           </div>}
       {editing && <StdEpisodeEditor initial={editing} shows={shows} onClose={() => setEditing(null)}/>}
@@ -336,8 +376,9 @@ const StdRepurpose = () => {
   const fld = std_field();
   return (
     <div>
-      <PageTitle subtitle="One episode → clips, posts and a newsletter">Repurpose ✨</PageTitle>
-      <Card style={{ marginBottom:14 }}>
+      <HubHero hub="studio" compact art="✨" eyebrow="Content Studio" title="Repurpose" line="One episode → clips, posts and a newsletter, in your voice."
+        chips={[ep ? { text:`🎙️ ${String(ep.title || 'Untitled').slice(0, 40)}` } : { text:'📝 Paste any transcript' }, { text:'🎬 3-5 clips' }, { text:'📱 4-6 posts' }, { text:'✉️ 1 newsletter' }]}/>
+      <HubSection hub="studio" emoji="🎙️" title="What to repurpose" sub="Pick an episode, or paste text">
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap:12, marginBottom:12 }}>
           <div>
             <FieldLabel>Episode</FieldLabel>
@@ -353,7 +394,7 @@ const StdRepurpose = () => {
           <button onClick={run} disabled={busy} style={{ ...std_btn(true), opacity: busy ? .6 : 1 }}>{busy ? 'Repurposing…' : '✨ Repurpose with AI'}</button>
           <span style={{ fontSize:11.5, color:C.textMuted }}>{text.trim() ? `${text.trim().split(/\s+/).length.toLocaleString()} words` : ''}</span>
         </div>
-      </Card>
+      </HubSection>
       {result && (
         <div>
           <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:12 }}>
@@ -361,8 +402,7 @@ const StdRepurpose = () => {
             <button onClick={addToCalendar} style={std_btn(true)}>📅 Add to content calendar</button>
           </div>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(280px, 100%), 1fr))', gap:14, alignItems:'start' }}>
-            {result.clips.length > 0 && <Card>
-              <SectionHeading>🎬 Clips</SectionHeading>
+            {result.clips.length > 0 && <HubSection hub="studio" emoji="🎬" title="Clips" sub={`${result.clips.length} short-form ideas`} style={{ marginBottom:0 }}>
               {result.clips.map((c, i) => (
                 <div key={i} style={{ padding:'9px 0', borderBottom:`0.5px solid ${C.border}` }}>
                   <div style={{ display:'flex', justifyContent:'space-between', gap:8 }}>
@@ -372,9 +412,8 @@ const StdRepurpose = () => {
                   <div style={{ fontSize:12.5, color:C.textLight, marginTop:3 }}>{c.hook}</div>
                 </div>
               ))}
-            </Card>}
-            {result.posts.length > 0 && <Card>
-              <SectionHeading>📱 Posts</SectionHeading>
+            </HubSection>}
+            {result.posts.length > 0 && <HubSection hub="studio" emoji="📱" title="Posts" sub={`${result.posts.length} captions`} style={{ marginBottom:0 }}>
               {result.posts.map((p, i) => (
                 <div key={i} style={{ padding:'9px 0', borderBottom:`0.5px solid ${C.border}` }}>
                   <div style={{ display:'flex', justifyContent:'space-between', gap:8, alignItems:'center' }}>
@@ -384,21 +423,16 @@ const StdRepurpose = () => {
                   <div style={{ fontSize:12.5, color:C.text, marginTop:4, whiteSpace:'pre-wrap', overflowWrap:'anywhere' }}>{p.caption}</div>
                 </div>
               ))}
-            </Card>}
-            {result.newsletter && <Card>
-              <div style={{ display:'flex', justifyContent:'space-between', gap:8, alignItems:'flex-start' }}>
-                <SectionHeading>✉️ Newsletter</SectionHeading>
-                <StdCopyBtn text={`${result.newsletter.subject}\n\n${result.newsletter.body}`} what="Newsletter copied"/>
-              </div>
+            </HubSection>}
+            {result.newsletter && <HubSection hub="studio" emoji="✉️" title="Newsletter" style={{ marginBottom:0 }} right={<StdCopyBtn text={`${result.newsletter.subject}\n\n${result.newsletter.body}`} what="Newsletter copied"/>}>
               <div style={{ fontSize:13, fontWeight:600, color:C.text, marginBottom:6 }}>{result.newsletter.subject}</div>
               <div style={{ fontSize:12.5, color:C.text, whiteSpace:'pre-wrap', lineHeight:1.65, overflowWrap:'anywhere' }}>{result.newsletter.body}</div>
-            </Card>}
+            </HubSection>}
           </div>
         </div>
       )}
       {!result && ep && (ep.repurposed || []).length > 0 && (
-        <Card>
-          <SectionHeading>✨ Saved from earlier</SectionHeading>
+        <HubSection hub="studio" emoji="✨" title="Saved from earlier">
           {ep.repurposed.map((r, i) => (
             <div key={i} style={{ display:'flex', gap:8, padding:'8px 0', borderBottom:`0.5px solid ${C.border}`, alignItems:'flex-start' }}>
               <span style={{ fontSize:10.5, color:C.accent, textTransform:'uppercase', letterSpacing:.6, fontWeight:600, width:76, flexShrink:0 }}>{r.kind}</span>
@@ -406,7 +440,7 @@ const StdRepurpose = () => {
               <StdCopyBtn text={r.text} what="Copied"/>
             </div>
           ))}
-        </Card>
+        </HubSection>
       )}
     </div>
   );

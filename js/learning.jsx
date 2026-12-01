@@ -111,6 +111,8 @@ window.nylaHubs.learning = {
 };
 
 /* ── Small pieces ─────────────────────────────────────────────────── */
+// Look: the shared hub kit in js/hub-ui.jsx (HubHero, HubStats, HubSection,
+// HubEmpty, HubChip, HubBadge), in the 'learning' color mood.
 const lrn_useRefresh = () => {
   const [, setN] = React.useState(0);
   React.useEffect(() => {
@@ -122,18 +124,71 @@ const lrn_useRefresh = () => {
   }, []);
   return () => setN(n => n + 1);
 };
-const lrn_btn = primary => ({
-  padding: '8px 16px', borderRadius: 20, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
-  border: primary ? 'none' : `0.5px solid ${C.border}`, background: primary ? C.rose : C.card, color: primary ? '#fff' : C.rose,
-});
+const lrn_btn = primary => {
+  const m = hub_mood('learning');
+  return {
+    padding: '8px 16px', borderRadius: 14, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap', fontWeight: 500,
+    border: primary ? 'none' : `0.5px solid ${m.a}55`, background: primary ? `linear-gradient(135deg, ${m.a}, ${m.b})` : C.card,
+    color: primary ? '#fff' : C.rose, boxShadow: primary ? `0 8px 18px ${m.a}40` : 'none',
+  };
+};
+const lrn_pill = () => {
+  const m = hub_mood('learning');
+  return { padding: '5px 12px', borderRadius: 20, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+    border: `0.5px solid ${m.a}66`, background: `linear-gradient(135deg, ${m.a}14, ${m.b}14)`, color: C.rose };
+};
 const lrn_field = () => ({ width: '100%', boxSizing: 'border-box', padding: '9px 12px', borderRadius: 10, border: `0.5px solid ${C.border}`, background: C.pinkLight, color: C.text, fontSize: 13.5, fontFamily: 'inherit' });
 const lrn_go = sub => window._navigateTo && window._navigateTo('learning', sub);
+// The hero's "Turn takeaways into actions" opens Takeaways and starts the AI there.
+const lrn_goSuggest = () => { window.__lrnAutoSuggest = true; lrn_go('Takeaways'); };
 
-const LrnBar = ({ pct }) => (
-  <div style={{ height: 6, borderRadius: 4, background: `${C.rose}18`, overflow: 'hidden' }}>
-    <div style={{ width: `${pct}%`, height: '100%', borderRadius: 4, background: `linear-gradient(90deg, ${C.rose}, ${C.accent})`, transition: 'width .3s' }} />
-  </div>
-);
+// Starter chips prefill the editor; nothing is saved until she taps Save.
+const LRN_STARTERS = [
+  { label: 'A course I’m taking', kind: 'Course', status: 'In progress' },
+  { label: 'A podcast episode', kind: 'Podcast', status: 'Saved' },
+  { label: 'A YouTube lesson', kind: 'Video', status: 'Saved' },
+  { label: 'A workshop', kind: 'Workshop', status: 'Saved' },
+];
+const lrn_starterInit = s => ({ kind: s.kind, status: s.status, progress: 0 });
+
+const LrnBar = ({ pct, h = 6 }) => {
+  const m = hub_mood('learning');
+  return (
+    <div style={{ height: h, borderRadius: h, background: `${m.a}1c`, overflow: 'hidden' }}>
+      <div style={{ width: `${pct}%`, height: '100%', borderRadius: h, background: `linear-gradient(90deg, ${m.a}, ${m.b})`, transition: 'width .4s ease' }} />
+    </div>
+  );
+};
+
+// A takeaway as a soft quote, with the task pill beside it.
+const LrnQuote = ({ t, onAct, onRemove, compact }) => {
+  const m = hub_mood('learning');
+  return (
+    <div style={{ position: 'relative', display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap', padding: compact ? '10px 12px' : '13px 14px', marginBottom: 8,
+      borderRadius: 16, borderLeft: `3px solid ${m.a}`, background: `linear-gradient(120deg, ${m.a}10, ${m.b}0c)`, minWidth: 0 }}>
+      <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+        <div style={{ fontFamily: "'DM Serif Display',serif", fontStyle: 'italic', fontSize: compact ? 14 : 15, color: C.text, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+          <span style={{ color: m.a, fontSize: 20, lineHeight: 0, verticalAlign: '-6px', marginRight: 3 }}>“</span>{t.text}
+        </div>
+        <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 4 }}>{t.fromKind === 'Book' ? '📖' : LRN_KIND_EMOJI[t.fromKind] || '✦'} {t.from}</div>
+      </div>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        {t.actionTaskId ? <span className="glass-chip" style={{ color: '#4f9d6a' }}>✅ In Tasks</span>
+          : onAct ? <button onClick={() => onAct(t)} style={lrn_pill()}>→ Make it a task</button> : null}
+        {onRemove && <button onClick={() => onRemove(t)} title="Remove" style={{ background: 'none', border: 'none', color: C.textMuted, cursor: 'pointer', fontSize: 16 }}>×</button>}
+      </div>
+    </div>
+  );
+};
+
+// Adds the task and remembers it on the takeaway.
+const lrn_act = (tk, refresh) => {
+  const id = lrn_addTask(tk.text);
+  if (id == null) return;
+  lrn_patchTakeaway(tk, { actionTaskId: id });
+  toast('Added to Tasks ✓', 'success', 1400);
+  if (refresh) refresh();
+};
 
 /* ── Add / edit modal ─────────────────────────────────────────────── */
 const LrnEditor = ({ initial, onClose }) => {
@@ -159,10 +214,13 @@ const LrnEditor = ({ initial, onClose }) => {
   return (
     <Modal onClose={onClose} width={560}>
       <div style={{ padding: '20px 22px' }}>
-        <input autoFocus value={f.title} onChange={e => set('title', e.target.value)} placeholder="Title"
-          style={{ width: '100%', border: 'none', background: 'transparent', fontFamily: "'DM Serif Display',serif", fontSize: 22, color: C.rose, marginBottom: 12, outline: 'none' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+          <HubBadge hub="learning" emoji={LRN_KIND_EMOJI[f.kind]} size={40} />
+          <input autoFocus value={f.title} onChange={e => set('title', e.target.value)} placeholder={f.kind === 'Podcast' ? 'Episode title' : f.kind === 'Video' ? 'Video title' : 'Title'}
+            style={{ flex: 1, minWidth: 0, border: 'none', background: 'transparent', fontFamily: "'DM Serif Display',serif", fontSize: 22, color: C.rose, outline: 'none' }} />
+        </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
-          {LRN_KINDS.map(k => <Pill key={k} active={f.kind === k} onClick={() => set('kind', k)}>{LRN_KIND_EMOJI[k]} {k}</Pill>)}
+          {LRN_KINDS.map(k => <HubChip key={k} hub="learning" active={f.kind === k} onClick={() => set('kind', k)}>{LRN_KIND_EMOJI[k]} {k}</HubChip>)}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 10, marginBottom: 12 }}>
           <div><FieldLabel>By</FieldLabel><input value={f.by || ''} onChange={e => set('by', e.target.value)} placeholder="Teacher, host or author" style={lrn_field()} /></div>
@@ -170,12 +228,13 @@ const LrnEditor = ({ initial, onClose }) => {
           <div><FieldLabel>Status</FieldLabel>
             <select value={f.status} onChange={e => set('status', e.target.value)} style={lrn_field()}>{LRN_STATUSES.map(s => <option key={s}>{s}</option>)}</select></div>
           <div><FieldLabel>Progress · {f.progress}%</FieldLabel>
-            <input type="range" min="0" max="100" step="5" value={f.progress} onChange={e => set('progress', Number(e.target.value))} style={{ width: '100%', accentColor: C.rose }} /></div>
+            <input type="range" min="0" max="100" step="5" value={f.progress} onChange={e => set('progress', Number(e.target.value))} style={{ width: '100%', accentColor: hub_mood('learning').a }} /></div>
         </div>
         <FieldLabel>Takeaways</FieldLabel>
         {f.takeaways.map(t => (
-          <div key={t.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, color: C.text, padding: '5px 0' }}>
-            <span style={{ color: C.accent }}>✦</span><span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{t.text}</span>
+          <div key={t.id} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13, color: C.text, padding: '7px 10px', marginBottom: 5, borderRadius: 12,
+            borderLeft: `3px solid ${hub_mood('learning').a}`, background: `${hub_mood('learning').a}0d` }}>
+            <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontStyle: 'italic' }}>{t.text}</span>
             {t.actionTaskId && <span title="Already a task" style={{ fontSize: 11 }}>✅</span>}
             <button onClick={() => set('takeaways', f.takeaways.filter(x => x.id !== t.id))} style={{ background: 'none', border: 'none', color: C.textMuted, cursor: 'pointer' }}>×</button>
           </div>
@@ -196,41 +255,57 @@ const LrnEditor = ({ initial, onClose }) => {
 };
 
 /* ── Courses & More ───────────────────────────────────────────────── */
+const LrnCard = ({ x, onOpen }) => {
+  const m = hub_mood('learning');
+  const tone = x.status === 'Done' ? '#4f9d6a' : x.status === 'In progress' ? m.a : C.textMuted;
+  return (
+    <div className="nyla-card" onClick={onOpen} style={{ position: 'relative', overflow: 'hidden', cursor: 'pointer', minWidth: 0, borderRadius: 20, padding: '16px 16px 14px',
+      background: C.card, border: `0.5px solid ${C.border}`, boxShadow: `0 1px 2px rgba(64,24,40,.04), 0 10px 26px ${m.a}14` }}>
+      <div style={{ position: 'absolute', right: -30, top: -30, width: 100, height: 100, borderRadius: '50%', background: `radial-gradient(circle, ${m.b}26, transparent 70%)` }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, position: 'relative' }}>
+        <HubBadge hub="learning" emoji={LRN_KIND_EMOJI[x.kind]} size={36} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 10.5, color: C.textMuted, textTransform: 'uppercase', letterSpacing: .7, fontWeight: 600 }}>{x.kind}</div>
+          <div style={{ fontSize: 11.5, color: tone, fontWeight: 500 }}>● {x.status}</div>
+        </div>
+        {x.link && /^https?:\/\//i.test(x.link) && <a href={x.link} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} className="glass-chip" style={{ textDecoration: 'none' }}>Open ↗</a>}
+      </div>
+      <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 18, color: C.text, lineHeight: 1.25, overflowWrap: 'anywhere', position: 'relative' }}>{x.title}</div>
+      {x.by && <div style={{ fontSize: 12, color: C.textLight, marginTop: 2 }}>{x.by}</div>}
+      <div style={{ margin: '12px 0 6px' }}><LrnBar pct={x.progress} h={7} /></div>
+      <div style={{ display: 'flex', fontSize: 11.5, color: C.textMuted, gap: 8 }}>
+        <span>{x.progress}%</span><span style={{ flex: 1 }} /><span>💡 {x.takeaways.length} takeaway{x.takeaways.length === 1 ? '' : 's'}</span>
+      </div>
+      {x.takeaways[0] && (
+        <div style={{ marginTop: 10, padding: '8px 10px', borderRadius: 12, borderLeft: `3px solid ${m.a}`, background: `${m.a}0d`, fontSize: 12.5, fontStyle: 'italic', color: C.text,
+          overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflowWrap: 'anywhere' }}>“{x.takeaways[0].text}”</div>
+      )}
+    </div>
+  );
+};
+
 const LrnCourses = () => {
   lrn_useRefresh();
   const [kind, setKind] = React.useState('All');
   const [edit, setEdit] = React.useState(null);
   const items = lrn_items();
-  const shown = items.filter(x => kind === 'All' || x.kind === kind)
-    .sort((a, b) => LRN_STATUSES.indexOf(a.status === 'In progress' ? 'Saved' : a.status) - LRN_STATUSES.indexOf(b.status === 'In progress' ? 'Saved' : b.status) || (a.status === 'In progress' ? -1 : 0));
+  const order = { 'In progress': 0, Saved: 1, Done: 2 };
+  const shown = items.filter(x => kind === 'All' || x.kind === kind).sort((a, b) => order[a.status] - order[b.status]);
+  const going = items.filter(x => x.status === 'In progress').length;
   return (
     <div className="fade-in" style={{ maxWidth: 1000 }}>
-      <PageTitle subtitle={`${items.length} saved · ${items.filter(x => x.status === 'In progress').length} in progress`}
-        right={<button onClick={() => setEdit({})} style={lrn_btn(true)}>+ Add</button>}>Courses & More</PageTitle>
+      <HubHero hub="learning" compact art="🎧" eyebrow="Learning Library" title="Courses & More"
+        line={items.length ? `${going} in progress · ${items.length} saved` : 'Courses, podcasts, videos and lessons — and what you take from them.'}
+        actions={[{ label: '+ Add', primary: true, onClick: () => setEdit({}) }]} />
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
-        {['All', ...LRN_KINDS].map(k => <Pill key={k} active={kind === k} onClick={() => setKind(k)}>{k === 'All' ? `All (${items.length})` : `${LRN_KIND_EMOJI[k]} ${k}`}</Pill>)}
+        {['All', ...LRN_KINDS].map(k => <HubChip key={k} hub="learning" active={kind === k} onClick={() => setKind(k)}>{k === 'All' ? `All (${items.length})` : `${LRN_KIND_EMOJI[k]} ${k}`}</HubChip>)}
       </div>
-      {shown.length === 0 && <EmptyState icon="🎧" title={kind === 'All' ? 'Nothing saved yet' : `No ${kind.toLowerCase()}s yet`}
-        text="Save a course, podcast episode, video or lesson, and keep the takeaways that matter." action={<button onClick={() => setEdit({ kind: kind === 'All' ? 'Course' : kind })} style={lrn_btn(true)}>Add one</button>} />}
+      {shown.length === 0 && <HubEmpty hub="learning" emoji="🎧" title={kind === 'All' ? 'Nothing saved yet' : `No ${kind.toLowerCase()}s yet`}
+        text="Save a course, podcast episode, video or lesson, and keep the takeaways that matter."
+        starters={kind === 'All' ? LRN_STARTERS : LRN_STARTERS.filter(s => s.kind === kind).concat(LRN_STARTERS.some(s => s.kind === kind) ? [] : [{ label: `A ${kind.toLowerCase()}`, kind, status: 'Saved' }])}
+        onStarter={s => setEdit(lrn_starterInit(s))} />}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap: 12 }}>
-        {shown.map(x => (
-          <Card key={x.id} onClick={() => setEdit(x)} className="card-hover" style={{ cursor: 'pointer', minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 18 }}>{LRN_KIND_EMOJI[x.kind]}</span>
-              <span style={{ fontSize: 10.5, color: C.textMuted, textTransform: 'uppercase', letterSpacing: .6, fontWeight: 600 }}>{x.kind}</span>
-              <span style={{ flex: 1 }} />
-              <span style={{ fontSize: 11, color: x.status === 'Done' ? '#4CAF77' : x.status === 'In progress' ? C.accent : C.textMuted }}>{x.status}</span>
-            </div>
-            <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 17, color: C.text, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{x.title}</div>
-            {x.by && <div style={{ fontSize: 12, color: C.textLight, marginTop: 2 }}>{x.by}</div>}
-            <div style={{ margin: '10px 0 6px' }}><LrnBar pct={x.progress} /></div>
-            <div style={{ display: 'flex', fontSize: 11.5, color: C.textMuted, gap: 8 }}>
-              <span>{x.progress}%</span><span>· {x.takeaways.length} takeaway{x.takeaways.length === 1 ? '' : 's'}</span>
-              <span style={{ flex: 1 }} />
-              {x.link && /^https?:\/\//i.test(x.link) && <a href={x.link} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} style={{ color: C.accent }}>Open ↗</a>}
-            </div>
-          </Card>
-        ))}
+        {shown.map(x => <LrnCard key={x.id} x={x} onOpen={() => setEdit(x)} />)}
       </div>
       {edit && <LrnEditor initial={edit} onClose={() => setEdit(null)} />}
     </div>
@@ -247,13 +322,8 @@ const LrnTakeaways = () => {
   const all = lrn_allTakeaways();
   const books = lrn_books();
   const shown = all.filter(t => filter === 'all' || (filter === 'waiting' ? !t.actionTaskId : !!t.actionTaskId));
+  const waitingN = all.filter(t => !t.actionTaskId).length;
 
-  const act = tk => {
-    const id = lrn_addTask(tk.text);
-    if (id == null) return;
-    lrn_patchTakeaway(tk, { actionTaskId: id });
-    toast('Added to Tasks ✓', 'success', 1400); refresh();
-  };
   const addBookTk = () => {
     const t = newTk.trim(); if (!t || !bookId) return;
     const notes = lrn_bookNotes();
@@ -276,6 +346,8 @@ const LrnTakeaways = () => {
       setAi(picks);
     } catch (e) { toast(e.message || 'AI is unavailable right now.', 'error', 4000); setAi(null); }
   };
+  // Arrived from the hero's "Turn takeaways into actions".
+  React.useEffect(() => { if (window.__lrnAutoSuggest) { window.__lrnAutoSuggest = false; suggest(); } }, []);
   const addPicked = () => {
     const chosen = (Array.isArray(ai) ? ai : []).filter(x => x.pick);
     let n = 0;
@@ -285,29 +357,29 @@ const LrnTakeaways = () => {
   };
 
   return (
-    <div className="fade-in" style={{ maxWidth: 820 }}>
-      <PageTitle subtitle={`${all.filter(t => !t.actionTaskId).length} waiting for an action · ${all.filter(t => t.actionTaskId).length} already tasks`}
-        right={<button onClick={suggest} disabled={ai === 'busy'} style={lrn_btn(true)}>{ai === 'busy' ? 'Thinking…' : '✦ Turn my takeaways into actions'}</button>}>Takeaways</PageTitle>
+    <div className="fade-in" style={{ maxWidth: 840 }}>
+      <HubHero hub="learning" compact art="💡" eyebrow="Learning Library" title="Takeaways"
+        line={`${waitingN} waiting for an action · ${all.length - waitingN} already tasks`}
+        actions={[{ label: ai === 'busy' ? 'Thinking…' : '✨ Turn my takeaways into actions', primary: true, onClick: () => ai !== 'busy' && suggest() }]} />
       {Array.isArray(ai) && (
-        <Card style={{ marginBottom: 14, border: `1px solid ${C.accent}55` }}>
-          <SectionHeading>Suggested actions</SectionHeading>
+        <HubSection hub="learning" emoji="✨" title="Suggested actions" sub="Tick the ones you want — only those are added">
           {ai.map((x, i) => (
-            <label key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '6px 0', cursor: 'pointer' }}>
-              <input type="checkbox" checked={x.pick} onChange={() => setAi(ai.map((y, j) => j === i ? { ...y, pick: !y.pick } : y))} style={{ marginTop: 3, accentColor: C.rose }} />
+            <label key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 10px', marginBottom: 6, borderRadius: 12, cursor: 'pointer',
+              background: x.pick ? `${hub_mood('learning').a}10` : 'transparent' }}>
+              <input type="checkbox" checked={x.pick} onChange={() => setAi(ai.map((y, j) => j === i ? { ...y, pick: !y.pick } : y))} style={{ marginTop: 3, accentColor: hub_mood('learning').a }} />
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ fontSize: 13.5, color: C.text }}>{x.text}</span>
                 {x.from && <span style={{ display: 'block', fontSize: 11.5, color: C.textMuted }}>from {x.from}</span>}
               </span>
             </label>
           ))}
-          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+          <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
             <button onClick={addPicked} style={lrn_btn(true)}>Add {ai.filter(x => x.pick).length} to Tasks</button>
             <button onClick={() => setAi(null)} style={lrn_btn(false)}>Not now</button>
           </div>
-        </Card>
+        </HubSection>
       )}
-      <Card style={{ marginBottom: 14, padding: '12px 14px' }}>
-        <div style={{ fontSize: 12, color: C.textLight, marginBottom: 8 }}>Add a takeaway from a book</div>
+      <HubSection hub="learning" emoji="📖" title="Add a takeaway from a book" sub="Takeaways from courses and podcasts live on the item, under Courses & More">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <select value={bookId} onChange={e => setBookId(e.target.value)} style={{ ...lrn_field(), width: 'auto', maxWidth: '100%', flex: '1 1 160px' }}>
             <option value="">Choose a book…</option>
@@ -316,36 +388,23 @@ const LrnTakeaways = () => {
           <input value={newTk} onChange={e => setNewTk(e.target.value)} onKeyDown={e => e.key === 'Enter' && addBookTk()} placeholder="What stuck with you?" style={{ ...lrn_field(), flex: '2 1 200px', minWidth: 0 }} />
           <button onClick={addBookTk} disabled={!bookId || !newTk.trim()} style={lrn_btn(false)}>Add</button>
         </div>
-        <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 8 }}>Takeaways from courses and podcasts are added on the item itself, under Courses & More.</div>
-      </Card>
+      </HubSection>
       <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap' }}>
-        {[['waiting', 'Waiting'], ['done', 'Already tasks'], ['all', 'All']].map(([k, l]) => <Pill key={k} active={filter === k} onClick={() => setFilter(k)}>{l}</Pill>)}
+        {[['waiting', `Waiting (${waitingN})`], ['done', 'Already tasks'], ['all', 'All']].map(([k, l]) => <HubChip key={k} hub="learning" active={filter === k} onClick={() => setFilter(k)}>{l}</HubChip>)}
       </div>
-      {shown.length === 0 && <EmptyState icon="💡" title={filter === 'waiting' ? 'Nothing waiting' : 'No takeaways here yet'} text="Takeaways you save from books, courses and podcasts show up here, ready to become actions." />}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {shown.map(t => (
-          <Card key={t.key} style={{ padding: '12px 14px', minWidth: 0 }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-              <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, color: C.text, lineHeight: 1.55, overflowWrap: 'anywhere' }}>{t.text}</div>
-                <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 3 }}>{t.fromKind === 'Book' ? '📖' : LRN_KIND_EMOJI[t.fromKind] || '✦'} {t.from}</div>
-              </div>
-              <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                {t.actionTaskId ? <span style={{ fontSize: 12, color: '#4CAF77' }}>✅ In Tasks</span>
-                  : <button onClick={() => act(t)} style={{ ...lrn_btn(false), padding: '6px 12px', fontSize: 12 }}>Turn into action</button>}
-                <button onClick={() => { if (lrn_removeTakeaway(t)) refresh(); }} title="Remove" style={{ background: 'none', border: 'none', color: C.textMuted, cursor: 'pointer', fontSize: 16 }}>×</button>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
+      {shown.length === 0 && <HubEmpty hub="learning" emoji="💡" title={filter === 'waiting' && all.length ? 'Nothing waiting 🌸' : 'No takeaways here yet'}
+        text="Takeaways you save from books, courses and podcasts show up here, ready to become actions."
+        starters={LRN_STARTERS.map(s => ({ ...s, label: `Save ${s.label.charAt(0).toLowerCase()}${s.label.slice(1)}` }))}
+        onStarter={() => lrn_go('Courses & More')} />}
+      {shown.map(t => <LrnQuote key={t.key} t={t} onAct={tk => lrn_act(tk, refresh)} onRemove={tk => { if (lrn_removeTakeaway(tk)) refresh(); }} />)}
     </div>
   );
 };
 
 /* ── Overview ─────────────────────────────────────────────────────── */
 const LrnOverview = () => {
-  lrn_useRefresh();
+  const refresh = lrn_useRefresh();
+  const [edit, setEdit] = React.useState(null);
   const year = String(new Date().getFullYear());
   const books = lrn_books(), items = lrn_items(), tks = lrn_allTakeaways();
   const reading = books.filter(b => b.status === 'reading');
@@ -353,44 +412,65 @@ const LrnOverview = () => {
   const waiting = tks.filter(t => !t.actionTaskId);
   const booksDone = books.filter(b => (b.finishedDate || (b.status === 'finished' && b.updated) || '').slice(0, 4) === year).length;
   const itemsDone = items.filter(x => x.status === 'Done' && String(x.doneDate || x.updated || '').slice(0, 4) === year).length;
+  const now = reading.length + inProgress.length;
+  const line = now || waiting.length
+    ? [now ? `${now} thing${now === 1 ? '' : 's'} in progress` : '', waiting.length ? `${waiting.length} takeaway${waiting.length === 1 ? '' : 's'} waiting to become action` : ''].filter(Boolean).join(' · ')
+    : 'What you’re learning, and what you’re doing with it.';
   return (
     <div className="fade-in" style={{ maxWidth: 1000 }}>
-      <PageTitle subtitle="What you’re learning, and what you’re doing with it"
-        right={<button onClick={() => lrn_go('Courses & More')} style={lrn_btn(true)}>+ Save something</button>}>Learning Library</PageTitle>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 16 }}>
-        <StatTile icon="📖" label="Reading now" value={reading.length} sub={`${books.length} books in your library`} />
-        <StatTile icon="🎧" label="In progress" value={inProgress.length} sub="courses, podcasts & more" color={C.accent} />
-        <StatTile icon="💡" label="Takeaways waiting" value={waiting.length} sub="ready to become actions" color="#9080d8" />
-        <StatTile icon="✦" label={`Done in ${year}`} value={booksDone + itemsDone} sub={`${booksDone} books · ${itemsDone} other`} color="#4f9d8a" />
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14 }}>
-        <Card>
-          <SectionHeading>Learning right now</SectionHeading>
-          {!reading.length && !inProgress.length && <div style={{ fontSize: 13, color: C.textLight }}>Nothing in progress. Pick a book or a course to start ✨</div>}
-          {reading.map(b => (
-            <div key={`b${b.id}`} onClick={() => lrn_go('Books')} style={{ padding: '8px 0', borderBottom: `0.5px solid ${C.border}`, cursor: 'pointer' }}>
-              <div style={{ fontSize: 13.5, color: C.text }}>📖 {b.title}</div>
-              {b.pages ? <div style={{ marginTop: 6 }}><LrnBar pct={Math.min(100, Math.round((Number(b.currentPage) || 0) / Number(b.pages) * 100))} /></div> : null}
-            </div>
-          ))}
+      <HubHero hub="learning" eyebrow={`Your ${year} library`} title="Learning Library" line={line}
+        chips={[
+          { text: `📖 ${books.length} book${books.length === 1 ? '' : 's'}`, onClick: () => lrn_go('Books') },
+          reading[0] ? { text: `Reading “${String(reading[0].title).slice(0, 28)}”`, onClick: () => lrn_go('Books') } : null,
+          inProgress.length ? { text: `🎧 ${inProgress.length} in progress`, onClick: () => lrn_go('Courses & More') } : null,
+          { text: `✦ ${booksDone + itemsDone} finished this year` },
+        ]}
+        actions={[
+          { label: '+ Add a course or podcast', primary: true, onClick: () => setEdit({}) },
+          { label: '✨ Turn takeaways into actions', onClick: lrn_goSuggest },
+        ]} />
+      <HubStats hub="learning" items={[
+        { emoji: '📖', label: 'Reading now', value: reading.length, sub: `${books.length} books in your library`, onClick: () => lrn_go('Books') },
+        { emoji: '🎧', label: 'In progress', value: inProgress.length, sub: 'courses, podcasts & more', onClick: () => lrn_go('Courses & More'),
+          pct: inProgress.length ? Math.round(inProgress.reduce((s, x) => s + x.progress, 0) / inProgress.length) : undefined },
+        { emoji: '💡', label: 'Takeaways waiting', value: waiting.length, sub: 'ready to become actions', onClick: () => lrn_go('Takeaways'),
+          pct: tks.length ? Math.round((tks.length - waiting.length) / tks.length * 100) : undefined },
+        { emoji: '✦', label: `Done in ${year}`, value: booksDone + itemsDone, sub: `${booksDone} books · ${itemsDone} other` },
+      ]} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 14, alignItems: 'start' }}>
+        <HubSection hub="learning" emoji="🌱" title="Learning right now" sub={now ? 'Tap to pick up where you left off' : ''}>
+          {!now && <HubEmpty hub="learning" emoji="🎧" title="Nothing in progress" text="Pick a book or start a course. What will you learn next?"
+            starters={LRN_STARTERS} onStarter={s => setEdit(lrn_starterInit(s))} />}
+          {reading.map(b => {
+            const pct = b.pages ? Math.min(100, Math.round((Number(b.currentPage) || 0) / Number(b.pages) * 100)) : null;
+            return (
+              <div key={`b${b.id}`} onClick={() => lrn_go('Books')} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '9px 0', borderBottom: `0.5px solid ${C.border}`, cursor: 'pointer', minWidth: 0 }}>
+                <HubBadge hub="learning" emoji="📖" size={32} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</div>
+                  {pct != null ? <div style={{ marginTop: 6 }}><LrnBar pct={pct} /></div> : <div style={{ fontSize: 11.5, color: C.textMuted }}>{b.author || 'Book'}</div>}
+                </div>
+              </div>
+            );
+          })}
           {inProgress.map(x => (
-            <div key={`i${x.id}`} onClick={() => lrn_go('Courses & More')} style={{ padding: '8px 0', borderBottom: `0.5px solid ${C.border}`, cursor: 'pointer' }}>
-              <div style={{ fontSize: 13.5, color: C.text }}>{LRN_KIND_EMOJI[x.kind]} {x.title}</div>
-              <div style={{ marginTop: 6 }}><LrnBar pct={x.progress} /></div>
+            <div key={`i${x.id}`} onClick={() => setEdit(x)} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '9px 0', borderBottom: `0.5px solid ${C.border}`, cursor: 'pointer', minWidth: 0 }}>
+              <HubBadge hub="learning" emoji={LRN_KIND_EMOJI[x.kind]} size={32} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 13.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.title}</div>
+                <div style={{ marginTop: 6, display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ flex: 1 }}><LrnBar pct={x.progress} /></div><span style={{ fontSize: 11, color: C.textMuted }}>{x.progress}%</span></div>
+              </div>
             </div>
           ))}
-        </Card>
-        <Card>
-          <SectionHeading>Waiting for an action</SectionHeading>
-          {!waiting.length && <div style={{ fontSize: 13, color: C.textLight }}>Every takeaway is already a task 🌸</div>}
-          {waiting.slice(0, 5).map(t => (
-            <div key={t.key} style={{ padding: '7px 0', borderBottom: `0.5px solid ${C.border}`, fontSize: 13, color: C.text, overflowWrap: 'anywhere' }}>
-              ✦ {t.text}<div style={{ fontSize: 11.5, color: C.textMuted }}>{t.from}</div>
-            </div>
-          ))}
-          {waiting.length > 0 && <button onClick={() => lrn_go('Takeaways')} style={{ ...lrn_btn(false), marginTop: 12, fontSize: 12 }}>Turn them into actions →</button>}
-        </Card>
+        </HubSection>
+        <HubSection hub="learning" emoji="💡" title="Waiting for an action" sub={waiting.length ? 'Ideas are only worth what you do with them' : ''}
+          right={waiting.length > 0 ? <button onClick={lrn_goSuggest} style={{ ...lrn_pill(), fontSize: 11.5 }}>✨ Ask AI</button> : null}>
+          {!waiting.length && <div style={{ fontSize: 13, color: C.textLight, padding: '4px 2px' }}>{tks.length ? 'Every takeaway is already a task 🌸' : 'Save takeaways from what you read and watch — they’ll wait here for you.'}</div>}
+          {waiting.slice(0, 4).map(t => <LrnQuote key={t.key} t={t} compact onAct={tk => lrn_act(tk, refresh)} />)}
+          {waiting.length > 4 && <button onClick={() => lrn_go('Takeaways')} style={{ ...lrn_btn(false), marginTop: 4, fontSize: 12 }}>All {waiting.length} takeaways →</button>}
+        </HubSection>
       </div>
+      {edit && <LrnEditor initial={edit} onClose={() => setEdit(null)} />}
     </div>
   );
 };
@@ -399,10 +479,15 @@ const LrnOverview = () => {
 // (reading goal) without leaving the Learning Library.
 const LrnBooks = () => {
   const [view, setView] = React.useState('My Library');
+  const books = lrn_books();
+  const reading = books.filter(b => b.status === 'reading');
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginBottom: 8 }}>
-        {['My Library', 'Overview'].map(v => <Pill key={v} active={view === v} onClick={() => setView(v)}>{v === 'Overview' ? 'Reading goal & overview' : 'My library'}</Pill>)}
+    <div className="fade-in">
+      <HubHero hub="learning" compact art="📖" eyebrow="Learning Library" title="Books"
+        line={reading[0] ? `Reading “${reading[0].title}”` : 'Your shelf, your reading goal and every note.'}
+        chips={[{ text: `📚 ${books.length} on your shelf` }, { text: `✓ ${books.filter(b => b.status === 'finished').length} finished` }]} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
+        {['My Library', 'Overview'].map(v => <HubChip key={v} hub="learning" active={view === v} onClick={() => setView(v)}>{v === 'Overview' ? 'Reading goal & overview' : 'My library'}</HubChip>)}
       </div>
       <BooksPanel key={view} sub={view} />
     </div>

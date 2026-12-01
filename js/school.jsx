@@ -143,6 +143,8 @@ window.nylaHubs.school = {
 };
 
 /* ── Small pieces ─────────────────────────────────────────────────── */
+// Look: the shared hub kit in js/hub-ui.jsx (HubHero, HubStats, HubSection,
+// HubEmpty, HubChip), in the 'school' color mood.
 const sch_useRefresh = () => {
   const [, setN] = React.useState(0);
   React.useEffect(() => {
@@ -153,25 +155,88 @@ const sch_useRefresh = () => {
   }, []);
 };
 
-const sch_btn = primary => ({
-  padding: '8px 16px', borderRadius: 20, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit',
-  border: primary ? 'none' : `0.5px solid ${C.border}`, background: primary ? C.rose : C.card, color: primary ? '#fff' : C.rose,
-});
+const sch_go = sub => window._navigateTo && window._navigateTo('school', sub);
+
+const sch_btn = primary => {
+  const m = hub_mood('school');
+  return {
+    padding: '8px 16px', borderRadius: 14, fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', fontWeight: 500,
+    border: primary ? 'none' : `0.5px solid ${m.a}55`, background: primary ? `linear-gradient(135deg, ${m.a}, ${m.b})` : C.card,
+    color: primary ? '#fff' : C.rose, boxShadow: primary ? `0 8px 18px ${m.a}40` : 'none',
+  };
+};
+
+// "2 things due this week · exam Thursday"
+const sch_stateLine = (deadlines, exams, today) => {
+  const bits = [];
+  if (deadlines.length) bits.push(`${deadlines.length} ${deadlines.length === 1 ? 'thing' : 'things'} due this week`);
+  const ex = exams[0];
+  if (ex) {
+    const d = hub_diff(today, ex.dueDate);
+    bits.push(d === 0 ? 'exam today' : d === 1 ? 'exam tomorrow' : d < 7 ? `exam ${hub_keyDate(ex.dueDate).toLocaleDateString('en-US', { weekday: 'long' })}` : `next exam ${hub_fmt(ex.dueDate)}`);
+  }
+  return bits.length ? bits.join(' · ') : 'A clear week — a good time to get ahead ✨';
+};
 
 const SchRow = ({ a, today }) => {
   const exam = sch_isExam(a);
   const late = a.dueDate < today;
+  const m = hub_mood('school');
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 0', borderBottom: `0.5px solid ${C.border}`, minWidth: 0 }}>
-      <span style={{ fontSize: 15, flexShrink: 0 }}>{exam ? '📝' : '📌'}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', marginBottom: 6, borderRadius: 14, minWidth: 0,
+      background: exam ? `linear-gradient(120deg, ${m.b}1c, ${m.a}10)` : `${m.a}08`, border: `0.5px solid ${exam ? `${m.b}55` : C.border}` }}>
+      <HubBadge hub="school" emoji={exam ? '📝' : '📌'} size={28} />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sch_cleanTitle(a.title)}</div>
-        {a.course && <div style={{ fontSize: 11.5, color: C.textMuted }}>{a.course}</div>}
+        <div style={{ fontSize: 13.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: exam ? 500 : 400 }}>{sch_cleanTitle(a.title)}</div>
+        {a.course && <div style={{ fontSize: 11.5, color: C.textMuted }}>{a.course}{exam ? ' · exam' : ''}</div>}
       </div>
       <span style={{ fontSize: 11.5, color: late ? '#d05a5a' : C.textLight, flexShrink: 0 }}>{sch_dueWords(a.dueDate, today)}</span>
     </div>
   );
 };
+
+// Seven day pills; each shows how much is due, exams marked.
+const SchWeek = ({ items, today }) => {
+  const m = hub_mood('school');
+  const days = Array.from({ length: 7 }, (_, i) => hub_addDays(today, i));
+  const [pick, setPick] = React.useState(null);
+  const shown = pick ? items.filter(a => a.dueDate === pick) : items;
+  return (
+    <div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0,1fr))', gap: 6, marginBottom: 12 }}>
+        {days.map(d => {
+          const due = items.filter(a => a.dueDate === d);
+          const exam = due.some(sch_isExam);
+          const on = pick === d;
+          const dt = hub_keyDate(d);
+          return (
+            <button key={d} onClick={() => setPick(on ? null : d)} style={{ padding: '8px 2px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', minWidth: 0,
+              border: `0.5px solid ${on ? 'transparent' : exam ? `${m.b}88` : `${m.a}33`}`,
+              background: on ? `linear-gradient(135deg, ${m.a}, ${m.b})` : exam ? `${m.b}22` : due.length ? `${m.a}14` : 'transparent',
+              color: on ? '#fff' : C.rose }}>
+              <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: .5, opacity: .8 }}>{d === today ? 'Today' : SCH_DOW[dt.getDay()]}</div>
+              <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 18, lineHeight: 1.2 }}>{dt.getDate()}</div>
+              <div style={{ fontSize: 10, minHeight: 13 }}>{exam ? '📝' : due.length ? '•'.repeat(Math.min(3, due.length)) : ''}</div>
+            </button>
+          );
+        })}
+      </div>
+      {items.some(a => a.dueDate < today) && !pick && (
+        <div style={{ fontSize: 11.5, color: '#d05a5a', marginBottom: 6 }}>Includes overdue work</div>
+      )}
+      {shown.length ? shown.map(a => <SchRow key={a.id} a={a} today={today} />)
+        : <div style={{ fontSize: 13, color: C.textLight, padding: '6px 2px' }}>{pick ? 'Nothing due that day 🌷' : 'Nothing due in the next 7 days ✨'}</div>}
+    </div>
+  );
+};
+
+// Compact hero above the reused University pages.
+// The University pages below each hero keep their own title row (its right side holds their
+// buttons, e.g. "+ Add course"), so inside .sch-under only that row's title text is hidden:
+// one title per page, the buttons stay.
+const SCH_UNDER_CSS = '.sch-under > .fade-in > div:first-child:has(> div > div[style*="DM Serif"]) > div:first-child { display:none }'
+  + ' .sch-under > .fade-in > div:first-child:has(> div > div[style*="DM Serif"]) { justify-content:flex-end }';
+const SchHeader = ({ title, line, chips }) => <><style>{SCH_UNDER_CSS}</style><HubHero hub="school" compact eyebrow="School" title={title} line={line} chips={chips} /></>;
 
 /* ── Overview ─────────────────────────────────────────────────────── */
 const SchOverview = () => {
@@ -183,50 +248,81 @@ const SchOverview = () => {
   const exams = sch_open().filter(sch_isExam).filter(a => a.dueDate >= today).sort((a, b) => a.dueDate.localeCompare(b.dueDate)).slice(0, 6);
   const g = sch_gpa();
   const shq = hub_read(SCH_SHQ_KEY, null);
-  const go = sub => window._navigateTo && window._navigateTo('school', sub);
+  const all = sch_list('nylaos_assignments') || [];
+  const doneCount = all.filter(a => a && a.status === 'completed').length;
+  const credits = courses.reduce((s, c) => s + (Number(c.credits) || 0), 0);
+  const overdue = soon.filter(a => a.dueDate < today).length;
   return (
     <div className="fade-in" style={{ maxWidth: 1000 }}>
-      <PageTitle subtitle={shq && shq.lastImport ? `Last brought in from Semester HQ ${hub_fmt(String(shq.lastImport).slice(0, 10))}` : 'Classes, deadlines and exams in one place'}
-        right={<button onClick={() => go('Semester HQ')} style={sch_btn(false)}>⬇ From Semester HQ</button>}>School</PageTitle>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 16 }}>
-        <StatTile icon="🎓" label="Classes" value={courses.length} sub={`${courses.reduce((s, c) => s + (Number(c.credits) || 0), 0)} credits`} />
-        <StatTile icon="📌" label="Due in 7 days" value={deadlines.length} sub={deadlines.some(a => a.dueDate < today) ? 'some are overdue' : 'nothing overdue'} color={C.accent} />
-        <StatTile icon="📝" label="Exams ahead" value={exams.length} sub={exams[0] ? `next ${sch_dueWords(exams[0].dueDate, today)}` : 'none on the books'} color="#9080d8" />
-        <StatTile icon="✦" label="GPA" value={g ? g.gpa.toFixed(2) : '—'} sub={g ? 'from the grades you entered here' : 'add grades on the GPA page'} color="#4f9d8a" />
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14 }}>
-        <Card>
-          <SectionHeading>Due this week</SectionHeading>
-          {deadlines.length ? deadlines.map(a => <SchRow key={a.id} a={a} today={today} />)
-            : <div style={{ fontSize: 13, color: C.textLight }}>Nothing due in the next 7 days ✨</div>}
-          <button onClick={() => go('Assignments & Exams')} style={{ ...sch_btn(false), marginTop: 12, fontSize: 12 }}>All assignments →</button>
-        </Card>
-        <Card>
-          <SectionHeading>Exams coming up</SectionHeading>
+      <HubHero hub="school" eyebrow={new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+        title="School" line={sch_stateLine(deadlines, exams, today)}
+        chips={[
+          { text: `🎓 ${courses.length} ${courses.length === 1 ? 'class' : 'classes'} · ${credits} credits`, onClick: () => sch_go('Classes') },
+          overdue ? { text: `⚠ ${overdue} overdue`, tone: '#d05a5a', onClick: () => sch_go('Assignments & Exams') } : null,
+          exams[0] ? { text: `📝 Next exam ${sch_dueWords(exams[0].dueDate, today)}`, onClick: () => sch_go('Assignments & Exams') } : null,
+          g ? { text: `✦ GPA ${g.gpa.toFixed(2)}`, onClick: () => sch_go('GPA') } : null,
+          shq && shq.lastImport ? { text: `⬇ Semester HQ · ${hub_fmt(String(shq.lastImport).slice(0, 10))}`, onClick: () => sch_go('Semester HQ') } : null,
+        ]}
+        actions={[
+          { label: '⬇ From Semester HQ', primary: true, onClick: () => sch_go('Semester HQ') },
+          { label: '+ Add class', onClick: () => sch_go('Classes') },
+        ]} />
+      <HubStats hub="school" items={[
+        { emoji: '🎓', label: 'Classes', value: courses.length, sub: `${credits} credits`, onClick: () => sch_go('Classes') },
+        { emoji: '📌', label: 'Due in 7 days', value: deadlines.length, sub: overdue ? `${overdue} overdue` : 'nothing overdue', onClick: () => sch_go('Assignments & Exams') },
+        { emoji: '📝', label: 'Exams ahead', value: exams.length, sub: exams[0] ? `next ${sch_dueWords(exams[0].dueDate, today)}` : 'none on the books' },
+        { emoji: '✦', label: 'GPA', value: g ? g.gpa.toFixed(2) : '—', sub: g ? 'from the grades you entered here' : 'add grades on the GPA page',
+          pct: g ? Math.round(g.gpa / 4 * 100) : undefined, onClick: () => sch_go('GPA') },
+        all.length ? { emoji: '✅', label: 'Done', value: doneCount, sub: `of ${all.length} assignments`, pct: Math.round(doneCount / all.length * 100) } : null,
+      ]} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 14, alignItems: 'start' }}>
+        <HubSection hub="school" emoji="🗓" title="This week" sub="Tap a day to see what's due"
+          right={<button onClick={() => sch_go('Assignments & Exams')} style={{ ...sch_btn(false), fontSize: 12, padding: '6px 12px' }}>All →</button>}>
+          <SchWeek items={soon} today={today} />
+        </HubSection>
+        <HubSection hub="school" emoji="📝" title="Exams coming up" sub={exams.length ? 'Highlighted so nothing sneaks up' : ''}>
           {exams.length ? exams.map(a => <SchRow key={a.id} a={a} today={today} />)
-            : <div style={{ fontSize: 13, color: C.textLight }}>No exams on the calendar.</div>}
-        </Card>
-        <Card>
-          <SectionHeading>Classes</SectionHeading>
-          {courses.length === 0 && <EmptyState icon="🎓" title="No classes yet" text="Bring them in from Semester HQ, upload a syllabus, or add one by hand."
-            action={<button onClick={() => go('Semester HQ')} style={sch_btn(true)}>Bring in from Semester HQ</button>} />}
-          {courses.map((c, i) => (
-            <div key={c.id} onClick={() => go('Classes')} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 0', borderBottom: `0.5px solid ${C.border}`, cursor: 'pointer', minWidth: 0 }}>
-              <span style={{ width: 10, height: 10, borderRadius: '50%', flexShrink: 0, background: typeof courseColor === 'function' ? courseColor(c, i) : C.rose }} />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
-                <div style={{ fontSize: 11.5, color: C.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.code, c.meets].filter(Boolean).join(' · ')}</div>
+            : <div style={{ fontSize: 13, color: C.textLight }}>No exams on the calendar. 🌷</div>}
+        </HubSection>
+        <HubSection hub="school" emoji="🎓" title="Classes" sub={courses.length ? `${credits} credits this semester` : ''}>
+          {courses.length === 0 && <HubEmpty hub="school" emoji="🎓" title="No classes yet"
+            text="Bring them in from Semester HQ, upload a syllabus, or add one by hand."
+            starters={['From Semester HQ', 'Upload a syllabus', 'Add a class by hand']}
+            onStarter={s => sch_go(s === 'Upload a syllabus' ? 'Syllabus' : s === 'From Semester HQ' ? 'Semester HQ' : 'Classes')} />}
+          {courses.map((c, i) => {
+            const col = typeof courseColor === 'function' ? courseColor(c, i) : C.rose;
+            return (
+              <div key={c.id} onClick={() => sch_go('Classes')} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px', marginBottom: 6, borderRadius: 14, cursor: 'pointer', minWidth: 0,
+                background: `${col}10`, borderLeft: `3px solid ${col}` }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</div>
+                  <div style={{ fontSize: 11.5, color: C.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{[c.code, c.meets].filter(Boolean).join(' · ')}</div>
+                </div>
+                {c.source === 'shq' && <span title="From Semester HQ" className="glass-chip" style={{ fontSize: 10, padding: '2px 8px', flexShrink: 0 }}>SHQ</span>}
               </div>
-              {c.source === 'shq' && <span title="From Semester HQ" style={{ fontSize: 10.5, color: C.accent, flexShrink: 0 }}>SHQ</span>}
-            </div>
-          ))}
-        </Card>
+            );
+          })}
+        </HubSection>
       </div>
     </div>
   );
 };
 
 /* ── Semester HQ import ───────────────────────────────────────────── */
+const SchStep = ({ n, title, children, done }) => {
+  const m = hub_mood('school');
+  return (
+    <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minWidth: 0 }}>
+      <span style={{ width: 30, height: 30, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center', fontFamily: "'DM Serif Display',serif", fontSize: 15,
+        background: done ? `linear-gradient(135deg, ${m.a}, ${m.b})` : `${m.a}18`, color: done ? '#fff' : m.a, border: `0.5px solid ${m.a}55` }}>{done ? '✓' : n}</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 16, color: C.rose, marginBottom: 3 }}>{title}</div>
+        <div style={{ fontSize: 13, color: C.textLight, lineHeight: 1.6 }}>{children}</div>
+      </div>
+    </div>
+  );
+};
+
 const SchShqImport = () => {
   sch_useRefresh();
   const [read, setRead] = React.useState(null);
@@ -262,46 +358,49 @@ const SchShqImport = () => {
     setRead(null); setFileName('');
   };
 
-  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const last = status && status.lastImport
+    ? new Date(status.lastImport).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   return (
-    <div className="fade-in" style={{ maxWidth: 720 }}>
-      <PageTitle subtitle="Your classes, assignments and exams, straight from your planner">Bring in from Semester HQ</PageTitle>
-      <Card style={{ marginBottom: 14 }}>
-        <SectionHeading>How it works</SectionHeading>
-        <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: C.text, lineHeight: 1.8 }}>
-          <li>In Semester HQ, open <b>Settings › Data › Export backup</b>. It downloads one file.</li>
-          <li>Choose that file here. You’ll see what’s in it before anything is saved.</li>
-          <li>Do it again any time: classes and assignments update in place, and anything you added here by hand is left alone.</li>
-        </ol>
-        <div style={{ marginTop: 14, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-          <input ref={inputRef} type="file" onChange={pick} style={{ display: 'none' }} />
-          <button onClick={() => inputRef.current && inputRef.current.click()} style={sch_btn(true)}>Choose backup file</button>
-          {fileName && <span style={{ fontSize: 12, color: C.textLight, overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' }}>{fileName}</span>}
+    <div className="fade-in" style={{ maxWidth: 760 }}>
+      <HubHero hub="school" art="🔗" eyebrow="School · Semester HQ" title="Bring in from Semester HQ"
+        line="Your classes, assignments and exams, straight from your planner."
+        chips={[last ? { text: `⬇ Last brought in ${last}` } : { text: '✦ Nothing brought in yet' },
+          status && status.counts ? { text: `🎓 ${status.counts.classes || 0} classes · 📌 ${status.counts.assignments || 0} · 📝 ${status.counts.exams || 0}` } : null]} />
+      <HubSection hub="school" emoji="🪄" title="Three steps" sub="Nothing is saved until you say so">
+        <div style={{ display: 'grid', gap: 16 }}>
+          <SchStep n={1} title="Export from Semester HQ" done={!!fileName}>
+            In Semester HQ, open <b>Settings › Data › Export backup</b>. It downloads one file.
+          </SchStep>
+          <SchStep n={2} title="Choose the file" done={!!read}>
+            You’ll see what’s in it before anything is saved.
+            <div style={{ marginTop: 10, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', minWidth: 0 }}>
+              <input ref={inputRef} type="file" onChange={pick} style={{ display: 'none' }} />
+              <button onClick={() => inputRef.current && inputRef.current.click()} style={sch_btn(true)}>Choose backup file</button>
+              {fileName && <span style={{ fontSize: 12, color: C.textLight, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%', minWidth: 0 }}>{fileName}</span>}
+            </div>
+            {error && <div style={{ marginTop: 10, fontSize: 12.5, color: '#d05a5a' }}>{error}</div>}
+          </SchStep>
+          <SchStep n={3} title="Bring it in">
+            Do it again any time: classes and assignments update in place, and anything you added here by hand is left alone.
+          </SchStep>
         </div>
-        {error && <div style={{ marginTop: 12, fontSize: 12.5, color: '#d05a5a' }}>{error}</div>}
-      </Card>
+      </HubSection>
       {read && (
-        <Card style={{ marginBottom: 14, border: `1px solid ${C.rose}55` }}>
-          <SectionHeading>{read.semesterName ? `${read.semesterName}` : 'Ready to bring in'}</SectionHeading>
-          <div style={{ fontSize: 13.5, color: C.text, marginBottom: 10 }}>
-            {n(read.courses.length, 'class', 'classes')}, {n(read.assignments.length, 'assignment', 'assignments')}, {n(read.exams.length, 'exam', 'exams')}
-          </div>
-          <div style={{ fontSize: 12, color: C.textLight, marginBottom: 12, lineHeight: 1.6 }}>
-            {read.courses.slice(0, 8).map(c => c.code || c.name).join(' · ')}{read.courses.length > 8 ? ' …' : ''}
+        <HubSection hub="school" emoji="🎒" title={read.semesterName || 'Ready to bring in'} sub="Here’s what’s in the file">
+          <HubStats hub="school" items={[
+            { emoji: '🎓', label: 'Classes', value: read.courses.length },
+            { emoji: '📌', label: 'Assignments', value: read.assignments.length },
+            { emoji: '📝', label: 'Exams', value: read.exams.length },
+          ]} />
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+            {read.courses.slice(0, 10).map(c => <span key={c.id} className="glass-chip">{c.code || c.name}</span>)}
+            {read.courses.length > 10 && <span className="glass-chip">+{read.courses.length - 10} more</span>}
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button onClick={bringIn} style={sch_btn(true)}>Bring in</button>
             <button onClick={() => { setRead(null); setFileName(''); }} style={sch_btn(false)}>Cancel</button>
           </div>
-        </Card>
-      )}
-      {status && status.lastImport && (
-        <Card style={{ marginBottom: 14 }}>
-          <div style={{ fontSize: 12.5, color: C.textLight }}>
-            Last brought in {new Date(status.lastImport).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-            {status.counts ? ` · ${status.counts.classes || 0} classes, ${status.counts.assignments || 0} assignments, ${status.counts.exams || 0} exams` : ''}
-          </div>
-        </Card>
+        </HubSection>
       )}
       <div style={{ fontSize: 12, color: C.textLight, lineHeight: 1.6, padding: '4px 4px' }}>
         Semester HQ doesn’t keep grades, so your GPA here comes from the grades you enter on the GPA page.
@@ -312,10 +411,20 @@ const SchShqImport = () => {
 };
 
 const SchoolPanel = ({ sub }) => {
-  if (sub === 'Classes') return <CourseList />;
-  if (sub === 'Assignments & Exams') return <AssignmentTracker />;
-  if (sub === 'GPA') return <GPACalculator />;
-  if (sub === 'Syllabus') return <SyllabusUploader />;
+  const today = hub_today();
+  if (sub === 'Classes') {
+    const cs = sch_list('nylaos_courses') || [];
+    return <div className="fade-in sch-under"><SchHeader title="Classes" line="Every class, its time and its room." chips={[{ text: `🎓 ${cs.length} ${cs.length === 1 ? 'class' : 'classes'}` }, { text: '⬇ Semester HQ', onClick: () => sch_go('Semester HQ') }]} /><CourseList /></div>;
+  }
+  if (sub === 'Assignments & Exams') {
+    const soon = sch_upcoming(7, today);
+    return <div className="fade-in sch-under"><SchHeader title="Assignments & Exams" line={sch_stateLine(soon.filter(a => !sch_isExam(a)), sch_open().filter(sch_isExam).filter(a => a.dueDate >= today).sort((a, b) => a.dueDate.localeCompare(b.dueDate)), today)} /><AssignmentTracker /></div>;
+  }
+  if (sub === 'GPA') {
+    const g = sch_gpa();
+    return <div className="fade-in sch-under"><SchHeader title="GPA" line="From the grades you enter here — Semester HQ doesn’t keep grades." chips={g ? [{ text: `✦ ${g.gpa.toFixed(2)} · ${g.credits} credits` }] : []} /><GPACalculator /></div>;
+  }
+  if (sub === 'Syllabus') return <div className="fade-in sch-under"><SchHeader title="Syllabus" line="Paste or upload a syllabus and the dates fill themselves in." /><SyllabusUploader /></div>;
   if (sub === 'Semester HQ') return <SchShqImport />;
   return <SchOverview />;
 };

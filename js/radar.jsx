@@ -28,6 +28,7 @@ const RAD_TYPE_EMOJI = { Internship:'💼', 'Pitch competition':'🎤', Grant:'�
 const RAD_STATUSES = ['Spotted', 'Preparing', 'Applied', 'Interview', 'Won', 'Passed'];
 const RAD_OPEN = ['Spotted', 'Preparing', 'Applied', 'Interview'];
 const RAD_STATUS_EMOJI = { Spotted:'👀', Preparing:'✍️', Applied:'📨', Interview:'💬', Won:'🏆', Passed:'🍃' };
+const RAD_STATUS_COLOR = { Spotted:'#9b8cf0', Preparing:'#e88aa6', Applied:'#7fb4ec', Interview:'#d99a4e', Won:'#5fa58a', Passed:'#b5a8b8' };
 
 const rad_load = () => { const v = hub_read(RAD_KEY, []); return Array.isArray(v) ? v.filter(o => o && o.id != null && o.title) : []; };
 // Re-reads before writing so a change from another device is kept.
@@ -74,38 +75,47 @@ const rad_btn = primary => ({ padding:'6px 12px', borderRadius:20, border:`0.5px
 const RadCountdown = ({ o }) => {
   const d = rad_daysLeft(o);
   if (d == null) return <span style={{ fontSize:11, color:C.textMuted }}>No deadline</span>;
-  const hot = d <= 7;
+  const hot = d >= 0 && d <= 7, warm = d > 7 && d <= 30;
   const text = d < 0 ? `Closed ${hub_fmt(o.deadline)}` : d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : `${d} days left`;
-  return <span style={{ fontSize:11, padding:'3px 9px', borderRadius:20, fontWeight:500,
-    background: hot ? '#f8d7dc' : C.lavLight, color: hot ? '#b8344f' : C.accent }}>⏳ {text}</span>;
+  const bg = d < 0 ? C.secondaryBg : hot ? 'linear-gradient(135deg, #fbdde3, #fde8e0)' : warm ? 'linear-gradient(135deg, #fdf0e2, #fdeee4)' : 'linear-gradient(135deg, #efeafd, #e7f0fc)';
+  const color = d < 0 ? C.textMuted : hot ? '#b8344f' : warm ? '#b8703f' : '#7a6ad8';
+  return <span style={{ fontSize:11, padding:'4px 10px', borderRadius:20, fontWeight:600, background:bg, color, whiteSpace:'nowrap',
+    boxShadow: hot ? '0 4px 10px #d9506e26' : 'none' }}>{hot ? '🔥' : '⏳'} {text}</span>;
 };
 
 const RadGoalChips = ({ ids, goals }) => {
   const hits = (Array.isArray(ids) ? ids : []).map(id => goals.find(g => String(g.id) === String(id))).filter(Boolean);
   if (!hits.length) return null;
   return <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginTop:6 }}>
-    {hits.map(g => <span key={g.id} style={{ fontSize:10.5, padding:'2px 8px', borderRadius:20, background:C.pinkLight, color:C.rose }}>🎯 {g.title}</span>)}
+    {hits.map(g => <span key={g.id} style={{ fontSize:10.5, padding:'3px 9px', borderRadius:20, background:'linear-gradient(135deg, #fde9ee, #efeafd)', color:C.rose, border:'0.5px solid #e88aa633' }}>🎯 {g.title}</span>)}
   </div>;
 };
 
 const RadCard = ({ o, goals, onEdit }) => {
   const idx = RAD_STATUSES.indexOf(o.status);
   const next = RAD_OPEN.includes(o.status) && idx < RAD_OPEN.length - 1 ? RAD_STATUSES[idx + 1] : null;
+  const col = RAD_STATUS_COLOR[o.status] || '#9b8cf0';
+  const stage = RAD_OPEN.includes(o.status) ? Math.round(100 * (RAD_OPEN.indexOf(o.status) + 1) / RAD_OPEN.length) : 100;
   return (
-    <Card style={{ padding:12, minWidth:0 }}>
-      <div style={{ display:'flex', gap:8, alignItems:'flex-start' }}>
-        <span style={{ fontSize:18 }}>{RAD_TYPE_EMOJI[o.type] || '✦'}</span>
+    <div className="nyla-card" style={{ position:'relative', overflow:'hidden', minWidth:0, background:C.card, border:`0.5px solid ${C.border}`, borderRadius:18,
+      padding:'13px 13px 12px 17px', boxShadow:`0 1px 2px rgba(64,24,40,.04), 0 8px 22px ${col}1f` }}>
+      <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background:`linear-gradient(180deg, ${col}, ${col}55)` }}/>
+      <div style={{ display:'flex', gap:10, alignItems:'flex-start' }}>
+        <HubBadge hub="radar" emoji={RAD_TYPE_EMOJI[o.type] || '✦'} size={36}/>
         <div style={{ minWidth:0, flex:1 }}>
-          <div style={{ fontSize:14, color:C.text, fontWeight:500, overflowWrap:'anywhere' }}>{o.title}</div>
+          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:15.5, color:C.text, lineHeight:1.25, overflowWrap:'anywhere' }}>{o.title}</div>
           <div style={{ fontSize:11.5, color:C.textLight, overflowWrap:'anywhere' }}>{[o.type, o.org].filter(Boolean).join(' · ')}{o.amount ? ` · ${o.amount}` : ''}</div>
         </div>
       </div>
       <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginTop:8, alignItems:'center' }}>
         <RadCountdown o={o}/>
-        {o.venture && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:20, background:C.secondaryBg, color:C.textLight }}>💼 {o.venture}</span>}
+        {o.venture && <span style={{ fontSize:10.5, padding:'3px 9px', borderRadius:20, background:C.secondaryBg, color:C.textLight }}>💼 {o.venture}</span>}
         {o.link && <a href={o.link} target="_blank" rel="noopener noreferrer" style={{ fontSize:11, color:C.accent }}>Open link ↗</a>}
       </div>
       <RadGoalChips ids={o.goalIds} goals={goals}/>
+      <div title={`${o.status}`} style={{ height:4, borderRadius:4, background:`${col}1f`, marginTop:10, overflow:'hidden' }}>
+        <div style={{ width:`${stage}%`, height:'100%', borderRadius:4, background:`linear-gradient(90deg, #9b8cf0, ${col})` }}/>
+      </div>
       <div style={{ display:'flex', gap:5, flexWrap:'wrap', marginTop:10 }}>
         {next && <button onClick={() => rad_patch(o.id, { status: next })} style={rad_btn(true)}>{RAD_STATUS_EMOJI[next]} {next}</button>}
         <select value={o.status} onChange={e => rad_patch(o.id, { status: e.target.value })}
@@ -116,7 +126,7 @@ const RadCard = ({ o, goals, onEdit }) => {
         <button onClick={() => onEdit(o)} style={rad_btn(false)} title="Edit">✎</button>
         <button onClick={() => { if (rad_patch(o.id, { archived: true })) rad_say('Archived 🍃', 'info'); }} style={rad_btn(false)} title="Archive">🗄</button>
       </div>
-    </Card>
+    </div>
   );
 };
 
@@ -190,15 +200,16 @@ const RadQuickAdd = () => {
     }
   };
   return (
-    <Card style={{ padding:12, marginBottom:14 }}>
-      <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
+    <div style={{ padding:12, marginBottom:14, borderRadius:18, background:'linear-gradient(135deg, #efeafd99, #e7f0fc99)', border:'0.5px solid #9b8cf033' }}>
+      <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
+        <span style={{ fontSize:18 }}>📡</span>
         <input value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }}
           placeholder="Spotted something? Add it to your radar…" style={{ ...rad_field(), flex:'2 1 200px', width:'auto' }}/>
         <select value={type} onChange={e => setType(e.target.value)} style={{ ...rad_field(), flex:'1 1 130px', width:'auto' }}>{RAD_TYPES.map(t => <option key={t}>{t}</option>)}</select>
         <input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} style={{ ...rad_field(), flex:'1 1 130px', width:'auto' }} aria-label="Deadline"/>
         <button onClick={add} style={rad_btn(true)}>Add</button>
       </div>
-    </Card>
+    </div>
   );
 };
 
@@ -220,16 +231,12 @@ const RadSuggest = ({ open, goals }) => {
     setBusy(false);
   };
   return (
-    <Card style={{ marginBottom:14, background:C.gradA }}>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:10, flexWrap:'wrap' }}>
-        <div>
-          <SectionHeading style={{ marginBottom:2 }}>✦ What should I go for?</SectionHeading>
-          <div style={{ fontSize:12, color:C.textLight }}>Three picks from your goals and what’s on your radar. Nothing is added for you.</div>
-        </div>
-        <button onClick={ask} disabled={busy} style={rad_btn(true)}>{busy ? 'Thinking…' : text ? 'Ask again' : 'Ask'}</button>
-      </div>
-      {text && <div style={{ marginTop:10, fontSize:13, color:C.text, lineHeight:1.7, whiteSpace:'pre-wrap' }}>{text}</div>}
-    </Card>
+    <HubSection hub="radar" emoji="✨" title="What should I go for?" sub="Three picks from your goals and what’s on your radar. Nothing is added for you."
+      right={<button onClick={ask} disabled={busy} style={rad_btn(true)}>{busy ? 'Thinking…' : text ? 'Ask again' : 'Ask'}</button>}
+      style={{ background:'linear-gradient(135deg, #efeafd, #fdf2f6 60%, #e7f0fc)' }}>
+      {text ? <div style={{ fontSize:13.5, color:C.text, lineHeight:1.75, whiteSpace:'pre-wrap' }}>{text}</div>
+        : <div style={{ fontSize:12, color:C.textMuted }}>Ask whenever you’re deciding where to put your energy this week.</div>}
+    </HubSection>
   );
 };
 
@@ -242,23 +249,26 @@ const RadBoard = ({ list, goals, onEdit }) => {
       <RadQuickAdd/>
       <RadSuggest open={list.filter(o => !rad_isArchived(o))} goals={goals}/>
       {types.length > 1 && <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:12 }}>
-        <Pill active={type === 'All'} onClick={() => setType('All')}>All</Pill>
-        {types.map(t => <Pill key={t} active={type === t} onClick={() => setType(t)}>{RAD_TYPE_EMOJI[t]} {t}</Pill>)}
+        <HubChip hub="radar" active={type === 'All'} onClick={() => setType('All')}>All</HubChip>
+        {types.map(t => <HubChip key={t} hub="radar" active={type === t} onClick={() => setType(t)}>{RAD_TYPE_EMOJI[t]} {t}</HubChip>)}
       </div>}
       {list.filter(o => !rad_isArchived(o)).length === 0
-        ? <EmptyState icon="📡" title="Nothing on your radar yet" text="Internships, pitch competitions, grants, speaking spots and press — add them as you spot them, tie them to a goal, and never miss a deadline."/>
+        ? <HubEmpty hub="radar" emoji="📡" title="Nothing on your radar yet" text="Internships, pitch competitions, grants, speaking spots and press — add them as you spot them, tie them to a goal, and never miss a deadline."
+            starters={RAD_TYPES.filter(t => t !== 'Other').map(t => ({ label:`${RAD_TYPE_EMOJI[t]} ${t === 'Speaking' ? 'A speaking spot' : t === 'Press' ? 'A press feature' : `A ${t.toLowerCase()}`}`, type:t }))}
+            onStarter={st => onEdit({ type: st.type })}/>
         : <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))', gap:12, alignItems:'start' }}>
             {RAD_OPEN.map(s => {
               const col = open.filter(o => o.status === s).sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+              const sc = RAD_STATUS_COLOR[s];
               return (
-                <div key={s} style={{ minWidth:0, background:`${C.pinkLight}80`, borderRadius:18, padding:10, border:`0.5px solid ${C.border}` }}>
-                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'2px 4px 8px' }}>
-                    <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:C.rose }}>{RAD_STATUS_EMOJI[s]} {s}</span>
-                    <span style={{ fontSize:11, color:C.textMuted }}>{col.length}</span>
+                <div key={s} style={{ minWidth:0, background:`linear-gradient(180deg, ${sc}14, ${sc}05)`, borderRadius:20, padding:10, border:`0.5px solid ${sc}33` }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'2px 4px 10px' }}>
+                    <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:C.rose }}>{RAD_STATUS_EMOJI[s]} {s}</span>
+                    <span style={{ fontSize:11, fontWeight:600, color:'#fff', background:`linear-gradient(135deg, ${sc}, ${sc}bb)`, borderRadius:20, padding:'2px 9px', minWidth:22, textAlign:'center' }}>{col.length}</span>
                   </div>
                   <div style={{ display:'grid', gap:8 }}>
                     {col.length ? col.map(o => <RadCard key={o.id} o={o} goals={goals} onEdit={onEdit}/>)
-                      : <div style={{ fontSize:11.5, color:C.textMuted, padding:'6px 4px' }}>Nothing here yet</div>}
+                      : <div style={{ fontSize:11.5, color:C.textMuted, padding:'14px 8px', textAlign:'center', border:`1px dashed ${sc}44`, borderRadius:14 }}>Nothing here yet</div>}
                   </div>
                 </div>
               );
@@ -272,16 +282,21 @@ const RadDeadlines = ({ list, onEdit }) => {
   const today = hub_today();
   const open = list.filter(o => !rad_isArchived(o) && o.deadline && hub_isKey(o.deadline)).sort((a, b) => a.deadline.localeCompare(b.deadline));
   const undated = list.filter(o => !rad_isArchived(o) && !(o.deadline && hub_isKey(o.deadline)));
-  if (!open.length && !undated.length) return <EmptyState icon="⏳" title="No deadlines yet" text="Add a deadline to an opportunity and it lines up here, soonest first."/>;
+  if (!open.length && !undated.length) return <HubEmpty hub="radar" emoji="⏳" title="No deadlines yet" text="Add a deadline to an opportunity and it lines up here, soonest first."
+    starters={['💼 An internship', '💸 A grant', '🎤 A pitch competition', '🌟 A fellowship'].map((label, i) => ({ label, type:['Internship', 'Grant', 'Pitch competition', 'Fellowship'][i] }))}
+    onStarter={st => onEdit({ type: st.type })}/>;
   const Row = ({ o }) => {
     const d = hub_diff(today, o.deadline);
     const soon = d >= 0 && d <= 30;
     return (
-      <div onClick={() => onEdit(o)} style={{ display:'flex', gap:12, alignItems:'center', padding:'10px 12px', borderRadius:14, cursor:'pointer', flexWrap:'wrap',
-        background: soon ? C.pinkLight : 'transparent', opacity: d < 0 ? .6 : 1, marginBottom:4 }}>
-        <div style={{ width:52, textAlign:'center', flexShrink:0 }}>
-          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:19, color: d <= 7 && d >= 0 ? '#b8344f' : C.rose, lineHeight:1 }}>{hub_keyDate(o.deadline).getDate()}</div>
-          <div style={{ fontSize:10, color:C.textMuted, textTransform:'uppercase' }}>{hub_keyDate(o.deadline).toLocaleDateString('en-US', { month:'short' })}</div>
+      <div onClick={() => onEdit(o)} style={{ display:'flex', gap:14, alignItems:'center', padding:'11px 12px', borderRadius:16, cursor:'pointer', flexWrap:'wrap',
+        background: soon ? 'linear-gradient(135deg, #efeafd, #fdf2f6)' : 'transparent', opacity: d < 0 ? .55 : 1, marginBottom:6,
+        borderLeft:`4px solid ${d >= 0 && d <= 7 ? '#d9506e' : soon ? '#9b8cf0' : 'transparent'}` }}>
+        <div style={{ width:54, height:54, textAlign:'center', flexShrink:0, borderRadius:16, display:'flex', flexDirection:'column', justifyContent:'center',
+          background: d >= 0 && d <= 7 ? 'linear-gradient(140deg, #e88aa6, #f3bd8f)' : 'linear-gradient(140deg, #9b8cf0, #7fb4ec)', color:'#fff',
+          boxShadow:`0 6px 14px ${d >= 0 && d <= 7 ? '#e88aa6' : '#9b8cf0'}44` }}>
+          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:21, lineHeight:1 }}>{hub_keyDate(o.deadline).getDate()}</div>
+          <div style={{ fontSize:9.5, textTransform:'uppercase', letterSpacing:.6, opacity:.9 }}>{hub_keyDate(o.deadline).toLocaleDateString('en-US', { month:'short' })}</div>
         </div>
         <div style={{ flex:'1 1 160px', minWidth:0 }}>
           <div style={{ fontSize:13.5, color:C.text, fontWeight:500, overflowWrap:'anywhere' }}>{RAD_TYPE_EMOJI[o.type]} {o.title}</div>
@@ -292,30 +307,30 @@ const RadDeadlines = ({ list, onEdit }) => {
     );
   };
   return (
-    <Card>
-      <SectionHeading>⏳ Deadlines</SectionHeading>
-      <div style={{ fontSize:12, color:C.textLight, marginBottom:8 }}>The next 30 days are highlighted. Tap one to edit.</div>
+    <HubSection hub="radar" emoji="⏳" title="Soonest first" sub="The next 30 days are highlighted. Tap one to edit.">
       {open.map(o => <Row key={o.id} o={o}/>)}
       {undated.length > 0 && <div style={{ marginTop:12, fontSize:12, color:C.textMuted }}>No deadline yet: {undated.map(o => o.title).join(', ')}</div>}
-    </Card>
+    </HubSection>
   );
 };
 
 const RadArchive = ({ list }) => {
   const done = list.filter(rad_isArchived).sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));
-  if (!done.length) return <EmptyState icon="🏆" title="Nothing archived yet" text="Wins, passes and anything you archive land here."/>;
+  if (!done.length) return <HubEmpty hub="radar" emoji="🏆" title="Nothing archived yet" text="Wins, passes and anything you archive land here — your trophy shelf in the making."/>;
   const won = done.filter(o => o.status === 'Won').length;
   return (
     <div>
-      {won > 0 && <div style={{ marginBottom:12, fontSize:13, color:C.rose }}>🏆 {won} win{won === 1 ? '' : 's'} so far — look at you.</div>}
+      {won > 0 && <div style={{ marginBottom:14, padding:'12px 16px', borderRadius:16, fontFamily:"'DM Serif Display',serif", fontSize:17, color:'#3f7a62',
+        background:'linear-gradient(135deg, #e9f5ee, #fbf3e0)', border:'0.5px solid #5fa58a33' }}>🏆 {won} win{won === 1 ? '' : 's'} so far — look at you.</div>}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))', gap:12 }}>
         {done.map(o => (
-          <Card key={o.id} style={{ padding:12, minWidth:0 }}>
-            <div style={{ fontSize:14, color:C.text, fontWeight:500, overflowWrap:'anywhere' }}>{RAD_STATUS_EMOJI[o.status] || '🗄'} {o.title}</div>
+          <div key={o.id} className="nyla-card" style={{ position:'relative', overflow:'hidden', padding:'13px 13px 12px 17px', minWidth:0, borderRadius:18, background:C.card, border:`0.5px solid ${C.border}` }}>
+            <div style={{ position:'absolute', left:0, top:0, bottom:0, width:4, background: RAD_STATUS_COLOR[o.status] || '#b5a8b8' }}/>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:C.text, overflowWrap:'anywhere' }}>{RAD_STATUS_EMOJI[o.status] || '🗄'} {o.title}</div>
             <div style={{ fontSize:11.5, color:C.textLight, marginTop:2 }}>{[o.type, o.org, o.status].filter(Boolean).join(' · ')}</div>
             <button onClick={() => { if (rad_patch(o.id, { archived:false, status: RAD_OPEN.includes(o.status) ? o.status : 'Spotted' })) rad_say('Back on your radar 📡'); }}
               style={{ ...rad_btn(false), marginTop:10 }}>↺ Restore</button>
-          </Card>
+          </div>
         ))}
       </div>
     </div>
@@ -335,16 +350,36 @@ const RadarPanel = ({ sub }) => {
   const open = list.filter(o => !rad_isArchived(o));
   const dueSoon = open.filter(o => { const d = rad_daysLeft(o); return d != null && d >= 0 && d <= 14; }).length;
   const page = sub === 'Deadlines' ? 'Deadlines' : sub === 'Archive' ? 'Archive' : 'Radar';
+  const won = list.filter(o => o.status === 'Won').length;
+  const applied = open.filter(o => ['Applied', 'Interview'].includes(o.status)).length;
+  const next = open.map(o => ({ o, d: rad_daysLeft(o) })).filter(x => x.d != null && x.d >= 0).sort((x, y) => x.d - y.d)[0];
+  const line = next ? `Next up: ${next.o.title} — ${next.d === 0 ? 'due today' : next.d === 1 ? 'due tomorrow' : `${next.d} days to go`}.`
+    : open.length ? 'No deadlines set yet — give your favorites a date so nothing slips.' : 'Internships, pitch competitions, grants, speaking spots and press — all tied to your goals.';
+  const goTo = sb => window._navigateTo && window._navigateTo('radar', sb);
+  const titles = { Radar:'Opportunity Radar', Deadlines:'Deadlines', Archive:'Archive' };
   return (
-    <div>
-      <PageTitle subtitle={`${open.length} open${dueSoon ? ` · ${dueSoon} due in the next two weeks` : ''}`}
-        right={<button onClick={() => setEditing({})} style={rad_btn(true)}>+ Add opportunity</button>}>
-        {page === 'Radar' ? 'Opportunity Radar' : page}
-      </PageTitle>
+    <div className="fade-in" style={{ maxWidth:1100 }}>
+      <HubHero hub="radar" compact={page !== 'Radar'}
+        eyebrow={page === 'Radar' ? `Opportunity Radar · ${new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })}` : 'Opportunity Radar'}
+        title={titles[page]} line={page === 'Radar' ? line : page === 'Deadlines' ? 'Every date that matters, soonest first.' : 'Your wins, your passes, your story so far.'}
+        art={page === 'Archive' ? '🏆' : page === 'Deadlines' ? '⏳' : undefined}
+        chips={[
+          { text:`📡 ${open.length} open`, onClick: page !== 'Radar' ? () => goTo('Radar') : undefined },
+          dueSoon ? { text:`🔥 ${dueSoon} due in 2 weeks`, tone:'#b8344f', onClick: page !== 'Deadlines' ? () => goTo('Deadlines') : undefined } : null,
+          applied ? { text:`📨 ${applied} applied or interviewing` } : null,
+          won ? { text:`🏆 ${won} won`, onClick: page !== 'Archive' ? () => goTo('Archive') : undefined } : null,
+        ]}
+        actions={[{ label:'+ Add opportunity', primary:true, onClick:() => setEditing({}) }]}/>
+      {page === 'Radar' && open.length > 0 && <HubStats hub="radar" items={[
+        { label:'On your radar', value:open.length, emoji:'📡', sub:`${open.filter(o => o.status === 'Spotted').length} just spotted` },
+        { label:'In motion', value:applied, emoji:'📨', pct: open.length ? Math.round(100 * applied / open.length) : 0, sub:'applied or interviewing' },
+        { label:'Due in 2 weeks', value:dueSoon, emoji:'🔥', color: dueSoon ? '#b8344f' : undefined, sub: dueSoon ? 'prep time' : 'nothing urgent' },
+        { label:'Wins', value:won, emoji:'🏆', sub: won ? 'look at you ✦' : 'your first is coming' },
+      ]}/>}
       {page === 'Radar' && <RadBoard list={list} goals={goals} onEdit={setEditing}/>}
       {page === 'Deadlines' && <RadDeadlines list={list} onEdit={setEditing}/>}
       {page === 'Archive' && <RadArchive list={list}/>}
-      {editing && <RadForm initial={editing.id != null ? editing : null} goals={goals} onClose={() => { setEditing(null); setRev(r => r + 1); }}/>}
+      {editing && <RadForm initial={editing} goals={goals} onClose={() => { setEditing(null); setRev(r => r + 1); }}/>}
     </div>
   );
 };

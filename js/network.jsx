@@ -99,48 +99,58 @@ const NetGoalChips = ({ ids, goals }) => {
   if (!hits.length) return null;
   return (
     <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginTop:8 }}>
-      {hits.map(g => <span key={g.id} style={{ fontSize:11, padding:'3px 9px', borderRadius:20, background:C.lavLight, color:C.accent }}>🎯 {g.title}</span>)}
+      {hits.map(g => <span key={g.id} style={{ fontSize:11, padding:'3px 10px', borderRadius:20, background:'linear-gradient(135deg, #efeafd, #fde9ee)', color:C.accent, border:'0.5px solid #b79cf044' }}>🎯 {g.title}</span>)}
     </div>
   );
 };
 
-const NetAvatar = ({ name }) => {
+const NET_GRADS = [['#e88aa6', '#f3bd8f'], ['#b79cf0', '#e88aa6'], ['#f2a7b8', '#b79cf0'], ['#d9789a', '#f0b08a'], ['#a995e6', '#8fb8ee'], ['#f0b08a', '#e6a2d2']];
+const net_hash = s => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
+const NetAvatar = ({ name, size = 44 }) => {
   const c = Array.from(String(name || '').trim())[0];
-  return <div style={{ width:40, height:40, borderRadius:14, flexShrink:0, display:'grid', placeItems:'center', background:C.gradA, color:C.rose, fontFamily:"'DM Serif Display',serif", fontSize:18 }}>{c ? c.toUpperCase() : '✦'}</div>;
+  const [a, b] = NET_GRADS[net_hash(name) % NET_GRADS.length];
+  return <div style={{ width:size, height:size, borderRadius:size * 0.36, flexShrink:0, display:'grid', placeItems:'center', background:`linear-gradient(140deg, ${a}, ${b})`,
+    color:'#fff', fontFamily:"'DM Serif Display',serif", fontSize:size * 0.44, boxShadow:`0 6px 16px ${a}55, inset 0 1px 0 rgba(255,255,255,.45)`, textShadow:'0 1px 2px rgba(0,0,0,.12)' }}>{c ? c.toUpperCase() : '✦'}</div>;
 };
+// The soft left accent on a card: overdue rose, cold blue-lilac, recent green, else the hub's pink.
+const net_accent = s => s.overdue ? '#d9506e' : s.cold ? '#9b8cf0' : (s.days != null && s.days <= 14) ? '#79ab8e' : '#e88aa6';
+const NetPill = ({ bg, color, children }) => <span style={{ fontSize:11.5, padding:'4px 10px', borderRadius:20, background:bg, color, whiteSpace:'nowrap' }}>{children}</span>;
 
 const NetPersonCard = ({ p, goals, today, onEdit }) => {
   const s = net_state(p, today);
   const last = net_lastTalk(p);
+  const accent = net_accent(s);
   return (
-    <Card style={{ padding:14, minWidth:0 }}>
-      <div style={{ display:'flex', gap:10, alignItems:'flex-start' }}>
+    <div className="nyla-card" style={{ position:'relative', overflow:'hidden', minWidth:0, background:C.card, border:`0.5px solid ${C.border}`, borderRadius:20,
+      padding:'16px 16px 14px 20px', boxShadow:`0 1px 2px rgba(64,24,40,.04), 0 10px 26px ${accent}1c` }}>
+      <div style={{ position:'absolute', left:0, top:0, bottom:0, width:5, background:`linear-gradient(180deg, ${accent}, ${accent}55)` }}/>
+      <div style={{ position:'absolute', right:-30, top:-30, width:100, height:100, borderRadius:'50%', background:`radial-gradient(circle, ${accent}1f, transparent 70%)` }}/>
+      <div style={{ display:'flex', gap:12, alignItems:'flex-start', position:'relative' }}>
         <NetAvatar name={p.name}/>
         <div style={{ minWidth:0, flex:1 }}>
           <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16.5, color:C.text, overflow:'hidden', textOverflow:'ellipsis' }}>{p.name}</div>
           <div style={{ fontSize:12, color:C.textLight, overflowWrap:'anywhere' }}>
             {[p.role, p.org].filter(Boolean).join(' · ') || (p.circle === 'Mentors' ? '🌟 Mentor' : '💼 Contact')}
           </div>
-          {p.howMet && <div style={{ fontSize:11.5, color:C.textMuted, marginTop:2 }}>Met: {p.howMet}</div>}
+          {p.howMet && <div style={{ fontSize:11.5, color:C.textMuted, marginTop:2 }}>🤝 Met: {p.howMet}</div>}
         </div>
         <button onClick={() => onEdit(p)} title="Edit" style={{ ...net_btn(false), padding:'4px 9px' }}>✎</button>
       </div>
-      <div style={{ marginTop:10, fontSize:12.5, color:C.text, lineHeight:1.55, background:`${C.pinkLight}`, borderRadius:12, padding:'8px 10px' }}>
-        {last ? <>
-          <span style={{ color:C.textMuted, fontSize:11 }}>{hub_fmt(last.date)} · </span>
-          {last.text ? last.text.slice(0, 180) : `${last.kind}`}
-        </> : <span style={{ color:C.textMuted }}>No conversations logged yet.</span>}
+      <div style={{ position:'relative', marginTop:12, fontSize:12.5, color:C.text, lineHeight:1.6, background:`linear-gradient(135deg, ${C.pinkLight}, ${C.lavLight}66)`,
+        borderRadius:14, padding:'9px 12px', border:`0.5px solid ${C.border}` }}>
+        <div style={{ fontSize:10, color:C.textMuted, textTransform:'uppercase', letterSpacing:.7, fontWeight:600, marginBottom:2 }}>💬 Last conversation{last ? ` · ${hub_fmt(last.date)}` : ''}</div>
+        {last ? (last.text ? last.text.slice(0, 180) : `${last.kind}`) : <span style={{ color:C.textMuted }}>Nothing logged yet — jot down what you talked about.</span>}
       </div>
-      <div style={{ display:'flex', flexWrap:'wrap', gap:6, marginTop:8, fontSize:11.5 }}>
-        {p.followUp && <span style={{ padding:'3px 9px', borderRadius:20, background: s.overdue ? '#f8d7dc' : C.pinkLight, color: s.overdue ? '#b8344f' : C.rose }}>
+      <div style={{ position:'relative', display:'flex', flexWrap:'wrap', gap:6, marginTop:10 }}>
+        {p.followUp && <NetPill bg={s.overdue ? '#fbdde3' : '#fdeee4'} color={s.overdue ? '#b8344f' : '#b8703f'}>
           ⏰ Follow up {s.overdue ? `was ${hub_fmt(p.followUp)}` : hub_fmt(p.followUp)}
-        </span>}
-        {s.days != null && <span style={{ padding:'3px 9px', borderRadius:20, background:C.secondaryBg, color:C.textLight }}>
-          {s.days <= 0 ? 'talked today' : `${s.days}d since last touch`}
-        </span>}
+        </NetPill>}
+        {s.days != null && <NetPill bg={`${accent}1c`} color={accent}>
+          {s.days <= 0 ? '✓ talked today' : s.cold ? `❄️ ${s.days}d quiet` : `${s.days}d since last touch`}
+        </NetPill>}
       </div>
       <NetGoalChips ids={net_goalIds(p)} goals={goals}/>
-    </Card>
+    </div>
   );
 };
 
@@ -151,7 +161,7 @@ const NetForm = ({ initial, goals, onClose }) => {
   const [f, setF] = React.useState(() => editing
     ? { name:initial.name, role:initial.role || '', org:initial.org || '', howMet:initial.howMet || '', circle: NET_CIRCLES.includes(initial.circle) ? initial.circle : initial.circle || 'Mentors',
         goalIds: net_goalIds(initial), followUp: initial.followUp || '', note:'' }
-    : { ...NET_BLANK });
+    : { ...NET_BLANK, ...(initial || {}), goalIds: [] });
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
   const toggleGoal = id => set('goalIds', f.goalIds.some(g => String(g) === String(id)) ? f.goalIds.filter(g => String(g) !== String(id)) : [...f.goalIds, id]);
   const save = () => {
@@ -208,8 +218,9 @@ const NetForm = ({ initial, goals, onClose }) => {
 };
 
 const NetColdRow = ({ p, s }) => (
-  <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap', padding:'10px 0', borderTop:`0.5px solid ${C.border}` }}>
-    <NetAvatar name={p.name}/>
+  <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap', padding:'12px 12px 12px 14px', marginTop:8, borderRadius:16,
+    background: s.overdue ? 'linear-gradient(135deg, #fde9ee, #fff6f8)' : 'linear-gradient(135deg, #efeafd, #f9f6ff)', borderLeft:`4px solid ${s.overdue ? '#d9506e' : '#9b8cf0'}` }}>
+    <NetAvatar name={p.name} size={40}/>
     <div style={{ flex:'1 1 160px', minWidth:0 }}>
       <div style={{ fontSize:14, color:C.text, fontWeight:500 }}>{p.name}</div>
       <div style={{ fontSize:11.5, color: s.overdue ? '#b8344f' : C.textLight }}>
@@ -245,39 +256,66 @@ const NetworkPage = () => {
   const mentors = network.filter(p => p.circle === 'Mentors').length;
   const followUps = network.filter(p => p.followUp && hub_isKey(p.followUp) && p.followUp >= today).length;
 
-  return (
-    <div>
-      <PageTitle subtitle="Mentors, speakers and contacts — and the goals they help with"
-        right={<button onClick={() => setEditing({})} style={net_btn(true)}>+ Add contact</button>}>Network</PageTitle>
+  const coolest = cold[0];
+  const line = cold.length
+    ? `${cold.length} ${cold.length === 1 ? 'person is' : 'people are'} waiting to hear from you${coolest ? ` — start with ${String(coolest.p.name).split(' ')[0]}` : ''}.`
+    : network.length ? 'Everyone’s warm. Keep showing up for the people who show up for you.' : 'The mentors, speakers and founders you meet — and the goals they help with.';
+  const warmPct = network.length ? Math.round(100 * (network.length - cold.length) / network.length) : 0;
+  const STARTERS = [
+    { label:'🌟 A mentor', pre:{ circle:'Mentors', role:'Mentor' } },
+    { label:'🎤 A speaker I met', pre:{ circle:'Work', role:'Speaker' } },
+    { label:'🚀 A founder', pre:{ circle:'Work', role:'Founder' } },
+    { label:'🎓 A professor', pre:{ circle:'Mentors', role:'Professor' } },
+    { label:'💎 An investor', pre:{ circle:'Work', role:'Investor' } },
+  ];
 
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(140px,1fr))', gap:10, marginBottom:14 }}>
-        <StatTile label="In your network" value={network.length} icon="🌟"/>
-        <StatTile label="Mentors" value={mentors} icon="🌷" color={C.accent}/>
-        <StatTile label="Follow-ups coming" value={followUps} icon="⏰"/>
-        <StatTile label="Going cold" value={cold.length} icon="❄️" color={cold.length ? '#b8344f' : undefined}/>
-      </div>
+  return (
+    <div className="fade-in" style={{ maxWidth:1100 }}>
+      <HubHero hub="network" eyebrow={`Your network · ${new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })}`}
+        title="People & Network" line={line}
+        chips={[
+          { text:`🌟 ${network.length} in your network` },
+          { text:`🌷 ${mentors} mentor${mentors === 1 ? '' : 's'}` },
+          followUps ? { text:`⏰ ${followUps} follow-up${followUps === 1 ? '' : 's'} coming` } : null,
+          cold.length ? { text:`❄️ ${cold.length} going cold`, tone:'#b8344f', onClick:() => { try { document.getElementById('net-cold').scrollIntoView({ behavior:'smooth', block:'start' }); } catch (e) {} } } : null,
+        ]}
+        actions={[
+          { label:'+ Add contact', primary:true, onClick:() => setEditing({}) },
+          { label:'💞 Everyone', onClick:() => window._navigateTo && window._navigateTo('people', 'Everyone') },
+        ]}/>
+
+      {network.length > 0 && <HubStats hub="network" items={[
+        { label:'In your network', value:network.length, emoji:'🌟', sub:`${mentors} mentor${mentors === 1 ? '' : 's'} · ${network.length - mentors} contact${network.length - mentors === 1 ? '' : 's'}` },
+        { label:'Warm right now', value:`${warmPct}%`, emoji:'🔥', pct:warmPct, sub:`${network.length - cold.length} of ${network.length} in touch` },
+        { label:'Follow-ups coming', value:followUps, emoji:'⏰', sub: followUps ? 'on your calendar' : 'none set' },
+        { label:'Going cold', value:cold.length, emoji:'❄️', color: cold.length ? '#b8344f' : undefined, sub: cold.length ? 'a quick hello helps' : 'all warm ✦' },
+      ]}/>}
 
       {cold.length > 0 && (
-        <Card style={{ marginBottom:14 }}>
-          <SectionHeading style={{ marginBottom:4 }}>❄️ Going cold</SectionHeading>
-          <div style={{ fontSize:12, color:C.textLight, marginBottom:4 }}>A quick hello keeps the door open. {NET_COLD_DAYS}+ days quiet, or a follow-up date that passed.</div>
-          {cold.slice(0, 8).map(({ p, s }) => <NetColdRow key={p.id} p={p} s={s}/>)}
-        </Card>
-      )}
-
-      {usedGoals.length > 0 && (
-        <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:12 }}>
-          <Pill active={goalFilter === 'all'} onClick={() => setGoalFilter('all')}>Everyone</Pill>
-          {usedGoals.map(g => <Pill key={g.id} active={String(goalFilter) === String(g.id)} onClick={() => setGoalFilter(g.id)}>🎯 {g.title}</Pill>)}
+        <div id="net-cold">
+          <HubSection hub="network" emoji="❄️" title="Going cold" sub={`A quick hello keeps the door open. ${NET_COLD_DAYS}+ days quiet, or a follow-up date that passed.`}>
+            {cold.slice(0, 8).map(({ p, s }) => <NetColdRow key={p.id} p={p} s={s}/>)}
+          </HubSection>
         </div>
       )}
 
       {network.length === 0
-        ? <EmptyState icon="🌟" title="Your network starts here" text="Add the mentors, speakers and contacts you meet. Tie each one to a goal, note what you talked about, and set a follow-up date — the coach will nudge you before anyone goes cold."
+        ? <HubEmpty hub="network" emoji="🌟" title="Your network starts here"
+            text="Add the mentors, speakers and contacts you meet. Tie each one to a goal, note what you talked about, and set a follow-up date — the coach will nudge you before anyone goes cold."
+            starters={STARTERS} onStarter={st => setEditing({ ...st.pre })}
             action={<button onClick={() => setEditing({})} style={net_btn(true)}>+ Add your first contact</button>}/>
-        : <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))', gap:12 }}>
-            {shown.map(p => <NetPersonCard key={p.id} p={p} goals={goals} today={today} onEdit={setEditing}/>)}
-          </div>}
+        : <HubSection hub="network" emoji="🤝" title="Your people" sub="Most recent first"
+            right={usedGoals.length > 0 ? null : <button onClick={() => setEditing({})} style={net_btn(false)}>+ Add</button>}>
+            {usedGoals.length > 0 && (
+              <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:14 }}>
+                <HubChip hub="network" active={goalFilter === 'all'} onClick={() => setGoalFilter('all')}>Everyone</HubChip>
+                {usedGoals.map(g => <HubChip key={g.id} hub="network" active={String(goalFilter) === String(g.id)} onClick={() => setGoalFilter(g.id)}>🎯 {g.title}</HubChip>)}
+              </div>
+            )}
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(260px,1fr))', gap:14 }}>
+              {shown.map(p => <NetPersonCard key={p.id} p={p} goals={goals} today={today} onEdit={setEditing}/>)}
+            </div>
+          </HubSection>}
 
       {editing && <NetForm initial={editing} goals={goals} onClose={() => { setEditing(null); setRev(r => r + 1); }}/>}
     </div>
