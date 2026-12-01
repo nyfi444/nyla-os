@@ -121,7 +121,7 @@ test('roadmap actions build one roadmap goal per dream and move it to planning',
   assert.equal(goals.length, 1);
   assert.equal(goals[0].dreamId, d.id);
   assert.equal(goals[0].category, 'Education');
-  assert.equal(goals[0].year, 2027);
+  assert.equal(goals[0].periodValue, '2027');
   assert.deepEqual(goals[0].milestones.map(m => m.text), ['Pick a program', 'Apply for the scholarship']);
   assert.equal(C.loadDreams()[0].status, 'planning');
   a.undo(); // removes only the first milestone; the goal stays
@@ -169,4 +169,12 @@ test('undoing the only milestone of a roadmap goal it created removes that goal'
   assert.equal(get(C.KEYS.goals).length, 1);
   a.undo();
   assert.equal(get(C.KEYS.goals).length, 0);
+});
+
+test('a roadmap goal files under its target year on the Goals page (periodValue)', () => {
+  const d = C.upsertDream({ title: 'Masters abroad', area: 'school', targetDate: '2028-05-01' });
+  C.applyAction({ type: 'roadmap', dreamId: d.id, text: 'Shortlist schools' });
+  const g = get(C.KEYS.goals)[0];
+  assert.equal(g.periodType, 'yearly');
+  assert.equal(g.periodValue, '2028');
 });

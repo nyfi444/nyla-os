@@ -254,7 +254,7 @@
       let created = false;
       if (!goal) {
         goal = { id: uid(), title: dream.title, description: dream.why || '', category: dreamCategory(dream.area), periodType: 'yearly',
-          year: Number((dream.targetDate || dateKey()).slice(0, 4)), targetDate: dream.targetDate || null,
+          periodValue: (dream.targetDate || dateKey()).slice(0, 4), targetDate: dream.targetDate || null,
           dreamId: dream.id, layer: 'roadmap', milestones: [ms], created: stamp };
         created = true;
         write(KEYS.goals, [...goals, goal]);
