@@ -3,6 +3,9 @@
    Coach > Dream Vault       js/coach-dreams.jsx
    Coach > Plans             js/coach-plan.jsx
    Coach > Week & Month      js/coach-week.jsx
+   Coach > Idea Studio       js/coach-ideas.jsx
+   Coach > Clarity           js/coach-clarity.jsx
+   Coach > Decisions, Wins   js/coach-decide.jsx
    Coach > Conversations     every chat with the Coach, to reopen or delete
    Coach > Memory            what the Coach knows about her: values,
                              commitments, open loops and how it talks.
@@ -18,7 +21,7 @@ const CoachConversations = () => {
       <CoachStyles/>
       <PageTitle subtitle="Every conversation with your Coach, newest first." right={<button className="coach-press" onClick={() => openCoach({ newThread: true })} style={coachBtn('primary')}>New conversation</button>}>Conversations</PageTitle>
       {threads.length === 0 ? (
-        <EmptyState icon="✦" title="No conversations yet" text="Open the Coach from the top bar or press ⌘J. Ask it anything about your goals, your week or a decision."/>
+        <EmptyState icon="" title="No conversations yet" text="Open the Coach from the top bar or press ⌘J. Ask it anything about your goals, your week or a decision."/>
       ) : (
         <div style={{ display: 'grid', gap: 8 }}>
           {threads.map(t => {
@@ -28,7 +31,7 @@ const CoachConversations = () => {
                 <CoachOrb size={30}/>
                 <button onClick={() => window.dispatchEvent(new CustomEvent('nyla-coach-thread', { detail: { id: t.id } }))}
                   style={{ flex: 1, minWidth: 0, textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}>
-                  <div style={{ fontSize: 14, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
+                  <div style={{ fontSize: 13, color: C.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.title}</div>
                   <div style={{ fontSize: 12, color: C.textMuted, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {(NC.MODES.find(m => m.id === t.mode) || {}).label} · {new Date(t.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}{last ? ' · ' + last.text.slice(0, 90) : ''}
                   </div>
@@ -57,21 +60,21 @@ const CoachMemoryList = ({ field, title, hint, placeholder }) => {
   const remove = item => NC.saveProfile({ ...p, [field]: p[field].filter(x => x.id !== item.id) });
   return (
     <div style={{ borderRadius: 20, border: `0.5px solid ${C.border}`, background: C.card, padding: 18, display: 'flex', flexDirection: 'column' }}>
-      <div style={{ fontFamily: coachSerif, fontSize: 19, color: C.rose }}>{title}</div>
+      <div style={{ fontFamily: coachSerif, fontSize: 14, color: C.rose }}>{title}</div>
       <div style={{ fontSize: 12, color: C.textLight, marginTop: 3, lineHeight: 1.5 }}>{hint}</div>
       <div style={{ display: 'grid', gap: 6, marginTop: 14, flex: 1, alignContent: 'start' }}>
         {p[field].length === 0 && <div style={{ fontSize: 12.5, color: C.textMuted, fontStyle: 'italic' }}>Nothing yet.</div>}
         {p[field].map(item => (
           <div key={item.id} className="coach-msg" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '8px 10px', borderRadius: 12, background: `${C.lavender}26` }}>
-            <span style={{ color: COACH_GOLD, lineHeight: 1.5 }}>✦</span>
-            <span style={{ flex: 1, fontSize: 13, color: C.text, lineHeight: 1.5 }}>{item.text}</span>
-            <button onClick={() => remove(item)} aria-label={`Remove ${item.text}`} title="Remove" style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textMuted, fontSize: 13, padding: '0 2px' }}>✕</button>
+            <span aria-hidden="true" style={{ width: 5, height: 5, borderRadius: '50%', background: C.rose, marginTop: 8, flexShrink: 0 }}/>
+            <span style={{ flex: 1, fontSize: 12.5, color: C.text, lineHeight: 1.5 }}>{item.text}</span>
+            <button onClick={() => remove(item)} aria-label={`Remove ${item.text}`} title="Remove" style={{ background: 'none', border: 'none', cursor: 'pointer', color: C.textMuted, fontSize: 12.5, padding: '0 2px' }}>✕</button>
           </div>
         ))}
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
         <input value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }} placeholder={placeholder} aria-label={`Add to ${title}`}
-          style={{ flex: 1, minWidth: 0, padding: '9px 11px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.cream, color: C.text, fontFamily: 'inherit', fontSize: 13, outline: 'none' }}/>
+          style={{ flex: 1, minWidth: 0, padding: '9px 11px', borderRadius: 12, border: `0.5px solid ${C.border}`, background: C.cream, color: C.text, fontFamily: 'inherit', fontSize: 12.5, outline: 'none' }}/>
         <button onClick={add} style={coachBtn('soft', { height: 37 })}>Add</button>
       </div>
     </div>
@@ -93,15 +96,15 @@ const CoachMemory = () => {
         <CoachMemoryList field="openLoops" title="Open loops" hint="Things you started and haven't closed. Your Coach brings them back." placeholder="Finish the Veluera supplier list"/>
       </div>
       <div style={{ marginTop: 14, borderRadius: 20, border: `0.5px solid ${C.border}`, background: C.card, padding: 18 }}>
-        <div style={{ fontFamily: coachSerif, fontSize: 19, color: C.rose }}>How your Coach talks</div>
+        <div style={{ fontFamily: coachSerif, fontSize: 14, color: C.rose }}>How your Coach talks</div>
         <div style={{ fontSize: 12, color: C.textLight, marginTop: 3 }}>The mode new conversations start in. You can switch any time in the chat.</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
           {NC.MODES.map(m => (
             <button key={m.id} className="coach-press" onClick={() => NC.saveProfile({ ...p, mode: m.id })} aria-pressed={p.mode === m.id}
               style={{ textAlign: 'left', padding: '10px 14px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit', minWidth: 170, flex: isMobile ? '1 1 100%' : '0 1 auto',
-                border: p.mode === m.id ? '1.5px solid transparent' : `0.5px solid ${C.border}`,
-                background: p.mode === m.id ? `linear-gradient(${C.card},${C.card}) padding-box, ${coachHalo()} border-box` : 'transparent' }}>
-              <div style={{ fontSize: 13.5, color: C.text, fontWeight: 600 }}>{m.label}</div>
+                border: `0.5px solid ${p.mode === m.id ? C.text : C.border}`,
+                background: 'transparent' }}>
+              <div style={{ fontSize: 12.5, color: C.text, fontWeight: 600 }}>{m.label}</div>
               <div style={{ fontSize: 11.5, color: C.textLight, marginTop: 2 }}>{m.hint}</div>
             </button>
           ))}
@@ -119,6 +122,10 @@ const CoachPage = ({ sub }) => {
   if (sub === 'Dream Vault') return <DreamVault/>;
   if (sub === 'Plans') return <CoachPlans/>;
   if (sub === 'Week & Month') return <CoachWeek/>;
+  if (sub === 'Idea Studio') return <CoachIdeas/>;
+  if (sub === 'Clarity') return <CoachClarity/>;
+  if (sub === 'Decisions') return <CoachDecisions/>;
+  if (sub === 'Wins') return <CoachWins/>;
   if (sub === 'Conversations') return <CoachConversations/>;
   if (sub === 'Memory') return <CoachMemory/>;
   return <CoachToday/>;

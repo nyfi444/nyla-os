@@ -183,7 +183,7 @@ ${tasks.map(t => `${t.id} | ${t.text} | ${t.calendarDate || 'no date'} | ${t.ven
 Rules: keep hard deadlines on or before their due date unless moving later is clearly smarter, and say why. Protect exam and class days. Group work by venture so she is not switching businesses every hour. Put connect work (pitches, calls, filming) on high-energy days, deep focus on steady days, rest and admin on low days. Spread the load: no day over about 5 focused tasks. Do not move a task just to move it.`,
       output: `Answer with ONE JSON object and nothing else:
 {"strategy":"3-5 sentences: the shape of the ${range} and why, including any push-back",
- "days":[{"date":"YYYY-MM-DD","theme":"2-4 words","emoji":"one emoji","note":"optional, one line"}],   (${range === 'week' ? 'every day' : 'one per week, on its Monday'})
+ "days":[{"date":"YYYY-MM-DD","theme":"2-4 words","note":"optional, one line"}],   (${range === 'week' ? 'every day' : 'one per week, on its Monday'})
  "moves":[{"taskId":<id>,"to":"YYYY-MM-DD","why":"one short line"}],
  "protect":["things she should guard this ${range}, one line each"]}`,
     });
@@ -192,5 +192,57 @@ Rules: keep hard deadlines on or before their due date unless moving later is cl
     return r;
   };
 
-  window.nylaCoachAI = { MODELS, MODE_BLOCKS, buildSystem, call, chat, interview, roadmap, dayPlan, eveningRead, reorganize };
+  /* ── Idea Studio, Clarity, Decisions ────────────────────────────── */
+  const S = () => window.nylaCoachStudio;
+  const existingIdeas = () => S().loadIdeas().slice(0, 40).map(i => '- ' + S().ideaTitle(i) + ' [' + S().ideaStatus(i) + ']').join('\n') || '(none)';
+
+  // A messy brain dump becomes themes, scored ideas and verdicts.
+  const clusterDump = async text => {
+    const obj = await ask({
+      depth: 'deep', maxTokens: 5000,
+      task: `Her brain dump (typed or spoken, messy on purpose):\n"""${text.slice(0, 6000)}"""\n\nPull out every distinct idea, group them into 2-6 themes and name each theme. Expand the strongest ideas into something concrete. Score each idea 1-5 against her current goals and dreams (goals), the time she actually has (time: 5 = fits easily) and her energy for it (energy). Give a verdict: "now" (do it), "park" (good, not now) or "drop" (let it go), and say why in one line. Be honest: she starts many ventures, so protect her focus. Ideas already in her vault:\n${existingIdeas()}`,
+      output: 'Answer with ONE JSON object and nothing else: {"strongest":"one sentence on the best idea here and why","themes":[{"name":"2-4 words","summary":"one line","ideas":[{"title":"short name","note":"the idea, expanded in 1-3 sentences","score":{"goals":1-5,"time":1-5,"energy":1-5},"verdict":"now"|"park"|"drop","why":"one line","nextStep":"a first step under 30 minutes","venture":"which of her ventures, or null"}]}]}',
+    });
+    const r = S().normalizeCluster(obj);
+    if (!r) throw new Error('The Coach could not find ideas in that. Try adding a little more.');
+    return r;
+  };
+
+  // New ideas from her goals, notes and ventures.
+  const spark = async focus => {
+    const obj = await ask({
+      depth: 'deep', maxTokens: 3500,
+      task: `Spark new ideas for her${focus ? ' around: ' + focus : ''}. Base them on her real goals, dreams, ventures and recent ideas (below). Favor ideas that compound what she already has (customers, skills, audience) over brand-new ventures, and say which venture each one serves. No generic ideas. Ideas already in her vault, so do not repeat them:\n${existingIdeas()}`,
+      output: 'Answer with ONE JSON object and nothing else: {"ideas":[{"title":"short name","note":"the idea in 2-3 sentences","why":"why it fits her now","nextStep":"a first step under 30 minutes","venture":"which venture or null"}]}   (4 to 6 ideas)',
+    });
+    const r = S().normalizeSparks(obj);
+    if (!r) throw new Error('No sparks came back. Try again.');
+    return r;
+  };
+
+  // Something messy becomes a clean map.
+  const clarity = async text => {
+    const obj = await ask({
+      depth: 'deep', maxTokens: 3500, mode: 'reflective',
+      task: `Make this make sense. She wrote:\n"""${text.slice(0, 6000)}"""\nSeparate what is actually going on from how it feels, name what truly matters (tie it to her dreams and commitments when it is honest to), name what she can ignore or let go of, and give the next concrete steps. Short cards, one idea each, plain words.`,
+      output: 'Answer with ONE JSON object and nothing else: {"title":"2-5 words naming the situation","happening":["..."],"matters":["..."],"ignore":["..."],"next":["..."],"nextStep":"the single next step, today"}   (2 to 6 cards per list)',
+    });
+    const r = S().normalizeClarity(obj);
+    if (!r) throw new Error('The Coach could not map that. Try adding a little more detail.');
+    return r;
+  };
+
+  // A decision, weighed against her goals.
+  const decide = async ({ question, options, context }) => {
+    const obj = await ask({
+      depth: 'deep', maxTokens: 4000,
+      task: `She has a decision to make: "${question}"\n${options.length ? 'Options she sees: ' + options.join(' | ') + '. Add a better option if there is one.' : 'Lay out the real options (2 to 4).'}\n${context ? 'Context: ' + context : ''}\nFor each option give pros, cons and risks, and score how well it serves her goals and dreams (fit 0-10). Then recommend one and say why, plainly, even if it is not what she wants to hear. Give the first step for the recommended option and a date to revisit the decision.`,
+      output: 'Answer with ONE JSON object and nothing else: {"options":[{"name":"...","pros":["..."],"cons":["..."],"risks":["..."],"fit":0-10}],"recommendation":"the exact name of one option","why":"3-5 sentences","firstStep":"...","revisitOn":"YYYY-MM-DD","watch":["signs it is the wrong call"]}',
+    });
+    const r = S().normalizeDecision(obj);
+    if (!r) throw new Error('The Coach could not weigh that. Try naming the options.');
+    return r;
+  };
+
+  window.nylaCoachAI = { MODELS, MODE_BLOCKS, buildSystem, call, chat, interview, roadmap, dayPlan, eveningRead, reorganize, clusterDump, spark, clarity, decide };
 })();

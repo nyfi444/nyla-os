@@ -2,10 +2,10 @@
    Coach > Week & Month. The Coach looks at her open tasks (with their
    venture, so business work across all her companies is in it), her
    calendar, her life hubs, and, only when she switches them on:
-     🌸 her cycle phase for each day (getCycleForDate + PHASE_ENERGY from
+     her cycle phase for each day (getCycleForDate + PHASE_ENERGY from
         js/energy.jsx). Only the phase name and the work it suits are sent,
         never her logs.
-     🌙 the sky for each day (nylaSky.dayFacts on her own chart): moon
+     the sky for each day (nylaSky.dayFacts on her own chart): moon
         phase and sign, Mercury retrograde, easy and hard transits.
    It proposes a theme for each day and specific task moves, each with a
    reason. Nothing changes until she taps Apply, and Undo puts back every
@@ -56,9 +56,9 @@ const weekSkyLines = async (days) => {
 const WeekSwitch = ({ on, onClick, children }) => (
   <button className="coach-press" onClick={onClick} role="switch" aria-checked={on}
     style={{ display: 'inline-flex', alignItems: 'center', gap: 9, height: 36, padding: '0 14px 0 6px', borderRadius: 18, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600,
-      border: `0.5px solid ${on ? COACH_GOLD_LIT : 'rgba(255,255,255,.25)'}`, background: on ? 'rgba(230,199,146,.16)' : 'rgba(255,255,255,.06)', color: COACH_INK_ON_DARK }}>
-    <span style={{ width: 34, height: 22, borderRadius: 11, background: on ? `linear-gradient(135deg, #f4dcae, ${COACH_GOLD_LIT})` : 'rgba(255,255,255,.2)', position: 'relative', transition: 'background .2s' }}>
-      <span style={{ position: 'absolute', top: 3, left: on ? 15 : 3, width: 16, height: 16, borderRadius: '50%', background: on ? COACH_PLUM : '#fff', transition: 'left .2s' }}/>
+      border: `0.5px solid ${on ? C.text : C.border}`, background: 'transparent', color: C.text }}>
+    <span style={{ width: 34, height: 22, borderRadius: 11, background: on ? C.rose : C.border, position: 'relative', transition: 'background .2s' }}>
+      <span style={{ position: 'absolute', top: 3, left: on ? 15 : 3, width: 16, height: 16, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,.2)', transition: 'left .2s' }}/>
     </span>{children}
   </button>
 );
@@ -100,7 +100,7 @@ const CoachWeek = () => {
     const moves = res.moves.filter((_, i) => pick[i]);
     const u = NP.applyMoves(moves);
     setUndo(() => u);
-    coachCelebrate(`${moves.length} task${moves.length === 1 ? '' : 's'} moved. Your ${range} has a shape ✦`);
+    coachCelebrate(`${moves.length} task${moves.length === 1 ? '' : 's'} moved. Your ${range} has a shape `);
   };
   const themeOf = k => res && res.days.find(d => d.date === k);
   const chosen = pick.filter(Boolean).length;
@@ -109,16 +109,16 @@ const CoachWeek = () => {
   return (
     <div className="fade-in" style={{ maxWidth: 1240 }}>
       <CoachStyles/>
-      <CoachHero eyebrow="🗓️ Week & Month" title="Reorganize my" accent={range === 'week' ? 'week.' : 'month.'}
+      <CoachHero eyebrow="Week & Month" title="Reorganize my" accent={range === 'week' ? 'week.' : 'month.'}
         sub="Your Coach reshapes your tasks across school and every venture, around your calendar, your energy and, if you want, your cycle and the sky. You approve every move.">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 22 }}>
-          <CoachChip dark active={range === 'week'} onClick={() => { setRange('week'); setRes(null); }}>This week</CoachChip>
-          <CoachChip dark active={range === 'month'} onClick={() => { setRange('month'); setRes(null); }}>Next 30 days</CoachChip>
+          <CoachChip active={range === 'week'} onClick={() => { setRange('week'); setRes(null); }}>This week</CoachChip>
+          <CoachChip active={range === 'month'} onClick={() => { setRange('month'); setRes(null); }}>Next 30 days</CoachChip>
           <span style={{ width: 8 }}/>
-          <WeekSwitch on={profile.cycleOn} onClick={() => setPref('cycleOn', !profile.cycleOn)}>🌸 Use my cycle</WeekSwitch>
-          <WeekSwitch on={profile.cosmicOn} onClick={() => setPref('cosmicOn', !profile.cosmicOn)}>🌙 Use the sky</WeekSwitch>
+          <WeekSwitch on={profile.cycleOn} onClick={() => setPref('cycleOn', !profile.cycleOn)}>Use my cycle</WeekSwitch>
+          <WeekSwitch on={profile.cosmicOn} onClick={() => setPref('cosmicOn', !profile.cosmicOn)}>Use the sky</WeekSwitch>
           <span style={{ flex: 1 }}/>
-          <button className="coach-press" onClick={run} disabled={busy} style={coachBtn('gold')}>{busy ? 'Thinking it through…' : res ? '✦ Try again' : `✦ Reorganize my ${range}`}</button>
+          <button className="coach-press" onClick={run} disabled={busy} style={coachBtn('gold')}>{busy ? 'Thinking it through…' : res ? 'Try again' : `Reorganize my ${range}`}</button>
         </div>
       </CoachHero>
 
@@ -132,14 +132,15 @@ const CoachWeek = () => {
           const incoming = res ? res.moves.filter((m, j) => pick[j] && m.to === k).length : 0;
           return (
             <div key={k} className="coach-rise" style={{ animationDelay: `${i * 35}ms`, borderRadius: 20, padding: '14px 12px', minHeight: 170, display: 'flex', flexDirection: 'column', gap: 6,
-              background: isToday ? `linear-gradient(${C.card},${C.card}) padding-box, ${coachHalo()} border-box` : C.card, border: isToday ? '1.5px solid transparent' : `0.5px solid ${C.border}` }}>
+              background: C.card, border: `0.5px solid ${isToday ? C.text : C.border}`, borderTop: isToday ? `2px solid ${C.rose}` : `0.5px solid ${C.border}` }}>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: 10.5, letterSpacing: 1.4, textTransform: 'uppercase', color: isToday ? C.rose : C.textMuted, fontWeight: 700 }}>{range === 'week' ? weekDayName(k) : 'Week of'}</span>
-                <span style={{ fontSize: 15 }}>{sky[k] ? sky[k].emoji : ''}</span>
+                
               </div>
-              <div style={{ fontFamily: coachSerif, fontSize: 30, color: C.text, lineHeight: 1 }}>{range === 'week' ? weekDayNum(k) : weekPretty(k).replace(/^\w+, /, '')}</div>
-              {c && <span style={{ alignSelf: 'flex-start', fontSize: 10.5, padding: '3px 8px', borderRadius: 10, background: `${c.color}1f`, color: c.color, fontWeight: 700 }}>🌸 {c.phase}</span>}
-              {t ? <div style={{ marginTop: 4, padding: '8px 10px', borderRadius: 12, background: `${COACH_GOLD}14`, fontSize: 12.5, color: C.text, lineHeight: 1.35 }}><span style={{ fontSize: 16, marginRight: 4 }}>{t.emoji}</span><b>{t.theme}</b>{t.note && <div style={{ fontSize: 11.5, color: C.textLight, marginTop: 3, fontWeight: 400 }}>{t.note}</div>}</div>
+              <div style={{ fontFamily: coachSerif, fontSize: 22, color: C.text, lineHeight: 1 }}>{range === 'week' ? weekDayNum(k) : weekPretty(k).replace(/^\w+, /, '')}</div>
+              {sky[k] && <div style={{ fontSize: 10.5, color: C.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sky[k].text.split(',')[0].replace(/^\S+\s/, '')}</div>}
+              {c && <span style={{ alignSelf: 'flex-start', fontSize: 10.5, padding: '3px 8px', borderRadius: 10, background: `${c.color}1f`, color: c.color, fontWeight: 700 }}>{c.phase}</span>}
+              {t ? <div style={{ marginTop: 4, padding: '8px 10px', borderRadius: 12, background: `${COACH_GOLD}14`, fontSize: 12.5, color: C.text, lineHeight: 1.35 }}><b>{t.theme}</b>{t.note && <div style={{ fontSize: 11.5, color: C.textLight, marginTop: 3, fontWeight: 400 }}>{t.note}</div>}</div>
                 : <div style={{ flex: 1 }}/>}
               <div style={{ marginTop: 'auto', fontSize: 11.5, color: C.textMuted }}>{range === 'week' ? `${dueOn(k)} tasks · ${eventsOn(k)} events` : ''}{incoming ? <span style={{ color: COACH_GOLD, fontWeight: 700 }}> · +{incoming}</span> : null}</div>
             </div>
@@ -150,31 +151,31 @@ const CoachWeek = () => {
       {busy && (
         <div className="coach-rise" style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 22, padding: '18px 22px', borderRadius: 20, background: C.card, border: `0.5px solid ${C.border}` }}>
           <CoachOrb size={36} busy/>
-          <div style={{ fontSize: 14, color: C.textLight }}>Weighing deadlines, classes, every venture{profile.cycleOn ? ', your cycle' : ''}{profile.cosmicOn ? ', the sky' : ''}…</div>
+          <div style={{ fontSize: 13, color: C.textLight }}>Weighing deadlines, classes, every venture{profile.cycleOn ? ', your cycle' : ''}{profile.cosmicOn ? ', the sky' : ''}…</div>
         </div>
       )}
 
       {res && (
         <div className="coach-rise">
           {res.strategy && (
-            <div style={{ marginTop: 24, padding: '22px 26px', borderRadius: 24, background: `radial-gradient(90% 120% at 0% 0%, ${C.pink}40, transparent 60%), ${C.card}`, border: `0.5px solid ${C.border}` }}>
-              <div style={{ fontSize: 10.5, letterSpacing: 1.8, textTransform: 'uppercase', color: COACH_GOLD, fontWeight: 700 }}>✦ The strategy</div>
-              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 19 : 22, color: C.text, lineHeight: 1.45, marginTop: 8, fontStyle: 'italic' }}>{res.strategy}</div>
-              {res.protect.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 14 }}>{res.protect.map((p, i) => <span key={i} style={{ fontSize: 12, padding: '5px 11px', borderRadius: 12, background: `${C.lavender}40`, color: C.text }}>🛡️ {p}</span>)}</div>}
+            <div style={{ marginTop: 24, padding: '22px 26px', borderRadius: 16, background: C.card, borderLeft: `2px solid ${C.rose}`, border: `0.5px solid ${C.border}` }}>
+              <div style={{ fontSize: 10.5, letterSpacing: 1.8, textTransform: 'uppercase', color: COACH_GOLD, fontWeight: 700 }}>The strategy</div>
+              <div style={{ fontFamily: coachSerif, fontSize: isMobile ? 14 : 16, color: C.text, lineHeight: 1.45, marginTop: 8, fontStyle: 'italic' }}>{res.strategy}</div>
+              {res.protect.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 14 }}>{res.protect.map((p, i) => <span key={i} style={{ fontSize: 12, padding: '5px 11px', borderRadius: 12, background: `${C.lavender}40`, color: C.text }}>{p}</span>)}</div>}
             </div>
           )}
 
           <CoachSection eyebrow={`${res.moves.length} suggested move${res.moves.length === 1 ? '' : 's'}`} title="What moves, and why"
             right={res.moves.length > 0 && (undo
               ? <button className="coach-press" onClick={() => { undo(); setUndo(null); toast('Moves taken back', 'info', 1500); }} style={coachBtn('quiet')}>Undo</button>
-              : <button className="coach-press" onClick={apply} disabled={!chosen} style={coachBtn('primary', { opacity: chosen ? 1 : .5 })}>✦ Apply {chosen} move{chosen === 1 ? '' : 's'}</button>)}>
-            {res.moves.length === 0 ? <div style={{ fontSize: 14, color: C.textLight }}>Your Coach would leave your tasks where they are. The themes above are the plan.</div> : (
+              : <button className="coach-press" onClick={apply} disabled={!chosen} style={coachBtn('primary', { opacity: chosen ? 1 : .5 })}>Apply {chosen} move{chosen === 1 ? '' : 's'}</button>)}>
+            {res.moves.length === 0 ? <div style={{ fontSize: 13, color: C.textLight }}>Your Coach would leave your tasks where they are. The themes above are the plan.</div> : (
               <div style={{ display: 'grid', gap: 8 }}>
                 {res.moves.map((m, i) => (
                   <label key={m.taskId} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px', borderRadius: 16, background: C.card, border: `0.5px solid ${pick[i] ? COACH_GOLD + '88' : C.border}`, cursor: undo ? 'default' : 'pointer', opacity: pick[i] ? 1 : .55 }}>
                     <input type="checkbox" checked={!!pick[i]} disabled={!!undo} onChange={() => setPick(p => p.map((v, j) => (j === i ? !v : v)))} style={{ width: 18, height: 18, accentColor: C.rose }}/>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14.5, color: C.text }}>{m.text}{m.venture && <span style={{ marginLeft: 8, fontSize: 11, padding: '2px 8px', borderRadius: 10, background: `${C.accent}18`, color: C.accent, fontWeight: 600 }}>💼 {m.venture}</span>}</div>
+                      <div style={{ fontSize: 13, color: C.text }}>{m.text}{m.venture && <span style={{ marginLeft: 8, fontSize: 11, padding: '2px 8px', borderRadius: 10, background: `${C.accent}18`, color: C.accent, fontWeight: 600 }}>{m.venture}</span>}</div>
                       {m.why && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 3, fontStyle: 'italic' }}>{m.why}</div>}
                     </div>
                     <div style={{ textAlign: 'right', fontSize: 12.5, whiteSpace: 'nowrap' }}>
