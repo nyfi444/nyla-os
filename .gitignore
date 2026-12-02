@@ -33,3 +33,6 @@ skills-lock.json
 
 # Key-rotation scripts (personal tools that set secrets; never commit them).
 Rotate Claude Key*.command
+
+# Vault Space: the local scan holds note titles from the private vault. Never publish it.
+space/data/

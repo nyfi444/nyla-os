@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain · Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="space"></div>
+<div id="labels"></div>
+
+<header class="hero">
+  <div class="date" id="date"></div>
+  <h1 id="greet">Hello.</h1>
+  <div class="stats" id="stats"></div>
+  <div class="search">
+    <span class="k">⌕</span>
+    <input id="q" placeholder="Find a note…   ( / )" autocomplete="off" spellcheck="false">
+    <ul id="results"></ul>
+  </div>
+</header>
+
+<aside class="legend glass" id="legend"><div class="cap">Planets</div></aside>
+
+<section class="card glass" id="card" hidden></section>
+
+<nav class="dock glass">
+  <button id="pause" title="Space">Pause orbits</button>
+  <span class="sep"></span>
+  <span class="cap">Links</span>
+  <button data-links="all" class="on">All</button>
+  <button data-links="bridges">Bridges</button>
+  <button data-links="none">Off</button>
+  <span class="sep"></span>
+  <button id="replay">Replay the big bang</button>
+  <button id="home" title="Esc">Overview</button>
+</nav>
+
+<div class="chip glass" id="chip" hidden></div>
+<div class="tip" id="tip" hidden></div>
+<div class="empty" id="empty"><div><p id="emptyText">Reading your vault…</p><button id="emptyBtn" hidden></button></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
