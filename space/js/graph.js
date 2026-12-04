@@ -13,17 +13,36 @@ function createdFrom(text) {
   return Number.isFinite(t) ? Math.round(t / 1000) : null;
 }
 
+const strip = s => String(s || '').replace(/^\d+\s+/, '');
+const IS_SHQ = s => /^semester\s*-?\s*hq$/i.test(strip(s));
+
+/* Which planet and region a note belongs to. Normally the top folder is the planet and the next
+   folder the region. Semester HQ is the exception: it lives in several folders (the old Business
+   OS export in "07 From Business OS", the new Business OS's "Business OS/Semester HQ", and
+   Semester HQ folders inside Projects, AI Prompts and the Notebook), so all of it is gathered
+   into one Semester HQ planet, with where it came from as the region. */
+export function placeOf(path) {
+  const parts = path.split('/'), dirs = parts.slice(0, -1);
+  if (/^\d*\s*From Business OS$/i.test(dirs[0] || '')) {
+    return { planet: 'Semester HQ', region: dirs[1] ? `Business OS · ${strip(dirs[1])}` : 'Business OS' };
+  }
+  if (dirs[0] === 'Business OS' && dirs[1]) {
+    const inner = dirs[2] ? `Business OS · ${strip(dirs[2])}` : 'Business OS';
+    return IS_SHQ(dirs[1]) ? { planet: 'Semester HQ', region: inner } : { planet: dirs[1], region: dirs[2] || '' };
+  }
+  if (dirs.some(IS_SHQ)) return { planet: 'Semester HQ', region: strip(dirs[0]) };
+  return { planet: dirs.length ? dirs[0] : 'Loose notes', region: dirs[1] || '' };
+}
+
 export function buildGraph(files) {
   const byName = new Map(), byPath = new Map();
   const notes = files.map((f, i) => {
-    const parts = f.path.split('/');
     const name = base(f.path).replace(/\.md$/i, '');
     byPath.set(f.path.replace(/\.md$/i, '').toLowerCase(), i);
     if (!byName.has(name.toLowerCase())) byName.set(name.toLowerCase(), i);
     return {
       name, path: f.path,
-      planet: parts.length > 1 ? parts[0] : 'Loose notes',
-      region: parts.length > 2 ? parts[1] : '',
+      ...placeOf(f.path),
       words: (f.text.match(/\S+/g) || []).length,
       mtime: f.mtime,
       ctime: createdFrom(f.text) ?? f.ctime ?? f.mtime,

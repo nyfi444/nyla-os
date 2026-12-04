@@ -257,12 +257,18 @@ export function createSpace(host, labelHost, data, hooks = {}) {
     return { x: (proj.x + 1) / 2 * W(), y: (1 - proj.y) / 2 * H(), front: proj.z < 1 };
   }
   const pxPerUnit = d => (H() / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / d;
+  // Names hide behind the overlay (greeting, planet list, note reader) instead of printing over it.
+  const OVERLAY = '.hero, .legend, .card:not([hidden])';
   function updateLabels() {
+    const boxes = [...document.querySelectorAll(OVERLAY)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
     planets.forEach((p, pi) => {
       const s = toScreen(p.pos), d = camera.position.distanceTo(p.pos), el = labels[pi];
       if (!s.front) { el.style.opacity = 0; return; }
-      el.style.left = s.x + 'px'; el.style.top = (s.y + p.pr * pxPerUnit(d) + 8) + 'px';
-      el.style.opacity = d < p.extent * 0.9 ? 0 : 1;
+      const y = s.y + p.pr * pxPerUnit(d) + 8;
+      const covered = boxes.some(r => s.x > r.left - 40 && s.x < r.right + 40 && y > r.top - 30 && y < r.bottom + 10);
+      el.style.left = s.x + 'px'; el.style.top = y + 'px';
+      el.style.opacity = d < p.extent * 0.9 || covered ? 0 : 1;
+      el.style.pointerEvents = covered ? 'none' : '';
     });
   }
 

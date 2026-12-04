@@ -14,6 +14,7 @@ The Obsidian vault as a solar system: the vault is the sun, each top-level folde
 ## Files
 
 - `js/graph.js`: notes → planets, regions (subfolders), word counts, dates and resolved wiki links.
+  Semester HQ is gathered into one planet from every folder that holds it (`placeOf`).
   Tested by `tests/space-graph.test.mjs`.
 - `js/note-md.js`: a note's markdown as safe HTML for the reader (click a note to read it; its
   `[[links]]` fly to that note). Tested by `tests/space-note-md.test.mjs`.

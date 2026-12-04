@@ -6,8 +6,8 @@ import { buildGraph, readThroughBridge } from '../space/js/graph.js';
 const f = (path, text, mtime = 100) => ({ path, text, mtime });
 
 test('folders become planets and subfolders regions', () => {
-  const g = buildGraph([f('03 Projects/SemesterHQ/Plan.md', 'hi'), f('03 Projects/Ideas.md', ''), f('Loose.md', '')]);
-  assert.deepEqual(g.notes.map(n => [n.planet, n.region]), [['03 Projects', 'SemesterHQ'], ['03 Projects', ''], ['Loose notes', '']]);
+  const g = buildGraph([f('03 Projects/Lunar Love/Plan.md', 'hi'), f('03 Projects/Ideas.md', ''), f('Loose.md', '')]);
+  assert.deepEqual(g.notes.map(n => [n.planet, n.region]), [['03 Projects', 'Lunar Love'], ['03 Projects', ''], ['Loose notes', '']]);
 });
 
 test('wiki links resolve by name or path, with aliases, headings and blocks, once per pair', () => {
@@ -34,4 +34,25 @@ test('reads every note through the vault bridge, and an unreadable note still ap
   assert.equal(files[3].text, '');
   assert.equal(seen.at(-1), 40);
   assert.equal(buildGraph(files).links.length, 39);
+});
+
+test('Semester HQ is one planet, gathered from every folder that holds it', () => {
+  const g = buildGraph([
+    f('07 From Business OS/03 Roadmap/2026-11-02 Launch.md', ''),
+    f('07 From Business OS/Business OS.md', ''),
+    f('03 Projects/SemesterHQ/Pricing.md', ''),
+    f('09 AI Prompts/Semester HQ/Reel prompt.md', ''),
+    f('06 From Nyla OS/Notebook/Semester HQ/Ideas.md', ''),
+    f('Business OS/Semester HQ/Daily/2026-12-04.md', ''),
+    f('03 Projects/Nyla OS/Plan.md', ''),
+  ]);
+  assert.deepEqual(g.notes.map(n => [n.planet, n.region]), [
+    ['Semester HQ', 'Business OS · Roadmap'],
+    ['Semester HQ', 'Business OS'],
+    ['Semester HQ', 'Projects'],
+    ['Semester HQ', 'AI Prompts'],
+    ['Semester HQ', 'From Nyla OS'],
+    ['Semester HQ', 'Business OS · Daily'],
+    ['03 Projects', 'Nyla OS'],
+  ]);
 });
