@@ -57,6 +57,8 @@
   <!-- Sync that merges two devices instead of choosing one, and the safety copies behind it. -->
   <script src="js/sync-merge.js"></script>
   <script src="js/tasks-core.js"></script>
+  <script src="js/biz-link-core.js"></script>
+  <script src="js/biz-link.js"></script>
   <script src="js/safety.js"></script>
   <!-- The sums behind Cosmic > Timing: moon phases, stations, ingresses, best days. -->
   <script src="js/cosmic-timing-core.js"></script>
@@ -223,6 +225,7 @@
 <script type="text/nyla-jsx" src="js/coach-dreams.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-plan.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-glance.jsx"></script>
+<script type="text/nyla-jsx" src="js/biz-link.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-today.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-week.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-ideas.jsx"></script>
@@ -673,6 +676,8 @@ localStorage.setItem=function(key,value){
       _syncTimer=setTimeout(cloudSave,2500);
     }
   }
+  // a business to-do checked here goes to its business a few seconds later (js/biz-link.js)
+  if(key==='nylaos_tasks'&&changed&&window.nylaBiz) window.nylaBiz.soon();
   if(key==='nylaos_nb_pages'){
     if(_nbFileTimer) clearTimeout(_nbFileTimer);
     _nbFileTimer=setTimeout(_writeNotebookFile,1500);
@@ -2269,6 +2274,7 @@ const HomeOverview = () => {
 
       <WrappedBanner />
       <MorningBrief />
+      <BizCard />
       <QuickLinksBar />
 
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr':'1.35fr 1fr', gap:16 }}>
@@ -10353,6 +10359,7 @@ const buildAgentContext = (agentName = null) => {
 
     try { ctx += agentTaskContext(); } catch(e) {}
     try { if (window.nylaHubContext) ctx += window.nylaHubContext(); } catch(e) {}
+    try { if (window.nylaBiz) ctx += window.nylaBiz.context(); } catch(e) {}   // her business to-dos (js/biz-link.js)
     ctx += '\n--- END CONTEXT ---\n';
     return ctx;
   } catch(e) { return ''; }

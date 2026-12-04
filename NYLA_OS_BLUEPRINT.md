@@ -390,6 +390,14 @@ Relationship rule: relations are stored as ID arrays on both sides (bi-direction
 7. **Voice Brain Dump** depends on the same intent-classification approach used for agent slot-filling — build the classifier once, reuse for both chat parsing and brain dump triage.
 8. **University syllabus extraction** and **Business AI advisor** both depend on the document-parsing agent pattern — build the generic "upload → extract → review → approve → create" pipeline once, specialize per module.
 
+### Business link (built Dec 4, 2026, not live yet)
+
+Her Business OS dashboards feed Nyla OS: each business's to-dos come in as linked tasks (`id 'biz:<business>:<to-do id>'`, `source 'biz'`, a `biz` field), show on Home ("Your businesses", `js/biz-link.jsx`), in Tasks and on the calendar, and reach the Coach (`buildAgentContext`). A check in either place reaches the other.
+- Rules (pure, tested): `js/biz-link-core.js`. Check-off and repeats: `js/tasks-core.js` (a linked task never makes its own repeat copy; the business does).
+- Page side: `js/biz-link.js` asks her own Worker (`AI_PROXY`, Google sign-in) every 5 minutes and when she comes back to the tab; a check goes out a few seconds later (`nylaBiz.soon()` from the localStorage hook). What is waiting to be sent lives in the task itself (done differs from `biz.status`). Device-only keys: `nylabiz_cache`, `nylabiz_state` (not `nylaos_`, so never synced).
+- Worker side: `nyla-ai-proxy/src/biz.js` (`/biz/summary`, `/biz/done`, `/biz/reopen`), which calls the business with an Access service token. Business side: maison-os `server/link.js`.
+- Plan, safety and undo: the Obsidian note `03 Projects/Nyla OS/Business Link Plan.md`. Tests: `node --test tests/biz-link-core.test.mjs tests/tasks-core.test.mjs`.
+
 ## 18. Acceptance Criteria
 
 - [ ] No note, idea, or task can be lost without appearing in Recently Deleted first — verified by test: delete every entity type, confirm recovery.

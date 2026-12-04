@@ -5,7 +5,8 @@
      toggleTaskIn(list, id) → { list, spawned, nowDone }
        Checks a task off (or back on). A repeating task makes its next
        copy when it's done; unchecking it takes that copy back if it
-       hasn't been touched.
+       hasn't been touched. A business to-do (t.biz, js/biz-link-core.js)
+       never makes a copy: its business does.
      nextRepeatDate(task) → 'YYYY-MM-DD'
      REPEAT_OPTS          the repeat choices the task editor shows
 
@@ -33,8 +34,9 @@
     var today = dateKey();
     if (!t.done) {
       var spawned = null;
-      var next = list.map(function (x) { return x.id === id ? Object.assign({}, x, { done: true, completedDate: today }) : x; });
-      if (t.repeat) {
+      var stamp = t.biz ? { updatedAt: new Date().toISOString() } : {};   // a business to-do carries when it changed, for the sync
+      var next = list.map(function (x) { return x.id === id ? Object.assign({}, x, { done: true, completedDate: today }, stamp) : x; });
+      if (t.repeat && !t.biz) {   // a business to-do: only the business makes the next one (biz-link-core.js)
         spawned = Object.assign({}, t, { id: Date.now(), done: false, completedDate: null, spawnedId: undefined, calendarDate: nextRepeatDate(t), created: new Date().toISOString() });
         next = next.map(function (x) { return x.id === id ? Object.assign({}, x, { spawnedId: spawned.id }) : x; });
         next.push(spawned);
@@ -42,7 +44,7 @@
       return { list: next, spawned: spawned, nowDone: true };
     }
     var back = list.filter(function (x) { return !(t.spawnedId && x.id === t.spawnedId && !x.done); })
-      .map(function (x) { return x.id === id ? Object.assign({}, x, { done: false, completedDate: null, spawnedId: undefined }) : x; });
+      .map(function (x) { return x.id === id ? Object.assign({}, x, { done: false, completedDate: null, spawnedId: undefined }, t.biz ? { updatedAt: new Date().toISOString() } : {}) : x; });
     return { list: back, spawned: null, nowDone: false };
   };
 
