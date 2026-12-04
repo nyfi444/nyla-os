@@ -12,7 +12,7 @@
                                   from the localStorage hook in nyla-os.html when nylaos_tasks changes)
    Saved on this device only (not nylaos_, so never synced or backed up):
      nylabiz_cache  { at, businesses:[{ key, name, ok, error, counts, numbers, at }] }  for the Today card
-     nylabiz_state  { placed, hidden } per business (biz-link-core.js mergeSummary)
+   A business to-do she deletes here stays out while it is in Recently Deleted (nylaos_trash).
    A check that could not be sent stays pending in the task itself and goes next time.
    window.nylaBiz: refresh(), flush(), soon(), cache(), context()
 ──────────────────────────────────────────────────────────────── */
@@ -59,18 +59,18 @@
       await flush();   // her checks first, so the summary already has them
       var r = await post('/biz/summary', {});
       if (!r || r.status !== 200 || !r.body || !Array.isArray(r.body.businesses)) return;
-      var C = core(); var states = read('nylabiz_state', {}); var list = tasks(); var changed = false;
+      var C = core(); var list = tasks(); var changed = false;
+      var deleted = C.deletedLids(read('nylaos_trash', []));
       var cache = { at: new Date().toISOString(), businesses: [] };
       r.body.businesses.forEach(function (b) {
         if (!b || typeof b.key !== 'string') return;
         if (b.ok && b.summary) {
-          var m = C.mergeSummary(list, b.key, b.name, b.summary, states[b.key]);
-          list = m.tasks; states[b.key] = m.state; changed = changed || m.changed;
+          var m = C.mergeSummary(list, b.key, b.name, b.summary, deleted);
+          list = m.tasks; changed = changed || m.changed;
           cache.businesses.push({ key: b.key, name: b.name, ok: true, counts: b.summary.counts || {}, numbers: Array.isArray(b.summary.numbers) ? b.summary.numbers.slice(0, 3) : [], at: b.summary.at });
         } else cache.businesses.push({ key: b.key, name: b.name, ok: false, error: String(b.error || 'Could not reach it.').slice(0, 120) });
       });
       if (changed) saveTasks(list);
-      localStorage.setItem('nylabiz_state', JSON.stringify(states));
       localStorage.setItem('nylabiz_cache', JSON.stringify(cache));
       try { window.dispatchEvent(new CustomEvent('nyla-biz-changed')); } catch (e) { /* old browser */ }
     })().finally(function () { running = null; });

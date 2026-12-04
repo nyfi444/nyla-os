@@ -256,6 +256,11 @@
      may not declare the same top-level name. -->
 <script type="text/nyla-jsx">
 const { useState, useEffect, useRef, useCallback, createContext, useContext } = React;
+// A page that keeps nylaos_tasks in state re-reads it when another part of the app writes tasks
+// ('nyla-tasks-changed': the business link, Close the Day, the Coach, the Morning Brief), so its next
+// save never writes an older copy over theirs. pick narrows the list (the matrix keeps open ones).
+// Guarded by tests/tasks-fresh.test.mjs.
+const useTasksFresh = (setTasks, pick) => useEffect(()=>{ const f=()=>{ let all=[]; try{ all=JSON.parse(localStorage.getItem('nylaos_tasks')||'[]'); }catch(e){ return; } setTasks(pick?pick(all):all); }; window.addEventListener('nyla-tasks-changed', f); return ()=>window.removeEventListener('nyla-tasks-changed', f); },[]);
 
 
 /* ── Talking to Claude ───────────────────────────────────────────────
@@ -2197,7 +2202,7 @@ const HomeOverview = () => {
   const saveTasks = t => { setTasks(t); localStorage.setItem('nylaos_tasks', JSON.stringify(t)); };
   // The Morning Brief (js/brief.jsx) checks tasks off and adds them too. Re-read the list
   // when it does, so this card never saves its older copy over those changes.
-  useEffect(()=>{ const f=()=>setTasks(JSON.parse(localStorage.getItem('nylaos_tasks')||'[]')); window.addEventListener('nyla-tasks-changed', f); return ()=>window.removeEventListener('nyla-tasks-changed', f); },[]);
+  useTasksFresh(setTasks);
   const mine = tasks.filter(t=>t.source!=='calendar');
   const dueNow = mine.filter(t=>!t.done && t.calendarDate && t.calendarDate<=today).sort((a,b)=>a.calendarDate.localeCompare(b.calendarDate));
   const doneToday = mine.filter(t=>t.done && t.completedDate===today);
@@ -2420,7 +2425,7 @@ const FocusMode = () => {
   const [tasks, setTasks] = useState(()=>JSON.parse(localStorage.getItem('nylaos_tasks')||'[]'));
   // Smart add, Close the Day and the Weekly Review add and move tasks from outside this page. Re-read
   // the list when they do, so a check-off here never saves an older copy over their changes.
-  useEffect(()=>{ const f=()=>setTasks(JSON.parse(localStorage.getItem('nylaos_tasks')||'[]')); window.addEventListener('nyla-tasks-changed', f); return ()=>window.removeEventListener('nyla-tasks-changed', f); },[]);
+  useTasksFresh(setTasks);
   const [taskId, setTaskId] = useState(null);
   const [sessions, setSessions] = useState(()=>JSON.parse(localStorage.getItem('nylaos_focus_sessions')||'[]'));
   const [sound, setSound] = useState(true);
@@ -2543,6 +2548,7 @@ const keyToDate = k => new Date(k+'T12:00:00');
 const useCalendarData = () => {
   const [events, setEvents] = useState(()=>JSON.parse(localStorage.getItem('nylaos_events')||'[]'));
   const [tasks, setTasks] = useState(()=>JSON.parse(localStorage.getItem('nylaos_tasks')||'[]'));
+  useTasksFresh(setTasks);
   const saveEvents = e => { setEvents(e); localStorage.setItem('nylaos_events', JSON.stringify(e)); };
   const saveTasks = t => { setTasks(t); localStorage.setItem('nylaos_tasks', JSON.stringify(t)); };
   const byDay = React.useMemo(()=>{
@@ -2982,6 +2988,7 @@ const withTaskStatus = (list, id, key) => {
 const ToDoBoard = () => {
   const KEY = 'nylaos_tasks';
   const [tasks, setTasks] = useState(()=>JSON.parse(localStorage.getItem(KEY)||'[]'));
+  useTasksFresh(setTasks);
   const [input, setInput] = useState('');
   const [when, setWhen] = useState(null);
   const [dragId, setDragId] = useState(null);
@@ -3475,6 +3482,7 @@ const _getName = (id) => _getCustomNames()[id] || null;
 /* ── Eisenhower Matrix ──────────────────────────────────────────── */
 const EisenhowerMatrix = ({ storageKey='nylaos_tasks' }) => {
   const [tasks, setTasks] = useState(()=>JSON.parse(localStorage.getItem(storageKey)||'[]').filter(t=>!t.done&&t.source!=='calendar'));
+  useTasksFresh(setTasks, all=>all.filter(t=>!t.done&&t.source!=='calendar'));
   const [input, setInput] = useState('');
   const [addQ, setAddQ] = useState('ui');
   const save = t => { const all=JSON.parse(localStorage.getItem(storageKey)||'[]'); const other=all.filter(x=>x.done||x.source==='calendar'); setTasks(t); localStorage.setItem(storageKey,JSON.stringify([...t,...other])); };
@@ -3851,6 +3859,7 @@ const ProjectsPanel = () => {
   const isMobile = useIsMobile();
   const [projects, setProjects] = useState(()=>JSON.parse(localStorage.getItem(PJK)||'[]'));
   const [tasks, setTasks] = useState(()=>JSON.parse(localStorage.getItem('nylaos_tasks')||'[]'));
+  useTasksFresh(setTasks);
   const [newTitle, setNewTitle] = useState('');
   const [openId, setOpenId] = useState(null);
   const [stepText, setStepText] = useState('');
@@ -4117,6 +4126,7 @@ const TaskGroup = ({ title, count, tone, children, collapsible=false, action=nul
 const TasksPanel = ({ sub }) => {
   const storageKey = 'nylaos_tasks';
   const [tasks, setTasks] = useState(()=>JSON.parse(localStorage.getItem(storageKey)||'[]'));
+  useTasksFresh(setTasks);
   const goals = JSON.parse(localStorage.getItem('nylaos_goals')||'[]');
   const today = toDateKey();
   const defaultWhen = sub==='Today' ? today : sub==='Upcoming' ? addDaysKey(1) : null;
