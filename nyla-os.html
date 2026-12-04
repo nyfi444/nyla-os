@@ -56,6 +56,7 @@
   <script src="js/smart-parse.js"></script>
   <!-- Sync that merges two devices instead of choosing one, and the safety copies behind it. -->
   <script src="js/sync-merge.js"></script>
+  <script src="js/tasks-core.js"></script>
   <script src="js/safety.js"></script>
   <!-- The sums behind Cosmic > Timing: moon phases, stations, ingresses, best days. -->
   <script src="js/cosmic-timing-core.js"></script>
@@ -3948,35 +3949,8 @@ const DUE_TONES = () => ({
   later:   { bg:`${C.lavender}70`, fg:C.textLight },
   overdue: { bg:'#e5737320', fg:'#d05a5a' },
 });
-const REPEAT_OPTS = [['','Does not repeat'],['daily','Every day'],['weekdays','Every weekday'],['weekly','Every week'],['monthly','Every month']];
-const nextRepeatDate = (t) => {
-  const base = t.calendarDate && t.calendarDate > toDateKey() ? t.calendarDate : toDateKey();
-  const d = new Date(base+'T00:00');
-  if (t.repeat==='daily') d.setDate(d.getDate()+1);
-  else if (t.repeat==='weekdays') { do { d.setDate(d.getDate()+1); } while (d.getDay()===0 || d.getDay()===6); }
-  else if (t.repeat==='weekly') d.setDate(d.getDate()+7);
-  else if (t.repeat==='monthly') d.setMonth(d.getMonth()+1);
-  return toDateKey(d);
-};
-
-// Checks a task off (or back on). A repeating task makes its next copy when
-// it's done; unchecking it takes that copy back if it hasn't been touched.
-const toggleTaskIn = (list, id) => {
-  const t = list.find(x=>x.id===id); if (!t) return { list, spawned:null };
-  const today = toDateKey();
-  if (!t.done) {
-    let spawned = null;
-    let next = list.map(x=>x.id===id?{...x,done:true,completedDate:today}:x);
-    if (t.repeat) {
-      spawned = { ...t, id:Date.now(), done:false, completedDate:null, spawnedId:undefined, calendarDate:nextRepeatDate(t), created:new Date().toISOString() };
-      next = next.map(x=>x.id===id?{...x,spawnedId:spawned.id}:x);
-      next.push(spawned);
-    }
-    return { list:next, spawned, nowDone:true };
-  }
-  const next = list.filter(x=>!(t.spawnedId && x.id===t.spawnedId && !x.done)).map(x=>x.id===id?{...x,done:false,completedDate:null,spawnedId:undefined}:x);
-  return { list:next, spawned:null, nowDone:false };
-};
+// Checking off, repeating, the repeat choices: js/tasks-core.js (moved out Dec 4 2026, no change).
+const { REPEAT_OPTS, nextRepeatDate, toggleTaskIn } = window.nylaTasks;
 
 // Choose when: Today / a date / no date. Used by the add bar and each row.
 const WhenPicker = ({ value, onChange, compact=false }) => {

@@ -19,12 +19,15 @@ const MARK = '// ── cd:components ──';
 assert.ok(source.includes(MARK), 'the components marker is in the file');
 const helperSource = source.slice(0, source.indexOf(MARK));
 
-// The app's own task toggle, lifted from the page so the test follows the real thing.
+// The app's own task toggle, so the test follows the real thing: toDateKey lifted from the page, and the
+// check-off itself from js/tasks-core.js (moved out of the page Dec 4 2026), both run on the test's clock.
 const grab = re => { const m = re.exec(html); assert.ok(m, 'found ' + re); return m[0]; };
+const tasksCore = readFileSync(join(root, 'js', 'tasks-core.js'), 'utf8');
 const appTaskCode = [
   grab(/const toDateKey = .*\n/),
-  grab(/const nextRepeatDate = [\s\S]*?\n};\n/),
-  grab(/const toggleTaskIn = [\s\S]*?\n};\n/),
+  'const window = {};',
+  tasksCore,
+  'const { toggleTaskIn } = window.nylaTasks;',
 ].join('\n');
 
 // ── A small world to run in ────────────────────────────────────────────
