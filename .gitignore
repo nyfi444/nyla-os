@@ -36,3 +36,8 @@ Rotate Claude Key*.command
 
 # Vault Space: the local scan holds note titles from the private vault. Never publish it.
 space/data/
+
+# Plans and progress notes are private. This repo is public, so they live in
+# docs/ on this Mac and are never committed.
+docs/
+NYLA_OS_*.md
