@@ -11,8 +11,10 @@
      tools/dev-snapshot.mjs looks at her folders on the Mac and writes
      dev-data/snapshot.json (git-ignored: this repo is public). When Nyla OS
      is open on the Mac this page reads that file and, when it is newer,
-     copies it into nylaos_dev_snapshot. That key syncs, so her phone and
-     the published site show the last picture taken. They cannot take one.
+     copies it into nylaos_dev_snapshot. The tool also leaves a copy in her
+     Obsidian vault (.nyla-os/dev-snapshot.json), which the published site
+     reads through the vault link in Chrome. The key syncs, so her phone
+     shows the last picture taken. It cannot take one.
 
    Storage
      nylaos_dev_snapshot   the snapshot, shape in js/developer-core.js
@@ -26,6 +28,7 @@
 
 const DEV_KEY = 'nylaos_dev_snapshot';
 const DEV_FILE = 'dev-data/snapshot.json';
+const DEV_VAULT_FILE = '.nyla-os/dev-snapshot.json';
 const DEV_INK = '#3a2233';
 // [light, dark] for each state. Solid colors, no glow.
 const DEV_TONES = {
@@ -43,18 +46,30 @@ const dev_line = () => hub_isDark() ? 'rgba(255,255,255,.08)' : C.border;
 const dev_stored = () => nylaDevCore.clean(hub_read(DEV_KEY, null));
 const dev_go = sub => window._navigateTo && window._navigateTo('dev', sub);
 
-// The snapshot to show. On the Mac it also picks up a newer file from disk.
+// The snapshot to show. It also looks for a newer one in the two places the
+// Mac check leaves it: dev-data/ (Nyla OS opened from the Mac's own folder)
+// and a hidden folder in her Obsidian vault (the published site, in Chrome on
+// the Mac, where the vault is linked). Her phone has neither and shows the
+// synced copy.
+const dev_take = raw => {
+  const fresh = nylaDevCore.clean(raw);
+  if (!fresh || !nylaDevCore.newer(fresh, dev_stored())) return null;
+  hub_write(DEV_KEY, fresh);
+  return fresh;
+};
+const dev_fromVault = async () => {
+  if (typeof Vault === 'undefined' || !Vault.linked() || !(await Vault.ready(false))) return null;
+  return JSON.parse(await Vault.read(DEV_VAULT_FILE));
+};
 const dev_useSnapshot = () => {
   const [snap, setSnap] = React.useState(dev_stored);
   React.useEffect(() => {
     let live = true;
     const reread = () => { if (live) setSnap(dev_stored()); };
-    fetch(DEV_FILE, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(raw => {
-      const fresh = nylaDevCore.clean(raw);
-      if (!live || !fresh || !nylaDevCore.newer(fresh, dev_stored())) return;
-      hub_write(DEV_KEY, fresh);
-      setSnap(fresh);
-    }).catch(() => {});   // the published site and her phone have no file. That is expected.
+    const take = raw => { const fresh = dev_take(raw); if (fresh && live) setSnap(fresh); };
+    // A missing file is expected in both places, so failures are quiet.
+    fetch(DEV_FILE, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(take).catch(() => {});
+    dev_fromVault().then(take).catch(() => {});
     window.addEventListener('nyla:data-changed', reread);
     return () => { live = false; window.removeEventListener('nyla:data-changed', reread); };
   }, []);

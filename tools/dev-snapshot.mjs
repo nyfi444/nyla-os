@@ -1,6 +1,6 @@
 // Takes the picture the Developer section shows (Nyla OS › Developer).
 //
-//   node tools/dev-snapshot.mjs            write dev-data/snapshot.json
+//   node tools/dev-snapshot.mjs            write dev-data/snapshot.json, and a copy in the vault
 //   node tools/dev-snapshot.mjs --print    print it, write nothing
 //
 // It looks at every project folder in ~/claude (DEV_ROOT to change) and asks
@@ -158,6 +158,21 @@ function skills() {
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/* ── The vault copy ─────────────────────────────────────────────────
+   The published site cannot read dev-data/. It can read the Obsidian vault
+   she linked in Chrome, so a copy goes into a hidden folder there (Obsidian
+   does not show dot folders, and the vault is private). DEV_VAULT picks the
+   folder; otherwise it is the vault Obsidian has open. */
+const VAULT_DIR = '.nyla-os', VAULT_FILE = 'dev-snapshot.json';
+function vaultFolder() {
+  if (process.env.DEV_VAULT) return existsSync(process.env.DEV_VAULT) ? process.env.DEV_VAULT : null;
+  try {
+    const vaults = Object.values(JSON.parse(readFileSync(join(homedir(), 'Library/Application Support/obsidian/obsidian.json'), 'utf8')).vaults || {});
+    const v = vaults.find((x) => x.open && existsSync(x.path)) || vaults.find((x) => existsSync(x.path));
+    return v ? v.path : null;
+  } catch (e) { return null; }
+}
+
 /* ── Run ────────────────────────────────────────────────────────── */
 const isRepo = (dir) => { try { return statSync(join(dir, '.git')).isDirectory(); } catch (e) { return false; } };
 const folders = ['.'].concat(readdirSync(ROOT).filter((f) => !f.startsWith('.') && !f.startsWith('_') && isRepo(join(ROOT, f))).sort());
@@ -171,6 +186,11 @@ if (process.argv.includes('--print')) {
 } else {
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(snapshot));
+  const vault = vaultFolder();
+  if (vault) {
+    try { mkdirSync(join(vault, VAULT_DIR), { recursive: true }); writeFileSync(join(vault, VAULT_DIR, VAULT_FILE), JSON.stringify(snapshot)); console.log('Copied to the vault for the live site.'); }
+    catch (e) { console.log('Could not copy to the vault: ' + e.message); }
+  } else console.log('No Obsidian vault found, so the live site will not get this picture.');
   const unfinished = snapshot.projects.filter((p) => p.dirty || p.fresh || p.ahead !== 0 || p.branch !== p.main).length;
   console.log(`Saved ${snapshot.projects.length} projects (${unfinished} unfinished), ${snapshot.copies.length} task copies and ${snapshot.skills.length} skills to dev-data/snapshot.json`);
 }
