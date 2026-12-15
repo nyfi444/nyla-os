@@ -41,3 +41,6 @@ space/data/
 # docs/ on this Mac and are never committed.
 docs/
 NYLA_OS_*.md
+
+# Developer section: the picture of her projects (names, branches, last saves). Private.
+dev-data/

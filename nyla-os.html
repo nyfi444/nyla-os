@@ -58,6 +58,7 @@
   <script src="js/sync-merge.js"></script>
   <script src="js/tasks-core.js"></script>
   <script src="js/biz-link-core.js"></script>
+  <script src="js/developer-core.js"></script>
   <script src="js/biz-link.js"></script>
   <script src="js/safety.js"></script>
   <!-- The sums behind Cosmic > Timing: moon phases, stations, ingresses, best days. -->
@@ -247,6 +248,7 @@
 <script type="text/nyla-jsx" src="js/wellness.jsx"></script>
 <script type="text/nyla-jsx" src="js/space.jsx"></script>
 <script type="text/nyla-jsx" src="js/numerology-data.js"></script>
+<script type="text/nyla-jsx" src="js/developer.jsx"></script>
 <!-- Every text/nyla-jsx script (the modules above and the main script below) is run by js/boot.js:
      translated once with Babel (preset react only, plus flow-strip-types, so the rest stays modern
      JavaScript), saved on the device, and reused on every later open until the file changes. Babel's
@@ -1227,6 +1229,7 @@ const NAV = [
   { id:'goals',      label:'Goals',      sub:['Overview','Yearly','Quarterly','Monthly','Dream Life','Recently Deleted'] },
   { id:'cosmic',     label:'Cosmic',     sub:['Overview','Timing','Financial Astrology','Astrology','Human Design','Numerology','Matrix of Destiny','Astrocartography'] },
   { id:'agents',     label:'AI Agents',  sub:['My Agents'] },
+  { id:'dev',        label:'Developer',  sub:['Overview','Projects','Skills'] },
   { id:'people',     label:'People & Network', sub:['Everyone','Network','Reach Out','Birthdays'] },
   { id:'radar',      label:'Opportunity Radar', sub:['Radar','Deadlines','Archive'] },
   { id:'studio',     label:'Content Studio', sub:['Overview','Shows','Repurpose','Content Calendar','Pipeline','Ideas & Hashtags','Accounts','Analytics','Brand Deals','Recently Deleted'] },
@@ -1464,6 +1467,7 @@ const icons = {
   cosmic:        `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>`,
   manifestation: `<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>`,
   university:    `<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>`,
+  dev:           `<polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="13.5" y1="5" x2="10.5" y2="19"/>`,
   agents:        `<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1"/>`,
   settings:      `<circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41"/>`,
   goals:         `<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`,
@@ -1937,7 +1941,7 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
 // (inside School, js/university.jsx) are back as of Nov 30, 2026.
 // Nov 30, 2026: Coach leads the sidebar (js/coach-*.jsx). People came back as People & Network, and
 // Social Media came back inside Content Studio, alongside six new hubs (see js/hubs-core.js).
-const NAV_GROUPS = [['coach'], ['home','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['people','radar','studio','money','brand'], ['school','learning'], ['wellness','period','cosmic'], ['agents']];
+const NAV_GROUPS = [['coach'], ['home','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['people','radar','studio','money','brand'], ['school','learning'], ['wellness','period','cosmic'], ['agents','dev']];
 
 // Little counts beside sub-pages, so you can see what's waiting without clicking.
 const navBadge = (navId, sub) => {
@@ -10267,6 +10271,7 @@ const HubView = ({ name, sub }) => {
     SchoolPanel:   typeof SchoolPanel   !== 'undefined' ? SchoolPanel   : null,
     LearningPanel: typeof LearningPanel !== 'undefined' ? LearningPanel : null,
     WellnessPanel: typeof WellnessPanel !== 'undefined' ? WellnessPanel : null,
+    DeveloperPanel: typeof DeveloperPanel !== 'undefined' ? DeveloperPanel : null,
   };
   const Comp = all[name];
   if (typeof Comp !== 'function') return <EmptyState icon="🌷" title="This page didn’t load" text="Reload Nyla OS. If it keeps happening, this hub’s file has a problem." />;
@@ -10296,6 +10301,7 @@ const MainContent = ({ navId, sub, rev=0 }) => (
     {navId==='wellness'   && <HubView name="WellnessPanel" sub={sub}/>}
     {/* University was removed from the nav; UniversityPanel is kept in the file but not routed. */}
     {navId==='agents'     && <AgentsPanel />}
+    {navId==='dev'        && <HubView name="DeveloperPanel" sub={sub}/>}
     {navId==='coach'      && <CoachPage sub={sub} />}
     {navId==='settings'   && <SettingsPanel sub={sub} />}
   </div>
