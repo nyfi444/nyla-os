@@ -66,11 +66,12 @@ test('every saved redesign has its pictures, and none show her real projects', (
 
 // Pull one top-level arrow function out of a module file and run it on its own.
 const fnFrom = (file, name) => {
+  // From "const name = " to the next top-level line (one that starts in column 0).
   const src = read(file);
-  const one = src.match(new RegExp(`^const ${name} = (.*);$`, 'm'));                 // a one-liner
-  const many = src.match(new RegExp(`^const ${name} = ([\\s\\S]*?\\n\\}\\)?);$`, 'm')); // ends on its own line
-  const body = one && !/[{(]\s*$/.test(one[1]) ? one[1] : many[1];
-  return eval(`(${body})`);
+  const at = src.indexOf(`\nconst ${name} = `) + 1;
+  const rest = src.slice(at + `const ${name} = `.length);
+  const end = rest.search(/\n(?=[^\s})\]])/);   // a closing brace in column 0 still belongs to it
+  return eval(`(${rest.slice(0, end < 0 ? undefined : end).trim().replace(/;$/, '')})`);
 };
 
 test('a goal added on Your Year has the shape Goals saves', () => {
@@ -104,4 +105,34 @@ test('week numbers match the ISO calendar', () => {
   assert.equal(weekNo(new Date(2026, 11, 17)), 51);
   assert.equal(weekNo(new Date(2027, 0, 1)), 53);   // Jan 1 2027 is a Friday: still week 53 of 2026
   assert.equal(weekNo(new Date(2027, 0, 4)), 1);
+});
+
+test('Internships: stage names, follow-ups and the weekly count', () => {
+  const src = read('js/radar.jsx');
+  assert.match(html, /\{ id:'radar',\s+label:'Internships', sub:\['Applications','Deadlines','Apply Kit','Archive'\] \}/);
+  // Saved values never changed; only the names on screen did.
+  const stage = eval(`(${src.match(/const RAD_STAGE = (\{[^}]*\});/)[1]})`);
+  assert.deepEqual([stage.Spotted, stage.Interview, stage.Won, stage.Passed], ['Saved', 'Interviewing', 'Offer', 'Closed']);
+  const hub_diff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const rad_isArchivedPure = fnFrom('js/radar.jsx', 'rad_isArchivedPure');
+  const RAD_FOLLOW_DAYS = 10;
+  const follow = eval(`(${src.match(/const rad_needsFollowUp = ([\s\S]*?);\n/)[1]})`);
+  assert.equal(follow({ status: 'Applied', appliedAt: '2026-12-01' }, '2026-12-19'), true);
+  assert.equal(follow({ status: 'Applied', appliedAt: '2026-12-15' }, '2026-12-19'), false);
+  assert.equal(follow({ status: 'Interview', appliedAt: '2026-11-01' }, '2026-12-19'), false);
+  assert.equal(follow({ status: 'Applied', appliedAt: '2026-11-01', archived: true }, '2026-12-19'), false);
+  const sent = eval(`(${src.match(/const rad_sentThisWeek = ([\s\S]*?);\n/)[1]})`);
+  assert.equal(sent([{ appliedAt: '2026-12-14' }, { appliedAt: '2026-12-20' }, { appliedAt: '2026-12-21' }, { appliedAt: '2026-12-13' }, {}], '2026-12-14'), 2);
+});
+
+test('This Week shows internship deadlines and interviews on their day', () => {
+  const jobDates = fnFrom('js/plan-week.jsx', 'planw_jobDates');
+  const opps = [
+    { title: 'Marketing intern', org: 'Lumen', deadline: '2026-12-18', status: 'Spotted' },
+    { title: 'Product intern', interviewDate: '2026-12-18', status: 'Interview' },
+    { title: 'Old one', deadline: '2026-12-18', status: 'Passed' },
+    { title: 'Archived', deadline: '2026-12-18', archived: true },
+  ];
+  assert.deepEqual(jobDates(opps, '2026-12-18').map(e => e.text), ['Due: Marketing intern, Lumen', 'Interview: Product intern']);
+  assert.deepEqual(jobDates(null, '2026-12-18'), []);
 });

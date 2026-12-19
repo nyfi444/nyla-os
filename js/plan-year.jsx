@@ -102,7 +102,8 @@ const PlanYear = () => {
       </button>
     );
   };
-  const AddLine = ({ k, q, hint }) => (
+  // Called as a function, not <AddLine/>, so the input is not remounted (and loses focus) on every keystroke.
+  const addLine = ({ k, q, hint }) => (
     <input value={draft[k] || ''} onChange={e => setDraft(d => ({ ...d, [k]: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter') addGoal(q); }}
       placeholder={hint} aria-label={hint}
       style={{ width: '100%', marginTop: 6, border: `1px dashed ${C.border}`, borderRadius: 8, background: 'transparent', fontSize: 12, color: C.text, padding: '6px 8px', fontFamily: 'inherit' }} />
@@ -139,7 +140,7 @@ const PlanYear = () => {
           <div>
             <div style={{ ...plany_label, color: C.rose, marginBottom: 2 }}>Goals for the year</div>
             {yearly.length ? yearly.map(g => <GoalLine key={g.id} g={g} />) : empty('The big ones, for all of the year.')}
-            <AddLine k="y" q={0} hint={`Add a goal for ${year}`} />
+            {addLine({ k: 'y', q: 0, hint: `Add a goal for ${year}` })}
           </div>
         </div>
       </Card>
@@ -164,7 +165,7 @@ const PlanYear = () => {
                 </button>
               )}
               <div style={{ margin: '6px 0 0', flex: 1 }}>{list.length ? list.map(g => <GoalLine key={g.id} g={g} />) : empty('Nothing set yet.')}</div>
-              <AddLine k={q} q={q} hint={`Add to Q${q}`} />
+              {addLine({ k: q, q, hint: `Add to Q${q}` })}
             </Card>
           );
         })}

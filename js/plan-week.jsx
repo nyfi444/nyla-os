@@ -10,6 +10,8 @@
      nylaos_tasks       tasks; a day column is t.calendarDate, Someday has none
      nylaos_events      calendar events (date, time, text)
      nylaos_goals       this quarter's goals, read only (Goals owns them)
+     nylaos_opportunities  internship deadlines and interviews, read only,
+                        shown on their day (Internships owns them)
      nylaos_habits, nylaos_habit_log   same as Lists & Habits
      nylaos_week_focus_<monday YYYY-MM-DD>   the week's focus line
 
@@ -37,6 +39,10 @@ const planw_weekNo = (d) => {
 // Unfinished tasks on a day before `fromKey` (the ones worth carrying forward).
 const planw_leftBehind = (tasks, fromKey) => tasks.filter(t => t.source !== 'calendar' && !t.done && t.calendarDate && t.calendarDate < fromKey);
 const planw_plain = (s) => String(s || '').replace(/^\s*(?:[\p{Extended_Pictographic}️‍]+\s*)+/u, '').trim() || String(s || '');
+// Internship dates for one day: "Due:" for an open application's deadline, "Interview:" for an interview.
+const planw_jobDates = (opps, key) => (Array.isArray(opps) ? opps : []).filter(o => o && o.title && !o.archived && o.status !== 'Won' && o.status !== 'Passed')
+  .flatMap(o => [o.deadline === key && { text: `Due: ${o.title}${o.org ? `, ${o.org}` : ''}`, time: '', job: true },
+                 o.interviewDate === key && { text: `Interview: ${o.title}${o.org ? `, ${o.org}` : ''}`, time: '', job: true }].filter(Boolean));
 const PLANW_DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const planw_label = { fontSize: 10.5, letterSpacing: 1.2, textTransform: 'uppercase', fontWeight: 500 };
 
@@ -64,6 +70,7 @@ const PlanWeek = () => {
     return () => window.removeEventListener('nyla:data-changed', f);
   }, []);
   const events = planw_read('nylaos_events', []);
+  const opps = planw_read('nylaos_opportunities', []);
   // On a phone the days scroll sideways; open on today, not Monday.
   const board = useRef(null);
   useEffect(() => {
@@ -186,6 +193,7 @@ const PlanWeek = () => {
         {days.map((d, i) => {
           const key = keys[i]; const isToday = key === today; const past = key < today;
           const dayEvents = [...events.filter(e => e.date === key).map(e => ({ text: e.text, time: e.time })),
+            ...planw_jobDates(opps, key),
             ...tasks.filter(t => t.source === 'calendar' && t.calendarDate === key).map(t => ({ text: t.text, time: t.time }))]
             .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
           const dayTasks = mine.filter(t => t.calendarDate === key).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
@@ -202,7 +210,7 @@ const PlanWeek = () => {
                 <span style={{ fontFamily: "'DM Serif Display',serif", fontSize: 26, lineHeight: 1, color: isToday ? C.rose : C.text }}>{d.getDate()}</span>
               </div>
               {dayEvents.map((e, j) => (
-                <div key={j} title={e.text} style={{ fontSize: 11.5, color: C.text, padding: '5px 8px', borderRadius: 7, background: `${C.lavender}55`, borderLeft: `2px solid ${C.accent}`, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div key={j} title={e.text} onClick={e.job ? () => window._navigateTo('radar', 'Deadlines') : undefined} style={{ cursor: e.job ? 'pointer' : 'default', fontSize: 11.5, color: C.text, padding: '5px 8px', borderRadius: 7, background: e.job ? `${C.rose}14` : `${C.lavender}55`, borderLeft: `2px solid ${e.job ? C.rose : C.accent}`, marginBottom: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {e.time && <span style={{ color: C.textLight, fontVariantNumeric: 'tabular-nums', marginRight: 5 }}>{planw_fmtTime(e.time)}</span>}{e.text}
                 </div>
               ))}

@@ -1,16 +1,30 @@
-/* ── Opportunity Radar ─────────────────────────────────────────────────
-   Internships, pitch competitions, grants, speaking spots and press, each
-   tied to her goals, a venture and a deadline.
+/* ── Internships (was Opportunity Radar) ───────────────────────────────
+   Since Dec 19, 2026 this page is for getting an internship: every
+   application as a card moving Saved > Preparing > Applied > Interviewing
+   > Offer, with a checklist per application (resume, cover letter,
+   referral, submitted, thank-you), a nudge to follow up when an
+   application has gone quiet, and a weekly goal for how many to send.
+   Apply Kit (js/internship-kit.jsx) holds the materials she reuses.
+   Other kinds (grants, pitch competitions...) still work as before.
+
+   Stage names: the saved status values did not change, only the names on
+   screen (RAD_STAGE). Spotted shows as Saved, Interview as Interviewing,
+   Won as Offer, Passed as Closed.
 
    Globals the app is wired to
-     RadarPanel({ sub })       sub is 'Radar', 'Deadlines' or 'Archive'
+     RadarPanel({ sub })       sub is 'Applications', 'Deadlines', 'Apply Kit'
+                               or 'Archive' ('Radar' still means Applications)
      window.nylaHubs.radar     { context() } for the AI coach: what is due
                                in the next 14 days and the count per status
 
    Storage
      nylaos_opportunities  [{ id, title, type, org, link, deadline
                            ('YYYY-MM-DD' or ''), amount, status, goalIds:[],
-                           venture, notes, archived, created, updated }]
+                           venture, notes, archived, created, updated,
+                           season, location, contact, interviewDate,
+                           steps:{ resume, cover, referral, submitted, thanks },
+                           appliedAt ('YYYY-MM-DD', set the first time it
+                           moves to Applied) }]
                            type is one of RAD_TYPES, status one of RAD_STATUSES.
                            Won / Passed (or archived:true) show under Archive.
      nylaos_goals          read only, for goal chips
@@ -27,6 +41,10 @@ const RAD_TYPES = ['Internship', 'Pitch competition', 'Grant', 'Speaking', 'Pres
 const RAD_STATUSES = ['Spotted', 'Preparing', 'Applied', 'Interview', 'Won', 'Passed'];
 const RAD_OPEN = ['Spotted', 'Preparing', 'Applied', 'Interview'];
 // Muted inks per status (wine, plum, slate, sage, ochre), the grown-up hub language in js/hub-ui.jsx.
+const RAD_STAGE = { Spotted:'Saved', Preparing:'Preparing', Applied:'Applied', Interview:'Interviewing', Won:'Offer', Passed:'Closed' };
+const rad_stage = s => RAD_STAGE[s] || s;
+const RAD_STEPS = [['resume', 'Resume tailored'], ['cover', 'Cover letter'], ['referral', 'Asked for a referral'], ['submitted', 'Submitted'], ['thanks', 'Thank-you sent']];
+const RAD_FOLLOW_DAYS = 10;
 const RAD_STATUS_COLOR = { Spotted:'#5b4a8a', Preparing:'#8e3b5c', Applied:'#4f5d73', Interview:'#9a6b2f', Won:'#4d6b5a', Passed:'#9a8a92' };
 
 const rad_load = () => { const v = hub_read(RAD_KEY, []); return Array.isArray(v) ? v.filter(o => o && o.id != null && o.title) : []; };
@@ -36,8 +54,15 @@ const rad_update = fn => {
   if (!Array.isArray(raw)) { try { toast('Your opportunities could not be read, so nothing was changed.', 'error', 4000); } catch (e) {} return false; }
   return hub_write(RAD_KEY, fn(raw));
 };
-const rad_patch = (id, patch) => rad_update(list => list.map(o => o && String(o.id) === String(id) ? { ...o, ...patch, updated: new Date().toISOString() } : o));
-const rad_isArchived = o => o.archived || o.status === 'Won' || o.status === 'Passed';
+const rad_stamp = (o, patch) => ({ ...o, ...patch, ...(patch.status === 'Applied' && !o.appliedAt ? { appliedAt: hub_today() } : {}), updated: new Date().toISOString() });
+const rad_patch = (id, patch) => rad_update(list => list.map(o => o && String(o.id) === String(id) ? rad_stamp(o, patch) : o));
+// An application that has sat at Applied for RAD_FOLLOW_DAYS or more: time for a polite follow-up.
+const rad_needsFollowUp = (o, today) => o.status === 'Applied' && !rad_isArchivedPure(o) && !!(o.appliedAt || o.updated)
+  && hub_diff(String(o.appliedAt || o.updated).slice(0, 10), today) >= RAD_FOLLOW_DAYS;
+const rad_isArchivedPure = o => o.archived || o.status === 'Won' || o.status === 'Passed';
+// How many were sent in the week that starts on monday (YYYY-MM-DD).
+const rad_sentThisWeek = (list, monday) => list.filter(o => o.appliedAt && o.appliedAt >= monday && hub_diff(monday, o.appliedAt) < 7).length;
+const rad_isArchived = o => rad_isArchivedPure(o);
 const rad_daysLeft = o => o.deadline && hub_isKey(o.deadline) ? hub_diff(hub_today(), o.deadline) : null;
 const rad_goals = () => { const g = hub_read('nylaos_goals', []); return Array.isArray(g) ? g.filter(x => x && x.id != null && x.title) : []; };
 const rad_say = (m, t, ms) => { try { toast(m, t || 'success', ms || 2000); } catch (e) {} };
@@ -92,30 +117,49 @@ const RadGoalChips = ({ ids, goals }) => {
   </div>;
 };
 
+const RadSteps = ({ o }) => {
+  const steps = o.steps || {};
+  return (
+    <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginTop:10 }}>
+      {RAD_STEPS.map(([k, label]) => { const on = !!steps[k]; return (
+        <button key={k} onClick={() => rad_patch(o.id, { steps: { ...steps, [k]: !on } })} aria-pressed={on}
+          style={{ fontSize:11, padding:'3px 9px', borderRadius:999, cursor:'pointer', fontFamily:'inherit', border:`1px solid ${on ? '#4d6b5a55' : C.border}`,
+            background: on ? '#4d6b5a14' : 'transparent', color: on ? '#4d6b5a' : '#8a6a78', textDecoration:'none' }}>{on ? '✓ ' : ''}{label}</button>
+      ); })}
+    </div>
+  );
+};
+
 const RadCard = ({ o, goals, onEdit }) => {
   const idx = RAD_STATUSES.indexOf(o.status);
+  const follow = rad_needsFollowUp(o, hub_today());
+  const isJob = o.type === 'Internship' || o.type === 'Fellowship';
   const next = RAD_OPEN.includes(o.status) && idx < RAD_OPEN.length - 1 ? RAD_STATUSES[idx + 1] : null;
   const col = RAD_STATUS_COLOR[o.status] || RAD_SLATE;
   const stage = RAD_OPEN.includes(o.status) ? Math.round(100 * (RAD_OPEN.indexOf(o.status) + 1) / RAD_OPEN.length) : 100;
   return (
     <div style={{ minWidth:0, background:'#fffdfb', border:`1px solid ${C.border}`, borderRadius:14, padding:'13px 14px 12px' }}>
-      <div style={{ ...rad_label(), color:col, marginBottom:5 }}>{o.type}</div>
+      <div style={{ ...rad_label(), color:col, marginBottom:5 }}>{[o.type, o.season].filter(Boolean).join(' · ')}</div>
       <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16.5, color:rad_ink(), lineHeight:1.25, overflowWrap:'anywhere' }}>{o.title}</div>
-      {(o.org || o.amount) && <div style={{ fontSize:12, color:'#7a5a68', overflowWrap:'anywhere', marginTop:2 }}>{[o.org, o.amount].filter(Boolean).join(' · ')}</div>}
+      {(o.org || o.amount || o.location) && <div style={{ fontSize:12, color:'#7a5a68', overflowWrap:'anywhere', marginTop:2 }}>{[o.org, o.location, o.amount].filter(Boolean).join(' · ')}</div>}
+      {o.interviewDate && hub_isKey(o.interviewDate) && <div style={{ fontSize:12, color:RAD_OCHRE, marginTop:4 }}>Interview {hub_fmt(o.interviewDate)}</div>}
+      {follow && <div style={{ fontSize:12, color:RAD_WINE, marginTop:4 }}>Applied {hub_diff(String(o.appliedAt || o.updated).slice(0, 10), hub_today())} days ago. Time to follow up.</div>}
       <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginTop:10, alignItems:'center' }}>
         <RadCountdown o={o}/>
         {o.venture && <span style={{ fontSize:11.5, color:'#7a5a68' }}>{o.venture}</span>}
         {o.link && <a href={o.link} target="_blank" rel="noopener noreferrer" style={{ fontSize:11.5, color:rad_ink(), textUnderlineOffset:3 }}>Open link</a>}
       </div>
       <RadGoalChips ids={o.goalIds} goals={goals}/>
-      <div title={`${o.status}`} style={{ height:2, background:`${col}22`, marginTop:12 }}>
+      {isJob && <RadSteps o={o}/>}
+      <div title={rad_stage(o.status)} style={{ height:2, background:`${col}22`, marginTop:12 }}>
         <div style={{ width:`${stage}%`, height:'100%', background:col }}/>
       </div>
       <div style={{ display:'flex', gap:5, flexWrap:'wrap', marginTop:10 }}>
-        {next && <button onClick={() => rad_patch(o.id, { status: next })} style={rad_btn(true)}>Move to {next}</button>}
+        {next && <button onClick={() => rad_patch(o.id, { status: next })} style={rad_btn(true)}>Move to {rad_stage(next)}</button>}
+        {follow && <button onClick={() => { if (hub_addTask(`Follow up: ${o.title}${o.org ? ` (${o.org})` : ''}`, { calendarDate: hub_today() })) rad_say('Follow-up added to today'); }} style={rad_btn(false)}>Follow-up task</button>}
         <select value={o.status} onChange={e => rad_patch(o.id, { status: e.target.value })}
           style={{ ...rad_btn(false), maxWidth:130 }} aria-label="Status">
-          {RAD_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+          {RAD_STATUSES.map(s => <option key={s} value={s}>{rad_stage(s)}</option>)}
         </select>
         <button onClick={() => rad_prepTask(o)} style={rad_btn(false)}>Prep task</button>
         <button onClick={() => onEdit(o)} style={rad_btn(false)}>Edit</button>
@@ -125,7 +169,7 @@ const RadCard = ({ o, goals, onEdit }) => {
   );
 };
 
-const RAD_BLANK = { title:'', type:'Internship', org:'', link:'', deadline:'', amount:'', status:'Spotted', goalIds:[], venture:'', notes:'' };
+const RAD_BLANK = { title:'', type:'Internship', org:'', link:'', deadline:'', amount:'', status:'Spotted', goalIds:[], venture:'', notes:'', season:'', location:'', contact:'', interviewDate:'' };
 
 const RadForm = ({ initial, goals, onClose }) => {
   const editing = !!(initial && initial.id != null);
@@ -140,23 +184,29 @@ const RadForm = ({ initial, goals, onClose }) => {
     if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
     const clean = { title, type: RAD_TYPES.includes(f.type) ? f.type : 'Other', org: String(f.org || '').trim(), link,
       deadline: hub_isKey(f.deadline) ? f.deadline : '', amount: String(f.amount || '').trim(), status: RAD_STATUSES.includes(f.status) ? f.status : 'Spotted',
-      goalIds: f.goalIds, venture: f.venture || '', notes: String(f.notes || '') };
+      goalIds: f.goalIds, venture: f.venture || '', notes: String(f.notes || ''),
+      season: String(f.season || '').trim(), location: String(f.location || '').trim(), contact: String(f.contact || '').trim(),
+      interviewDate: hub_isKey(f.interviewDate) ? f.interviewDate : '' };
     const now = new Date().toISOString();
-    const ok = editing ? rad_patch(initial.id, clean) : rad_update(list => [...list, { id: hub_id(), ...clean, archived:false, created: now, updated: now }]);
-    if (ok) { rad_say(editing ? 'Saved' : 'Added to your radar'); onClose(); }
+    const ok = editing ? rad_patch(initial.id, clean) : rad_update(list => [...list, rad_stamp({ id: hub_id(), archived:false, created: now }, clean)]);
+    if (ok) { rad_say(editing ? 'Saved' : 'Added'); onClose(); }
   };
   return (
     <Modal onClose={onClose} width={580}>
       <div style={{ padding:'22px 22px 20px' }}>
-        <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:rad_ink(), marginBottom:16 }}>{editing ? 'Edit opportunity' : 'New opportunity'}</div>
+        <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:22, color:rad_ink(), marginBottom:16 }}>{editing ? `Edit ${f.type === 'Internship' ? 'application' : 'opportunity'}` : f.type === 'Internship' ? 'New internship' : 'New opportunity'}</div>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))', gap:10 }}>
-          <div style={{ gridColumn:'1 / -1' }}><FieldLabel>What is it?</FieldLabel><input autoFocus value={f.title} onChange={e => set('title', e.target.value)} style={rad_field()} placeholder="Summer product internship, campus pitch night…"/></div>
+          <div style={{ gridColumn:'1 / -1' }}><FieldLabel>{f.type === 'Internship' ? 'Role' : 'What is it?'}</FieldLabel><input autoFocus value={f.title} onChange={e => set('title', e.target.value)} style={rad_field()} placeholder={f.type === 'Internship' ? 'Marketing intern, product intern…' : 'Campus pitch night, a grant…'}/></div>
           <div><FieldLabel>Type</FieldLabel>
             <select value={f.type} onChange={e => set('type', e.target.value)} style={rad_field()}>{RAD_TYPES.map(t => <option key={t}>{t}</option>)}</select></div>
           <div><FieldLabel>Status</FieldLabel>
-            <select value={f.status} onChange={e => set('status', e.target.value)} style={rad_field()}>{RAD_STATUSES.map(t => <option key={t}>{t}</option>)}</select></div>
-          <div><FieldLabel>Organization</FieldLabel><input value={f.org} onChange={e => set('org', e.target.value)} style={rad_field()}/></div>
+            <select value={f.status} onChange={e => set('status', e.target.value)} style={rad_field()}>{RAD_STATUSES.map(t => <option key={t} value={t}>{rad_stage(t)}</option>)}</select></div>
+          <div><FieldLabel>{f.type === 'Internship' ? 'Company' : 'Organization'}</FieldLabel><input value={f.org} onChange={e => set('org', e.target.value)} style={rad_field()}/></div>
           <div><FieldLabel>Deadline</FieldLabel><input type="date" value={f.deadline} onChange={e => set('deadline', e.target.value)} style={rad_field()}/></div>
+          <div><FieldLabel>Season</FieldLabel><input value={f.season} onChange={e => set('season', e.target.value)} style={rad_field()} placeholder="Summer 2027"/></div>
+          <div><FieldLabel>Location</FieldLabel><input value={f.location} onChange={e => set('location', e.target.value)} style={rad_field()} placeholder="Remote, New York…"/></div>
+          <div><FieldLabel>Contact or referral</FieldLabel><input value={f.contact} onChange={e => set('contact', e.target.value)} style={rad_field()} placeholder="Recruiter, alum, friend there"/></div>
+          <div><FieldLabel>Interview date</FieldLabel><input type="date" value={f.interviewDate} onChange={e => set('interviewDate', e.target.value)} style={rad_field()}/></div>
           <div><FieldLabel>Prize, pay or amount</FieldLabel><input value={f.amount} onChange={e => set('amount', e.target.value)} style={rad_field()} placeholder="$5,000, paid, unpaid…"/></div>
           <div><FieldLabel>Venture</FieldLabel>
             <select value={f.venture} onChange={e => set('venture', e.target.value)} style={rad_field()}>
@@ -175,7 +225,7 @@ const RadForm = ({ initial, goals, onClose }) => {
             style={{ ...rad_btn(false), color:RAD_WINE, borderColor:`${RAD_WINE}44` }}>Delete</button>}</div>
           <div style={{ display:'flex', gap:8 }}>
             <button onClick={onClose} style={rad_btn(false)}>Cancel</button>
-            <button onClick={save} style={rad_btn(true)}>{editing ? 'Save' : 'Add to radar'}</button>
+            <button onClick={save} style={rad_btn(true)}>{editing ? 'Save' : 'Add'}</button>
           </div>
         </div>
       </div>
@@ -191,7 +241,7 @@ const RadQuickAdd = () => {
     const t = title.trim(); if (!t) return;
     const now = new Date().toISOString();
     if (rad_update(list => [...list, { id: hub_id(), ...RAD_BLANK, title: t, type, deadline: hub_isKey(deadline) ? deadline : '', archived:false, created: now, updated: now }])) {
-      setTitle(''); setDeadline(''); rad_say('Added to your radar');
+      setTitle(''); setDeadline(''); rad_say('Added');
     }
   };
   return (
@@ -199,7 +249,7 @@ const RadQuickAdd = () => {
       <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
         {typeof HubIcon !== 'undefined' && <HubIcon hub="radar" size={18}/>}
         <input value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') add(); }}
-          placeholder="Spotted something? Add it to your radar" style={{ ...rad_field(), flex:'2 1 200px', width:'auto' }}/>
+          placeholder={type === 'Internship' ? 'Found an internship? Add the role and company' : 'Add it here'} style={{ ...rad_field(), flex:'2 1 200px', width:'auto' }}/>
         <select value={type} onChange={e => setType(e.target.value)} style={{ ...rad_field(), flex:'1 1 130px', width:'auto' }}>{RAD_TYPES.map(t => <option key={t}>{t}</option>)}</select>
         <input type="date" value={deadline} onChange={e => setDeadline(e.target.value)} style={{ ...rad_field(), flex:'1 1 130px', width:'auto' }} aria-label="Deadline"/>
         <button onClick={add} style={rad_btn(true)}>Add</button>
@@ -217,8 +267,8 @@ const RadSuggest = ({ open, goals }) => {
       const g = goals.slice(0, 8).map(x => `- ${x.title}`).join('\n') || '- (no goals saved)';
       const o = open.slice(0, 15).map(x => `- ${x.title} (${x.type}, ${x.status}${x.deadline ? `, due ${x.deadline}` : ''})`).join('\n') || '- (none yet)';
       const reply = await callClaude({
-        system: 'You are Nyla’s practical career and venture advisor. She is 21 and runs several ventures. Be brief, specific and direct, in a grown-up tone. No emoji.',
-        messages: [{ role: 'user', content: `Today is ${hub_today()}. My goals:\n${g}\n\nOpportunities I am tracking:\n${o}\n\nWhat should I go for? Give exactly 3 short suggestions, one line each, numbered 1-3. They can be ones on my list to prioritise or kinds of opportunities I should look for. No intro, no outro, no emoji.` }],
+        system: 'You are Nyla’s practical internship coach. She is a 21-year-old entrepreneurship student who runs several ventures. Be brief, specific and direct, in a grown-up tone. No emoji.',
+        messages: [{ role: 'user', content: `Today is ${hub_today()}. My goals:\n${g}\n\nApplications I am tracking:\n${o}\n\nWhat should I do this week to land an internship? Give exactly 3 short moves, one line each, numbered 1-3: which applications to push first, who to follow up with, or what kind of roles and companies to add. No intro, no outro, no emoji.` }],
         maxTokens: 600,
       });
       setText(reply);
@@ -226,10 +276,10 @@ const RadSuggest = ({ open, goals }) => {
     setBusy(false);
   };
   return (
-    <HubSection hub="radar" title="What should I go for?" sub="Three picks from your goals and what’s on your radar. Nothing is added for you."
+    <HubSection hub="radar" title="This week’s three moves" sub="From your goals and your applications. Nothing is added for you."
       right={<button onClick={ask} disabled={busy} style={rad_btn(true)}>{busy ? 'Thinking…' : text ? 'Ask again' : 'Ask'}</button>}>
       {text ? <div style={{ fontSize:13.5, color:C.text, lineHeight:1.75, whiteSpace:'pre-wrap' }}>{typeof hub_plain === 'function' ? hub_plain(text) : text}</div>
-        : <div style={{ fontSize:12.5, color:'#8a6a78', fontStyle:'italic' }}>Ask whenever you’re deciding where to put your energy this week.</div>}
+        : <div style={{ fontSize:12.5, color:'#8a6a78', fontStyle:'italic' }}>Ask at the start of the week, or whenever you’re not sure what to send next.</div>}
     </HubSection>
   );
 };
@@ -249,7 +299,7 @@ const RadBoard = ({ list, goals, onEdit }) => {
         {types.map(t => <HubChip key={t} hub="radar" active={type === t} onClick={() => setType(t)}>{t}</HubChip>)}
       </div>}
       {list.filter(o => !rad_isArchived(o)).length === 0
-        ? <HubEmpty hub="radar" title="Nothing on your radar yet" text="Internships, pitch competitions, grants, speaking spots and press. Add them as you spot them, tie them to a goal, and never miss a deadline."
+        ? <HubEmpty hub="radar" title="No applications yet" text="Add internships as you find them. Each one gets a checklist, a deadline countdown and a nudge when it’s time to follow up."
             starters={RAD_TYPES.filter(t => t !== 'Other').map(t => ({ label: rad_typeStarter(t), type:t }))}
             onStarter={st => onEdit({ type: st.type })}/>
         : <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))', gap:14, alignItems:'start' }}>
@@ -259,7 +309,7 @@ const RadBoard = ({ list, goals, onEdit }) => {
               return (
                 <div key={s} style={{ minWidth:0, background:'#fffdfb', borderRadius:16, padding:'12px 10px 10px', border:`1px solid ${C.border}`, borderTop:`2px solid ${sc}` }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', padding:'0 4px 10px' }}>
-                    <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:17, color:rad_ink() }}>{s}</span>
+                    <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:17, color:rad_ink() }}>{rad_stage(s)}</span>
                     <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:15, color:sc }}>{col.length}</span>
                   </div>
                   <div style={{ display:'grid', gap:8 }}>
@@ -293,7 +343,7 @@ const RadDeadlines = ({ list, onEdit }) => {
         </div>
         <div style={{ flex:'1 1 160px', minWidth:0 }}>
           <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:rad_ink(), overflowWrap:'anywhere' }}>{o.title}</div>
-          <div style={{ fontSize:12, color:'#7a5a68' }}>{[o.type, o.org, o.status].filter(Boolean).join(' · ')}</div>
+          <div style={{ fontSize:12, color:'#7a5a68' }}>{[o.type, o.org, rad_stage(o.status)].filter(Boolean).join(' · ')}</div>
         </div>
         <RadCountdown o={o}/>
       </div>
@@ -309,19 +359,19 @@ const RadDeadlines = ({ list, onEdit }) => {
 
 const RadArchive = ({ list }) => {
   const done = list.filter(rad_isArchived).sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')));
-  if (!done.length) return <HubEmpty hub="radar" title="Nothing archived yet" text="Wins, passes and anything you archive land here. Your record, building."/>;
+  if (!done.length) return <HubEmpty hub="radar" title="Nothing archived yet" text="Offers, closed applications and anything you archive land here. Your record, building."/>;
   const won = done.filter(o => o.status === 'Won').length;
   return (
     <div>
       {won > 0 && <div style={{ marginBottom:16, padding:'14px 18px', borderRadius:14, fontFamily:"'DM Serif Display',serif", fontSize:19, color:'#4d6b5a',
-        background:'#fffdfb', border:`1px solid ${C.border}`, borderLeft:'2px solid #4d6b5a' }}>{won} win{won === 1 ? '' : 's'} so far.</div>}
+        background:'#fffdfb', border:`1px solid ${C.border}`, borderLeft:'2px solid #4d6b5a' }}>{won} offer{won === 1 ? '' : 's'} so far.</div>}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))', gap:12 }}>
         {done.map(o => (
           <div key={o.id} style={{ padding:'13px 14px 12px', minWidth:0, borderRadius:14, background:'#fffdfb', border:`1px solid ${C.border}`, borderTop:`2px solid ${RAD_STATUS_COLOR[o.status] || '#9a8a92'}` }}>
-            <div style={{ ...rad_label(), color: RAD_STATUS_COLOR[o.status] || '#9a8a92', marginBottom:4 }}>{o.archived && RAD_OPEN.includes(o.status) ? 'Archived' : o.status}</div>
+            <div style={{ ...rad_label(), color: RAD_STATUS_COLOR[o.status] || '#9a8a92', marginBottom:4 }}>{o.archived && RAD_OPEN.includes(o.status) ? 'Archived' : rad_stage(o.status)}</div>
             <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:rad_ink(), overflowWrap:'anywhere' }}>{o.title}</div>
             <div style={{ fontSize:12, color:'#7a5a68', marginTop:2 }}>{[o.type, o.org].filter(Boolean).join(' · ')}</div>
-            <button onClick={() => { if (rad_patch(o.id, { archived:false, status: RAD_OPEN.includes(o.status) ? o.status : 'Spotted' })) rad_say('Back on your radar'); }}
+            <button onClick={() => { if (rad_patch(o.id, { archived:false, status: RAD_OPEN.includes(o.status) ? o.status : 'Spotted' })) rad_say('Back in Applications'); }}
               style={{ ...rad_btn(false), marginTop:10 }}>Restore</button>
           </div>
         ))}
@@ -341,36 +391,44 @@ const RadarPanel = ({ sub }) => {
   const list = React.useMemo(() => rad_load(), [rev]);
   const goals = React.useMemo(() => rad_goals(), [rev]);
   const open = list.filter(o => !rad_isArchived(o));
+  const today = hub_today();
   const dueSoon = open.filter(o => { const d = rad_daysLeft(o); return d != null && d >= 0 && d <= 14; }).length;
-  const page = sub === 'Deadlines' ? 'Deadlines' : sub === 'Archive' ? 'Archive' : 'Radar';
+  const page = sub === 'Deadlines' ? 'Deadlines' : sub === 'Archive' ? 'Archive' : sub === 'Apply Kit' ? 'Apply Kit' : 'Applications';
   const won = list.filter(o => o.status === 'Won').length;
-  const applied = open.filter(o => ['Applied', 'Interview'].includes(o.status)).length;
+  const sent = open.filter(o => ['Applied', 'Interview'].includes(o.status)).length;
+  const interviewing = open.filter(o => o.status === 'Interview').length;
+  const followUps = open.filter(o => rad_needsFollowUp(o, today)).length;
+  const monday = hub_addDays(today, -((hub_keyDate(today).getDay() + 6) % 7));
+  const target = typeof ink_weeklyTarget === 'function' ? ink_weeklyTarget() : 3;
+  const thisWeek = rad_sentThisWeek(list, monday);
   const next = open.map(o => ({ o, d: rad_daysLeft(o) })).filter(x => x.d != null && x.d >= 0).sort((x, y) => x.d - y.d)[0];
-  const line = next ? `Next up: ${next.o.title}, ${next.d === 0 ? 'due today' : next.d === 1 ? 'due tomorrow' : `${next.d} days to go`}.`
-    : open.length ? 'No deadlines set yet. Give your favorites a date so nothing slips.' : 'Internships, pitch competitions, grants, speaking spots and press, all tied to your goals.';
+  const line = next ? `Next deadline: ${next.o.title}${next.o.org ? ` at ${next.o.org}` : ''}, ${next.d === 0 ? 'today' : next.d === 1 ? 'tomorrow' : `in ${next.d} days`}.`
+    : open.length ? 'No deadlines set yet. Give each application a date so nothing slips.' : 'Track every internship from saved to offer, with your materials one tap away.';
   const goTo = sb => window._navigateTo && window._navigateTo('radar', sb);
-  const titles = { Radar:'Opportunity Radar', Deadlines:'Deadlines', Archive:'Archive' };
+  const titles = { Applications:'Internships', Deadlines:'Deadlines', 'Apply Kit':'Apply Kit', Archive:'Archive' };
+  const lines = { Deadlines:'Every date that matters, soonest first.', 'Apply Kit':'Everything you reuse when you apply, ready to copy.', Archive:'Offers, closed applications, your record so far.' };
   return (
     <div className="fade-in" style={{ maxWidth:1100 }}>
-      <HubHero hub="radar" compact={page !== 'Radar'}
-        eyebrow={page === 'Radar' ? `Opportunity Radar · ${new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })}` : 'Opportunity Radar'}
-        title={titles[page]} line={page === 'Radar' ? line : page === 'Deadlines' ? 'Every date that matters, soonest first.' : 'Your wins, your passes, your record so far.'}
+      <HubHero hub="radar" compact={page !== 'Applications'}
+        eyebrow={page === 'Applications' ? `Internships · ${new Date().toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' })}` : 'Internships'}
+        title={titles[page]} line={page === 'Applications' ? line : lines[page]}
         chips={[
-          { text:`${open.length} open`, onClick: page !== 'Radar' ? () => goTo('Radar') : undefined },
+          { text:`${thisWeek} of ${target} sent this week`, tone: thisWeek >= target ? '#4d6b5a' : undefined, onClick: page !== 'Apply Kit' ? () => goTo('Apply Kit') : undefined },
           dueSoon ? { text:`${dueSoon} due in two weeks`, tone:RAD_WINE, onClick: page !== 'Deadlines' ? () => goTo('Deadlines') : undefined } : null,
-          applied ? { text:`${applied} applied or interviewing` } : null,
-          won ? { text:`${won} won`, onClick: page !== 'Archive' ? () => goTo('Archive') : undefined } : null,
+          followUps ? { text:`${followUps} to follow up`, tone:RAD_WINE, onClick: page !== 'Applications' ? () => goTo('Applications') : undefined } : null,
+          won ? { text:`${won} offer${won === 1 ? '' : 's'}`, onClick: page !== 'Archive' ? () => goTo('Archive') : undefined } : null,
         ]}
-        actions={[{ label:'Add opportunity', primary:true, onClick:() => setEditing({}) }]}/>
-      {page === 'Radar' && open.length > 0 && <HubStats hub="radar" items={[
-        { label:'On your radar', value:open.length, sub:`${open.filter(o => o.status === 'Spotted').length} just spotted` },
-        { label:'In motion', value:applied, pct: open.length ? Math.round(100 * applied / open.length) : 0, sub:'applied or interviewing' },
-        { label:'Due in two weeks', value:dueSoon, color: dueSoon ? RAD_WINE : undefined, sub: dueSoon ? 'time to prepare' : 'nothing urgent' },
-        { label:'Wins', value:won, sub: won ? 'on the record' : 'the first is coming' },
+        actions={page === 'Apply Kit' ? [] : [{ label:'Add internship', primary:true, onClick:() => setEditing({}) }]}/>
+      {page === 'Applications' && open.length > 0 && <HubStats hub="radar" items={[
+        { label:'Sent this week', value:`${thisWeek}/${target}`, pct: Math.min(100, Math.round(100 * thisWeek / Math.max(1, target))), sub: thisWeek >= target ? 'goal met' : `${target - thisWeek} to go` },
+        { label:'Sent', value:sent, sub:'applied or interviewing' },
+        { label:'Interviewing', value:interviewing, color: interviewing ? RAD_OCHRE : undefined, sub: interviewing ? 'prep with your kit' : 'the first is coming' },
+        { label:'Follow up', value:followUps, color: followUps ? RAD_WINE : undefined, sub: followUps ? `quiet ${RAD_FOLLOW_DAYS}+ days` : 'all fresh' },
       ]}/>}
-      {page === 'Radar' && <RadBoard list={list} goals={goals} onEdit={setEditing}/>}
+      {page === 'Applications' && <RadBoard list={list} goals={goals} onEdit={setEditing}/>}
       {page === 'Deadlines' && <RadDeadlines list={list} onEdit={setEditing}/>}
       {page === 'Archive' && <RadArchive list={list}/>}
+      {page === 'Apply Kit' && (typeof InternKit === 'function' ? <InternKit list={list}/> : null)}
       {editing && <RadForm initial={editing} goals={goals} onClose={() => { setEditing(null); setRev(r => r + 1); }}/>}
     </div>
   );
