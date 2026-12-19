@@ -5,15 +5,36 @@
       "id": "2026-12-19-plan",
       "date": "2026-12-19",
       "dateLabel": "Dec 19, 2026",
-      "title": "Plan pages",
+      "title": "Plan, Internships, no emoji",
       "status": "On localhost, waiting for your yes",
-      "summary": "Two planner pages from the inspo you sent, in your rose look: Plan (the week as seven columns) and Your Year (Q1 to Q4, a 12-month timeline, the year in days). A darker 'Atelier' restyle was tried the same day and dropped at your request, so the rest of the app keeps its look.",
+      "summary": "A planner from the inspo you sent, made our own: This Week and Your Year read as one plan and tie into your goals. Opportunity Radar became Internships, with an Apply Kit. No emoji anywhere, and five pages you don't use are hidden (their data is kept). Before is the live app; after also carries the Dec 18 look that hasn't shipped yet.",
       "changes": [
-        "New: Plan, this week. Seven day columns, drag a task to another day, a focus line, habits as a grid",
-        "New: Plan, your year. Your theme, Q1 to Q4 goals, a timeline, and the year in days",
-        "New: Developer, before and after. Every redesign, side by side or with a slider"
+        "New: Plan, this week. A cover with your focus, this quarter's goals and progress; seven days with drag, carry-over and Someday; habits as circles",
+        "New: Plan, your year. The year line, goals for the year and each quarter added right there, this week's focus in the current quarter, a timeline with today marked",
+        "Internships: stages from Saved to Offer, a checklist per application, follow-up nudges, a weekly goal, and an Apply Kit with a cover letter draft",
+        "No emoji in the app. Moods show as words and dots, favorites as the site's own icon",
+        "Hidden: Brand Vault, Content Studio, People & Network, School, Learning Library",
+        "New: Developer, before and after"
       ],
       "pages": [
+        {
+          "key": "home-overview",
+          "label": "Home"
+        },
+        {
+          "key": "lists-habits",
+          "label": "Habits"
+        },
+        {
+          "key": "radar-applications",
+          "label": "Internships (was Opportunity Radar)"
+        },
+        {
+          "key": "radar-apply-kit",
+          "label": "Internships, Apply Kit",
+          "before": false,
+          "note": "New page"
+        },
         {
           "key": "plan-this-week",
           "label": "Plan, this week",
