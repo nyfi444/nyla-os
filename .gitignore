@@ -49,3 +49,6 @@ dev-data/
 # pictures saved from Pinterest, so they never go in this public repo. She
 # uploads them on each device in Settings > Look & Photos (Dec 18 2026).
 look-pack/
+
+# Firestore emulator log from tests/rules
+firestore-debug.log
