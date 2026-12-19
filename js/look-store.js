@@ -1,7 +1,8 @@
 /* ── Look: where the pictures live ──────────────────────────────────────
    Banners, folder covers and photos (GIFs and short videos too) are kept in
    IndexedDB on this device ('nylaos_look', store 'images'). They are not in
-   the synced data: a few photos would outgrow it. The choices (which banner,
+   the synced data: a few photos would outgrow it. Signed in, js/look-cloud.js
+   also keeps them in her account so every device gets them (Dec 18 2026). The choices (which banner,
    which cover, which page a photo sits on) sync through nylaos_look; see
    js/look-core.js.
 
@@ -53,11 +54,23 @@
     } catch (e) { return []; }
   };
   const put = rec => tx('readwrite', s => s.put(rec));
-  const remove = async id => {
+  // Only on this device (sync uses it when another device deleted a picture).
+  const removeLocal = async id => {
     await tx('readwrite', s => s.delete(id));
     if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); }
+  };
+  // She deleted it: gone here and from her account, so every device drops it.
+  const remove = async id => {
+    await removeLocal(id);
+    if (window.nylaLookCloud) await window.nylaLookCloud.drop(id);
     changed();
   };
+  // For js/look-cloud.js: mark a picture as saved to her account, or save one it downloaded.
+  const markSynced = async id => {
+    const rec = await tx('readonly', s => s.get(id));
+    if (rec) await put({ ...rec, synced: true });
+  };
+  const putSynced = rec => put({ ...rec, synced: true });
 
   const loadImage = blob => new Promise((res, rej) => {
     const u = URL.createObjectURL(blob);
@@ -143,9 +156,9 @@
         added.push(rec);
       }
     }
-    if (added.length) changed();
+    if (added.length) { changed(); if (window.nylaLookCloud) window.nylaLookCloud.sync(); }
     return added;
   };
 
-  window.nylaLook = { list, add, remove, urlFor, isVideo: rec => !!rec && /^video\//.test(rec.type || '') };
+  window.nylaLook = { list, listLocal: list, add, remove, removeLocal, markSynced, putSynced, changed, urlFor, isVideo: rec => !!rec && /^video\//.test(rec.type || '') };
 })();

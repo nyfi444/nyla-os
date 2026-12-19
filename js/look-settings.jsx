@@ -4,6 +4,21 @@
    js/look.jsx. Loads before the main app script: the top level only
    declares names, all starting with Look / look_. */
 
+// Where her pictures are kept, in one line under the page title.
+const LookCloudLine = () => {
+  const [st, setSt] = useState(() => (window.nylaLookCloud ? window.nylaLookCloud.status() : { state: 'off' }));
+  useEffect(() => {
+    const f = () => setSt(window.nylaLookCloud.status());
+    window.addEventListener('nyla-look-cloud', f);
+    return () => window.removeEventListener('nyla-look-cloud', f);
+  }, []);
+  const big = st.tooBig ? ` ${st.tooBig} large ${st.tooBig === 1 ? 'video stays' : 'videos stay'} on this device only.` : '';
+  if (st.state === 'on') return <>Your pictures are saved privately to your account and show on every device you sign in on.{big}</>;
+  if (st.state === 'syncing') return <>Saving your pictures to your account…</>;
+  if (st.state === 'error') return <>Pictures couldn't sync just now, so they're safe on this device. They'll try again next time you open the app.</>;
+  return <>Your pictures stay on this device. Sign in to keep them on every device.</>;
+};
+
 const look_PAGE_CHOICES = () => [
   ['home', 'Home mood board'],
   ...NAV.filter(n => !['home', 'settings'].includes(n.id)).map(n => [n.id, n.label + ' mood board']),
@@ -85,7 +100,7 @@ const LookSettings = () => {
   return (
     <div className="fade-in" style={{ maxWidth: 880 }}>
       <PageTitle>Look & Photos</PageTitle>
-      <div style={{ ...sub, margin: '-6px 0 18px' }}>Your pictures stay on this device. Your choices sync, so on another device upload the same pictures once.</div>
+      <div style={{ ...sub, margin: '-6px 0 18px' }}><LookCloudLine /></div>
 
       <Card style={{ marginBottom: 16 }}>
         <SectionHeading>Home banner</SectionHeading>

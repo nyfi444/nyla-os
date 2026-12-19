@@ -1,0 +1,39 @@
+rules_version = '2';
+// Firestore rules for Nyla OS (project nyla-os). Publish from the Firebase
+// console or `firebase deploy --only firestore:rules`; Nyla approves each one.
+// Tests: tests/rules (see tests/rules/README.md).
+// Before Dec 18 2026 only the nylaos/{userId} block existed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // The synced app data: one document per account, owner only.
+    match /nylaos/{userId} {
+      allow read, write: if owner(userId);
+    }
+
+    // Look & Photos pictures (Dec 18 2026). A small record per picture...
+    match /nylaos/{userId}/pictures/{pictureId} {
+      allow read, delete: if owner(userId);
+      allow create, update: if owner(userId)
+        && pictureId.matches('^[A-Za-z0-9_-]{1,80}$')
+        && request.resource.data.keys().hasOnly(['kind', 'name', 'type', 'w', 'h', 'moving', 'added', 'bytes'])
+        && request.resource.data.kind in ['banner', 'folder', 'photo']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.type is string && request.resource.data.type.matches('^(image|video)/[a-z0-9.+-]{1,40}$')
+        && request.resource.data.bytes is int && request.resource.data.bytes <= 900000;
+    }
+
+    // ...and its bytes, read only when a device does not have the picture yet.
+    match /nylaos/{userId}/pictureData/{pictureId} {
+      allow read, delete: if owner(userId);
+      allow create, update: if owner(userId)
+        && pictureId.matches('^[A-Za-z0-9_-]{1,80}$')
+        && request.resource.data.keys().hasOnly(['data'])
+        && request.resource.data.data is bytes
+        && request.resource.data.data.size() <= 900000;
+    }
+  }
+}
