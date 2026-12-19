@@ -13,6 +13,10 @@
      removeLocal  here and synced before, gone from the cloud (deleted on
                   another device)
      tooBig       here, never synced, over the limit (stays on this device)
+     markSynced   in both places but not marked (same pack file added on two
+                  devices), so a later delete elsewhere still reaches it
+     dropCloud    deleted on this device while offline or signed out
+                  (deleted = ids still waiting to be removed from the cloud)
 
    Global: window.nylaLookSync only. */
 (function (root) {
@@ -20,13 +24,17 @@
   const ID = /^[A-Za-z0-9_-]{1,80}$/;
   const KINDS = ['banner', 'folder', 'photo'];
 
-  const plan = (local, cloud, uid) => {
-    const here = new Map((local || []).filter(r => r && ID.test(r.id)).map(r => [r.id, r]));
+  const plan = (local, cloud, uid, deleted) => {
+    const gone = new Set(deleted || []);
+    const here = new Map((local || []).filter(r => r && ID.test(r.id) && !gone.has(r.id)).map(r => [r.id, r]));
     const there = new Set((cloud || []).filter(c => c && ID.test(c.id)).map(c => c.id));
-    const out = { download: [], upload: [], removeLocal: [], tooBig: [] };
-    there.forEach(id => { if (!here.has(id)) out.download.push(id); });
+    const out = { download: [], upload: [], removeLocal: [], tooBig: [], markSynced: [], dropCloud: [] };
+    there.forEach(id => {
+      if (gone.has(id)) out.dropCloud.push(id);
+      else if (!here.has(id)) out.download.push(id);
+    });
     here.forEach((r, id) => {
-      if (there.has(id)) return;
+      if (there.has(id)) { if (!r.synced) out.markSynced.push(id); return; }
       if (r.synced && r.syncedUid && uid && r.syncedUid !== uid) return;
       if (r.synced) out.removeLocal.push(id);
       else if ((r.size || 0) > MAX_BYTES) out.tooBig.push(id);

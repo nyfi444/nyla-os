@@ -59,11 +59,18 @@
     await tx('readwrite', s => s.delete(id));
     if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); }
   };
-  // She deleted it: gone here and from her account, so every device drops it.
+  // Deletes not yet removed from her account (offline or signed out). The
+  // next sync removes them there and never downloads them again.
+  const DEL_KEY = 'nylaos_look_deleted';
+  const deleted = () => { try { return JSON.parse(localStorage.getItem(DEL_KEY) || '[]'); } catch (e) { return []; } };
+  const setDeleted = ids => { try { localStorage.setItem(DEL_KEY, JSON.stringify([...new Set(ids)].slice(-500))); } catch (e) {} };
+  const forget = id => setDeleted(deleted().filter(x => x !== id));
+  // She deleted it: gone here at once, then from her account, so every device drops it.
   const remove = async id => {
+    setDeleted([...deleted(), id]);
     await removeLocal(id);
-    if (window.nylaLookCloud) await window.nylaLookCloud.drop(id);
     changed();
+    if (window.nylaLookCloud) window.nylaLookCloud.drop(id);
   };
   // For js/look-cloud.js: mark a picture as saved to her account, or save one it downloaded.
   const markSynced = async (id, uid) => {
@@ -156,9 +163,9 @@
         added.push(rec);
       }
     }
-    if (added.length) { changed(); if (window.nylaLookCloud) window.nylaLookCloud.sync(); }
+    if (added.length) { setDeleted(deleted().filter(x => !added.some(r => r.id === x))); changed(); if (window.nylaLookCloud) window.nylaLookCloud.sync(); }
     return added;
   };
 
-  window.nylaLook = { list, listLocal: list, add, remove, removeLocal, markSynced, putSynced, changed, urlFor, isVideo: rec => !!rec && /^video\//.test(rec.type || '') };
+  window.nylaLook = { list, listLocal: list, add, remove, removeLocal, markSynced, putSynced, changed, deleted, forget, urlFor, isVideo: rec => !!rec && /^video\//.test(rec.type || '') };
 })();

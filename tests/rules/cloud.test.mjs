@@ -29,7 +29,7 @@ function device(uid) {
   apps.push(app);
   const fs = app.firestore();
   fs.useEmulator('127.0.0.1', 8287, { mockUserToken: { user_id: uid } });
-  const store = new Map();
+  const store = new Map(), gone = new Set();
   const win = {
     firebase: { apps: [app], firestore: Object.assign(() => fs, { Blob: firebase.firestore.Blob }), auth: () => ({ onAuthStateChanged: cb => cb({ uid }) }) },
     addEventListener() {}, dispatchEvent() {},
@@ -39,11 +39,14 @@ function device(uid) {
     markSynced: async (id, u) => { store.set(id, { ...store.get(id), synced: true, syncedUid: u }); },
     putSynced: async (rec, u) => { store.set(rec.id, { ...rec, synced: true, syncedUid: u }); },
     removeLocal: async id => { store.delete(id); },
+    deleted: () => [...gone],
+    forget: id => gone.delete(id),
     changed() {},
   };
   new Function('window', src('look-sync-core.js'))(win);
-  new Function('window', 'firebase', 'document', 'setTimeout', src('look-cloud.js'))(win, win.firebase, {}, (f) => f());
-  return { win, store, cloud: win.nylaLookCloud };
+  // Run the start-up at once (delay 0); real timers for the write time limits.
+  new Function('window', 'firebase', 'document', 'setTimeout', src('look-cloud.js'))(win, win.firebase, {}, (f, ms) => (ms ? setTimeout(f, ms) : f()));
+  return { win, store, gone, cloud: win.nylaLookCloud };
 }
 const pic = (id, size, extra = {}) => ({ id, kind: 'photo', name: id, type: 'image/webp', w: 10, h: 10, added: 1, blob: new Blob([new Uint8Array(size).fill(7)], { type: 'image/webp' }), ...extra });
 
@@ -65,6 +68,20 @@ test('a picture added on the laptop arrives on the phone; a delete reaches both'
   await phone.cloud.drop('p-photo-pink-moon');
   await laptop.cloud.sync();
   assert.equal(laptop.store.has('p-photo-pink-moon'), false, 'deleted on the phone, gone from the laptop');
+});
+
+test('a picture deleted while signed out is removed from the cloud at the next sync, not brought back', async () => {
+  const laptop = device(ME), phone = device(ME);
+  laptop.store.set('p-banner-y', pic('p-banner-y', 100));
+  await laptop.cloud.sync();
+  await phone.cloud.sync();
+  // Deleted on the phone with no network: gone locally, waiting in the delete list.
+  phone.store.delete('p-banner-y'); phone.gone.add('p-banner-y');
+  await phone.cloud.sync();
+  assert.equal(phone.store.has('p-banner-y'), false, 'not downloaded again');
+  assert.equal(phone.gone.size, 0, 'pending delete done');
+  await laptop.cloud.sync();
+  assert.equal(laptop.store.has('p-banner-y'), false, 'gone from the laptop too');
 });
 
 test('a big video stays on its device and is never uploaded', async () => {

@@ -12,7 +12,7 @@ const S = win.nylaLookSync;
 
 test('new on this device goes up; new in the cloud comes down', () => {
   const p = S.plan([{ id: 'a', size: 10 }], [{ id: 'b' }]);
-  assert.deepEqual(p, { download: ['b'], upload: ['a'], removeLocal: [], tooBig: [] });
+  assert.deepEqual(p, { download: ['b'], upload: ['a'], removeLocal: [], tooBig: [], markSynced: [], dropCloud: [] });
 });
 
 test('a picture deleted on another device is removed here, not uploaded again', () => {
@@ -23,12 +23,12 @@ test('a picture deleted on another device is removed here, not uploaded again', 
 
 test('pictures synced to another account on this device are left alone', () => {
   const p = S.plan([{ id: 'a', synced: true, syncedUid: 'other', size: 10 }], [], 'me');
-  assert.deepEqual(p, { download: [], upload: [], removeLocal: [], tooBig: [] });
+  assert.deepEqual(p, { download: [], upload: [], removeLocal: [], tooBig: [], markSynced: [], dropCloud: [] });
   assert.deepEqual(S.plan([{ id: 'a', synced: true, syncedUid: 'me', size: 10 }], [], 'me').removeLocal, ['a']);
 });
 
 test('pictures in both places are left alone', () => {
-  assert.deepEqual(S.plan([{ id: 'a', synced: true }], [{ id: 'a' }]), { download: [], upload: [], removeLocal: [], tooBig: [] });
+  assert.deepEqual(S.plan([{ id: 'a', synced: true }], [{ id: 'a' }]), { download: [], upload: [], removeLocal: [], tooBig: [], markSynced: [], dropCloud: [] });
 });
 
 test('a big video stays on this device and is never deleted by sync', () => {
@@ -39,7 +39,7 @@ test('a big video stays on this device and is never deleted by sync', () => {
 
 test('ids the rules would refuse are ignored', () => {
   const p = S.plan([{ id: '../x', size: 1 }], [{ id: 'a b' }]);
-  assert.deepEqual(p, { download: [], upload: [], removeLocal: [], tooBig: [] });
+  assert.deepEqual(p, { download: [], upload: [], removeLocal: [], tooBig: [], markSynced: [], dropCloud: [] });
 });
 
 test('the saved record holds only the fields the rules allow', () => {
@@ -49,4 +49,15 @@ test('the saved record holds only the fields the rules allow', () => {
   assert.equal(m.type, 'image/webp');
   assert.equal(m.moving, false);
   assert.equal(m.w, 11);
+});
+
+test('a picture deleted here while offline or signed out is never downloaded again', () => {
+  const p = S.plan([], [{ id: 'x' }], 'me', ['x']);
+  assert.deepEqual(p.download, []);
+  assert.deepEqual(p.dropCloud, ['x']);
+});
+
+test('the same pack picture added on two devices is marked synced, so deletes reach it', () => {
+  const p = S.plan([{ id: 'p-folder-pink-bow', size: 10 }], [{ id: 'p-folder-pink-bow' }], 'me');
+  assert.deepEqual(p.markSynced, ['p-folder-pink-bow']);
 });
