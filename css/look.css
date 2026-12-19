@@ -1,0 +1,51 @@
+/* Look: banner, folders and photo widgets (js/look.jsx, js/look-settings.jsx). */
+.look-pill { padding: 6px 13px; border-radius: 20px; border: 0.5px solid rgba(255,255,255,.55); background: rgba(255,255,255,.62);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #5a2a3e; font: 500 12px 'DM Sans', sans-serif; cursor: pointer; }
+.look-banner .look-banner-tools { opacity: 0; transition: opacity .18s ease; }
+.look-banner:hover .look-banner-tools, .look-banner .look-banner-tools:focus-within { opacity: 1; }
+@media (hover: none) { .look-banner .look-banner-tools { opacity: 1; } }
+
+.look-btn { padding: 8px 15px; border-radius: 20px; border: 0.5px solid #e2c4d2; background: transparent; color: #b8557a;
+  font: 500 12.5px 'DM Sans', sans-serif; cursor: pointer; }
+.look-btn:hover { background: rgba(196,96,122,.08); }
+.look-btn:disabled { opacity: .55; cursor: default; }
+html.dark .look-btn { border-color: #4a3442; color: #e9a2bd; }
+.look-icon-btn { width: 28px; height: 28px; border-radius: 8px; border: 0.5px solid #e8d3df; background: transparent; color: #9c7090; cursor: pointer; font-size: 13px; }
+.look-icon-btn:disabled { opacity: .3; cursor: default; }
+html.dark .look-icon-btn { border-color: #3a2a35; color: #c0a0b0; }
+.look-x { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(64,24,40,.55);
+  color: #fff; font-size: 13px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s; }
+*:hover > .look-x, .look-x:focus { opacity: 1; }
+@media (hover: none) { .look-x { opacity: 1; } }
+
+/* Folders lift a little on hover. */
+.look-folder-img { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.look-folder-btn:hover .look-folder-img { transform: translateY(-3px) scale(1.04); }
+.look-folder-btn:active .look-folder-img { transform: scale(.96); }
+html.motion-none .look-folder-img { transition: none; }
+@media (prefers-reduced-motion: reduce) { .look-folder-img { transition: none; } }
+
+/* Moving header: a still drifts slowly, with a soft glow and a few twinkles. */
+.look-moving { animation: lookDrift 26s ease-in-out infinite alternate; transform-origin: 50% 50%; will-change: transform; }
+@keyframes lookDrift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.16) translate(-2%, 1.5%); } }
+.look-glow { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(30% 55% at 50% 50%, rgba(255,120,200,.35), transparent 70%); animation: lookGlow 6s ease-in-out infinite; }
+@keyframes lookGlow { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }
+.look-twinkle { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(1.6px 1.6px at 12% 22%, #fff, transparent), radial-gradient(1.4px 1.4px at 78% 18%, #ffd6ec, transparent),
+    radial-gradient(1.8px 1.8px at 88% 72%, #fff, transparent), radial-gradient(1.3px 1.3px at 24% 80%, #e8d6ff, transparent),
+    radial-gradient(1.5px 1.5px at 62% 86%, #fff, transparent), radial-gradient(1.2px 1.2px at 40% 12%, #ffe9f4, transparent);
+  animation: lookTwinkle 3.2s ease-in-out infinite; }
+@keyframes lookTwinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+html.motion-none .look-moving, html.motion-none .look-glow, html.motion-none .look-twinkle { animation: none; }
+@media (prefers-reduced-motion: reduce) { .look-moving, .look-glow, .look-twinkle { animation: none; } }
+
+/* Mood board tiles she can drag (js/look-drag.jsx). */
+.look-tile { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s; outline: none; }
+.look-tile:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #d9668e; }
+.look-tile-moving { cursor: grabbing; transform: scale(1.04); z-index: 2; opacity: .92;
+  box-shadow: 0 18px 40px rgba(120,40,80,.28); }
+@media (prefers-reduced-motion: reduce) { .look-tile { transition: none; } .look-tile-moving { transform: none; } }
+html.motion-none .look-tile { transition: none; }

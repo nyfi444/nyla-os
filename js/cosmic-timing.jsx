@@ -300,7 +300,7 @@ class CtBoundary extends React.Component {
 const CtButton = ({ children, onClick, solid, quiet, disabled, style = {}, title }) => (
   <button onClick={onClick} disabled={disabled} title={title} style={{
     minHeight: 40, padding: '8px 16px', borderRadius: 20, cursor: disabled ? 'default' : 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 500,
-    background: solid ? `linear-gradient(135deg, ${C.rose}, ${C.accent})` : quiet ? 'transparent' : `${C.pink}60`,
+    background: solid ? `${C.rose}` : quiet ? 'transparent' : `${C.pink}60`,
     color: solid ? '#fff' : C.rose, border: solid ? 'none' : `0.5px solid ${quiet ? 'transparent' : C.border}`,
     boxShadow: solid ? `0 4px 12px ${C.rose}35` : 'none', opacity: disabled ? .6 : 1, transition: 'all 0.15s', whiteSpace: 'normal', textAlign: 'center', ...style,
   }}>{children}</button>
@@ -540,7 +540,7 @@ const CtDayCard = ({ day, rank, avoid, purpose, now, isMobile, isOn, onAdd, high
     <Card style={{ marginBottom: 10, ...(highlight ? { border: `1px solid ${C.rose}` } : {}), ...(avoid ? { background: C.secondaryBg } : {}) }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ width: 44, height: 44, borderRadius: 14, display: 'grid', placeItems: 'center', flexShrink: 0, fontFamily: "'DM Serif Display',serif", fontSize: avoid ? 20 : 19,
-          color: avoid ? C.textLight : '#fff', background: avoid ? C.lavLight : `linear-gradient(135deg, ${C.rose}, ${C.accent})` }}>{avoid ? '☁️' : rank || '✦'}</div>
+          color: avoid ? C.textLight : '#fff', background: avoid ? C.lavLight : `${C.rose}` }}>{avoid ? '☁️' : rank || '✦'}</div>
         <div style={{ flex: '1 1 180px', minWidth: 0 }}>
           <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 17, color: C.text, lineHeight: 1.25 }}>{ct_dateLong(d)}</div>
           <div style={{ fontSize: 12, color: C.textLight, marginTop: 3, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -615,7 +615,7 @@ const CtRules = ({ hasCycle }) => {
   const [open, setOpen] = React.useState(false);
   const rules = window.nylaSky.RULES;
   return (
-    <Card style={{ marginTop: 14, background: `linear-gradient(135deg,${C.lavender}40,${C.pink}25)` }}>
+    <Card style={{ marginTop: 14, background: `${C.pinkLight}` }}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open} style={{ width: '100%', minHeight: 40, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
         <span style={{ fontFamily: "'DM Serif Display',serif", fontSize: 16, color: C.rose }}>📖 How the days are scored</span>
         <span style={{ fontSize: 12, color: C.accent, flexShrink: 0 }}>{open ? 'Hide' : 'Show the rules'}</span>

@@ -199,7 +199,7 @@ const SaChip = ({ icon, children, onClick, active, dashed, title }) => {
     <Tag type={onClick ? 'button' : undefined} onClick={onClick} title={title} aria-pressed={onClick ? !!active : undefined}
       style={{ display:'inline-flex', alignItems:'center', gap:4, maxWidth:'100%', boxSizing:'border-box', padding:'4px 9px', borderRadius:999,
         border:`0.5px ${dashed ? 'dashed' : 'solid'} ${active ? C.rose : C.border}`,
-        background: active ? C.rose : dashed ? 'transparent' : `linear-gradient(135deg, ${C.pink}55, ${C.lavender}55)`,
+        background: active ? C.rose : dashed ? 'transparent' : `${C.pinkLight}`,
         color: active ? '#fff' : dashed ? C.textLight : C.text, fontSize:11, lineHeight:1.3, fontFamily:'inherit', fontWeight: active ? 500 : 400,
         cursor: onClick ? 'pointer' : 'default', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis',
         backdropFilter:'blur(6px)', WebkitBackdropFilter:'blur(6px)', transition:'all .15s' }}>

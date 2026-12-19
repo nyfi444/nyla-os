@@ -87,7 +87,7 @@ const AssignmentTracker = () => {
   const done = assignments.filter(a=>a.status==='completed');
   const reportText = [...open,...done].map(a=>`${a.title} — ${a.course||'No course'}${a.dueDate?` — due ${a.dueDate}`:''} (${a.status})`).join('\n');
   const row = a => { const c = findCourse(courses, a.course); const col = c ? courseColor(c) : C.accent; const due = dueLabel(a.dueDate); const doneA = a.status==='completed'; return (
-    <div key={a.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'11px 14px', borderRadius:14, background:C.card, border:`0.5px solid ${C.border}`, borderLeft:`4px solid ${col}` }}>
+    <div key={a.id} style={{ display:'flex', alignItems:'center', gap:12, padding:'11px 14px', borderRadius:14, background:C.card, border:`0.5px solid ${C.border}` }}>
       <Checkbox checked={doneA} onChange={()=>toggle(a.id)}/>
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ fontSize:14, color:doneA?C.textMuted:C.text, textDecoration:doneA?'line-through':'none' }}>{a.title}</div>
@@ -168,7 +168,7 @@ const GPACalculator = () => {
       <div style={{ display:'flex', flexDirection:'column', gap:7 }}>
         {entries.map(e=>(
           <Card key={e.id} style={{ padding:'10px 14px', display:'flex', alignItems:'center', gap:12 }}>
-            <div style={{ width:36, height:36, borderRadius:9, background:`${C.lavender}80`, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, fontWeight:600, color:C.rose, flexShrink:0 }}>{e.grade}</div>
+            <div style={{ width:36, height:36, borderRadius:9, background:C.pinkLight, display:'flex', alignItems:'center', justifyContent:'center', fontSize:13, fontWeight:600, color:C.rose, flexShrink:0 }}>{e.grade}</div>
             <span style={{ flex:1, fontSize:13.5, color:C.text }}>{e.course}</span>
             <span style={{ fontSize:12, color:C.textLight }}>{e.credits} cr</span>
             <span style={{ fontSize:13, fontWeight:500, color:C.rose }}>{e.points?.toFixed(1)}</span>
@@ -507,7 +507,7 @@ const UniversityDashboard = () => {
           <SectionHeading>Your courses</SectionHeading>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))', gap:10 }}>
             {courses.map((c,i)=>(
-              <div key={c.id} onClick={()=>window._navigateTo('university','Courses')} style={{ padding:'12px 14px', borderRadius:14, cursor:'pointer', background:`${courseColor(c,i)}14`, borderLeft:`4px solid ${courseColor(c,i)}` }}>
+              <div key={c.id} onClick={()=>window._navigateTo('university','Courses')} style={{ padding:'12px 14px', borderRadius:14, cursor:'pointer', background:`${courseColor(c,i)}14` }}>
                 <div style={{ fontSize:13.5, fontWeight:600, color:C.text }}>{c.name}</div>
                 <div style={{ fontSize:11.5, color:C.textMuted }}>{[c.code, c.instructor, c.officeHours&&`OH ${c.officeHours}`].filter(Boolean).join(' · ')}</div>
               </div>

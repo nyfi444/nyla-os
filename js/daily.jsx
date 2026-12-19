@@ -85,7 +85,7 @@ const DailyTodos = ({ dateKey, data }) => {
       <Checkbox size={18} checked={!!t.done} onChange={() => toggle(t)}/>
       <span style={{ flex:1, minWidth:0, fontSize:13.5, color:C.text, textDecoration: t.done ? 'line-through' : 'none', opacity: t.done ? .5 : 1 }}>{t.text}</span>
       {t.repeat && <span title="Repeats" style={{ fontSize:11, color:C.textMuted }}>↻</span>}
-      {t.venture && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:20, background:`${C.lavender}70`, color:C.textLight }}>{t.venture}</span>}
+      {t.venture && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:20, background:C.pinkLight, color:C.textLight }}>{t.venture}</span>}
       {extra}
     </div>
   );
@@ -96,7 +96,7 @@ const DailyTodos = ({ dateKey, data }) => {
         <SectionHeading style={{ marginBottom:10 }}>☑️ To do</SectionHeading>
         <span style={{ marginLeft:'auto', fontSize:11.5, color:C.textMuted }}>{total ? `${done.length} of ${total} done` : ''}</span>
       </div>
-      {total > 0 && <div style={{ height:5, borderRadius:5, background:`${C.pink}60`, marginBottom:10, overflow:'hidden' }}><div style={{ width:`${pct}%`, height:'100%', background:`linear-gradient(90deg, ${C.rose}, ${C.accent})`, transition:'width .3s' }}/></div>}
+      {total > 0 && <div style={{ height:5, borderRadius:5, background:`${C.pink}60`, marginBottom:10, overflow:'hidden' }}><div style={{ width:`${pct}%`, height:'100%', background:`${C.rose}`, transition:'width .3s' }}/></div>}
       {open.map(t => row(t))}
       <div style={{ display:'flex', gap:8, alignItems:'center', padding:'10px 2px 4px' }}>
         <span style={{ width:18, height:18, borderRadius:'50%', border:`1.5px dashed ${C.border}`, flexShrink:0 }}/>
@@ -186,7 +186,7 @@ const DailySchedule = ({ dateKey, data, onOpen, onAdd, tall }) => {
             {lanes.out.map(({ it, s, e, lane }) => (
               <div key={it.kind + it.id} onClick={() => onOpen(it)} title={it.text}
                 style={{ position:'absolute', top:(s - START * 60) / 60 * HOUR_H + 1, height:Math.max(22, (e - s) / 60 * HOUR_H - 2), left:`calc(${lane / lanes.n * 100}% + 4px)`, width:`calc(${100 / lanes.n}% - 8px)`,
-                  borderRadius:10, padding:'4px 8px', background:`${it.color}26`, borderLeft:`3px solid ${it.color}`, color:C.text, fontSize:11.5, overflow:'hidden', cursor:'pointer', zIndex:1 }}>
+                  borderRadius:10, padding:'4px 8px', background:`${it.color}26`, color:C.text, fontSize:11.5, overflow:'hidden', cursor:'pointer', zIndex:1 }}>
                 <div style={{ fontWeight:600, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', textDecoration: it.done ? 'line-through' : 'none' }}>{it.text}</div>
                 <div style={{ color:C.textMuted, fontSize:10.5 }}>{fmtTime(it.time)}{it.endTime ? ` – ${fmtTime(it.endTime)}` : ''}{it.location ? ` · ${it.location}` : ''}</div>
               </div>

@@ -1,0 +1,66 @@
+/* Coach glow look (js/coach-glow.jsx): the iridescent orb, the gradient
+   hello, the ask box and quick-action cards. */
+
+/* The orb: a pastel glass bubble. Layers, back to front: the color body, a
+   slowly turning swirl (::before), and a glossy highlight (::after). */
+.coach-bubble { position: relative; border-radius: 50%; overflow: hidden;
+  background:
+    radial-gradient(circle at 68% 78%, rgba(255,255,255,.55) 0 5%, transparent 22%),
+    radial-gradient(circle at 50% 50%, #fde8f4 0%, #f6c6e6 38%, #d9b8f6 64%, #b9cdf6 84%, #f4b6dc 100%);
+  box-shadow: inset -0.08em -0.12em 0.3em rgba(150,90,200,.35), inset 0.1em 0.1em 0.25em rgba(255,255,255,.8),
+    0 0.25em 0.6em rgba(196,120,200,.25); }
+.coach-bubble::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; filter: blur(0.12em); opacity: .7;
+  background:
+    radial-gradient(ellipse 60% 35% at 40% 62%, rgba(255,255,255,.75), transparent 70%),
+    conic-gradient(from 30deg at 55% 45%, #ff8fc8, #d7a6ff, #8fc8ff, #fff0f8, #ffa6d6, #c7a2ff, #ff8fc8);
+  -webkit-mask: radial-gradient(circle, #000 52%, rgba(0,0,0,.55) 70%, #000 100%); mask: radial-gradient(circle, #000 52%, rgba(0,0,0,.55) 70%, #000 100%);
+  animation: coachSwirl 14s linear infinite; }
+.coach-bubble::after { content: ''; position: absolute; left: 18%; top: 10%; width: 42%; height: 26%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.95), rgba(255,255,255,0) 70%); transform: rotate(-24deg); }
+.coach-bubble-float { animation: coachFloat 6s ease-in-out infinite; box-shadow: inset -12px -18px 40px rgba(150,90,200,.32),
+  inset 14px 14px 30px rgba(255,255,255,.75), 0 26px 60px rgba(196,120,200,.30); }
+.coach-bubble-busy { animation: coachPulse 1.4s ease-in-out infinite; }
+@keyframes coachSwirl { to { transform: rotate(360deg); } }
+@keyframes coachFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.coach-gradient-text { background: linear-gradient(90deg, #c58be8, #e66fa8 60%, #f29ac0); -webkit-background-clip: text;
+  background-clip: text; color: transparent; }
+
+/* Blush to lilac wash behind the Coach welcome and the chat panel. */
+.coach-glow-wash { background: radial-gradient(60% 70% at 20% 0%, #fde3ef 0%, transparent 70%),
+  radial-gradient(55% 70% at 85% 10%, #ebe0fb 0%, transparent 70%), linear-gradient(180deg, #fdf5f9, #f6f1fc); }
+html.dark .coach-glow-wash { background: radial-gradient(60% 70% at 20% 0%, #3a2232 0%, transparent 70%),
+  radial-gradient(55% 70% at 85% 10%, #2e2640 0%, transparent 70%), linear-gradient(180deg, #241a22, #1f1a28); }
+.coach-panel-wash { background: linear-gradient(180deg, #fdf1f7 0%, #f8eef8 45%, #efeafb 100%) !important; }
+html.dark .coach-panel-wash { background: linear-gradient(180deg, #2a1f29, #221c2b) !important; }
+
+.coach-ask { background: #fff; border-radius: 22px; padding: 14px 14px 12px; border: 1px solid #efe3f4;
+  box-shadow: 0 0 0 4px rgba(214,190,245,.22), 0 14px 34px rgba(150,90,160,.10); }
+html.dark .coach-ask { background: #2a2230; border-color: #3d3045; }
+.coach-mode { height: 30px; padding: 0 12px; border-radius: 10px; border: 1px solid #ece2f2; background: transparent; color: #8a7090;
+  font: 500 12px 'DM Sans', sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: background .15s, color .15s, border-color .15s; }
+.coach-mode.on { background: #f1e7fd; border-color: #d9c2f6; color: #8b5cc8; }
+html.dark .coach-mode { border-color: #3d3045; color: #b8a0c0; }
+html.dark .coach-mode.on { background: #3a2c50; border-color: #5b4580; color: #d8c0ff; }
+
+.coach-mic { display: inline-grid; place-items: center; border-radius: 50%; flex-shrink: 0;
+  background: radial-gradient(circle at 35% 30%, #ffc4dc, #f27aa8 70%); box-shadow: 0 6px 16px rgba(240,110,160,.35); }
+.coach-mic > button { border: none !important; background: transparent !important; color: #fff !important; }
+.coach-send { width: 36px; height: 36px; border-radius: 50%; border: none; flex-shrink: 0; cursor: pointer; color: #fff; font-size: 14px;
+  background: linear-gradient(135deg, #c58be8, #e66fa8); }
+.coach-send:disabled { opacity: .35; cursor: default; }
+
+.coach-quick { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: 14px; border-radius: 18px; border: 1px solid #f0e6f2; background: rgba(255,255,255,.85);
+  cursor: pointer; font-family: inherit; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
+.coach-quick:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(150,90,160,.12); }
+.coach-quick:active { transform: scale(.98); }
+.coach-quick-icon { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: #f6eefc; color: #8b5cc8; }
+.coach-quick-sm { flex-direction: row; align-items: center; gap: 9px; padding: 11px 12px; border-radius: 14px; }
+html.dark .coach-quick { background: rgba(42,34,48,.85); border-color: #3d3045; }
+html.dark .coach-quick-icon { background: #3a2c50; color: #d8c0ff; }
+
+html.motion-none .coach-bubble::before, html.motion-none .coach-bubble-float { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .coach-bubble::before, .coach-bubble-float, .coach-bubble-busy { animation: none; }
+  .coach-quick { transition: none; }
+}

@@ -197,7 +197,7 @@ const BooksOverview = () => {
                 <div style={{ fontSize:14, fontWeight:600, color:C.text }}>{b.title}</div>
                 <div style={{ fontSize:12, color:C.textMuted, marginBottom:6 }}>{b.author}</div>
                 {pct!==null ? <>
-                  <div style={{ height:6, borderRadius:3, background:`${C.pink}70` }}><div style={{ width:`${pct}%`, height:'100%', borderRadius:3, background:`linear-gradient(90deg, ${C.accent}, ${C.rose})` }}/></div>
+                  <div style={{ height:6, borderRadius:3, background:`${C.pink}70` }}><div style={{ width:`${pct}%`, height:'100%', borderRadius:3, background:`${C.rose}` }}/></div>
                   <div style={{ display:'flex', alignItems:'center', gap:6, marginTop:6, fontSize:11.5, color:C.textLight }}>
                     <span>p. {b.currentPage||0} / {b.pages} · {pct}%</span>
                     <button onClick={()=>update(b.id,{ currentPage: Math.min(b.pages, (b.currentPage||0)+10) })} style={{ padding:'2px 8px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, fontSize:11, cursor:'pointer' }}>+10</button>

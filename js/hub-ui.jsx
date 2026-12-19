@@ -39,15 +39,19 @@ const HUB_ICONS = {
   learning: '<path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H20v3H6.5"/><path d="M9 7.5h7"/>',
   wellness: '<path d="M12 21c-5-3.3-8-6.7-8-10.5A4.5 4.5 0 0112 7.7a4.5 4.5 0 018 2.8C20 14.3 17 17.7 12 21z"/>',
 };
+// One ink for every hub (Dec 18 2026). Each hub had its own color (green
+// Money, slate School, ochre Learning ...), which read as a template's
+// rainbow. The hub's icon and words tell them apart now.
+const HUB_ROSE = { a:'#8e3b5c', b:'#ecd3df' };
 const HUB_MOODS = {
-  network:  { a:'#8e3b5c', b:'#e7cfd8', icon:HUB_ICONS.network },
-  radar:    { a:'#5b4a8a', b:'#dcd6ec', icon:HUB_ICONS.radar },
-  studio:   { a:'#7a2f52', b:'#ecd3df', icon:HUB_ICONS.studio },
-  money:    { a:'#3f6b58', b:'#d6e3dc', icon:HUB_ICONS.money },
-  brand:    { a:'#8a5a44', b:'#eedccf', icon:HUB_ICONS.brand },
-  school:   { a:'#3f5784', b:'#d5dceb', icon:HUB_ICONS.school },
-  learning: { a:'#8a5a2b', b:'#eedfcb', icon:HUB_ICONS.learning },
-  wellness: { a:'#4d6b5a', b:'#d8e4dc', icon:HUB_ICONS.wellness },
+  network:  { ...HUB_ROSE, icon:HUB_ICONS.network },
+  radar:    { ...HUB_ROSE, icon:HUB_ICONS.radar },
+  studio:   { ...HUB_ROSE, icon:HUB_ICONS.studio },
+  money:    { ...HUB_ROSE, icon:HUB_ICONS.money },
+  brand:    { ...HUB_ROSE, icon:HUB_ICONS.brand },
+  school:   { ...HUB_ROSE, icon:HUB_ICONS.school },
+  learning: { ...HUB_ROSE, icon:HUB_ICONS.learning },
+  wellness: { ...HUB_ROSE, icon:HUB_ICONS.wellness },
 };
 Object.values(HUB_MOODS).forEach(m => { m.glow = m.b; });   // older hub code reads .glow
 const hub_mood = hub => HUB_MOODS[hub] || HUB_MOODS.network;
@@ -83,35 +87,34 @@ const HubHero = ({ hub, eyebrow, title, line, chips = [], actions = [], compact 
   const bg = dark ? `linear-gradient(180deg, ${m.a}22, rgba(0,0,0,0) 70%), #1f171d` : `radial-gradient(120% 140% at 100% 0%, ${m.b}90 0%, transparent 55%), linear-gradient(180deg, #fffdfb, #fbf6f2)`;
   const list = chips.filter(Boolean).map(c => ({ ...c, text: hub_plain(c.text) })).filter(c => c.text);
   return (
-    <div className="hub-hero" style={{ position:'relative', overflow:'hidden', borderRadius:20, padding: small ? '18px 20px 16px' : '30px 34px 26px', marginBottom:18,
+    <div className="hub-hero" style={{ position:'relative', overflow:'hidden', borderRadius:20, padding: small ? '12px 16px 11px' : '16px 20px 14px', marginBottom:12,
       background:bg, border:`1px solid ${dark ? 'rgba(255,255,255,.08)' : `${m.a}1f`}`, boxShadow: dark ? 'none' : '0 1px 0 rgba(255,255,255,.8) inset, 0 12px 32px rgba(60,20,40,.05)' }}>
-      {!small && <div aria-hidden="true" style={{ position:'absolute', right:34, top:30, opacity: dark ? .35 : .5 }}><HubIcon hub={hub} size={phone ? 54 : 88} /></div>}
       <div style={{ position:'relative', maxWidth: small ? '100%' : 640 }}>
         {eyebrow && (
-          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom: small ? 6 : 12 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom: small ? 5 : 8 }}>
             {small && <HubIcon hub={hub} size={15} />}
             <span style={{ ...hub_label, color: dark ? C.textLight : HUB_CHAMPAGNE }}>{hub_plain(eyebrow)}</span>
             {!small && <span style={{ flex:'0 0 48px', height:1, background:`${HUB_CHAMPAGNE}88` }}/>}
           </div>
         )}
-        <div style={{ fontFamily:"'DM Serif Display',serif", fontSize: small ? 26 : (phone ? 32 : 46), lineHeight:1.02, color: dark ? '#f6e8ee' : HUB_INK, letterSpacing:-.6, marginBottom: line ? 10 : 0 }}>
+        <div style={{ fontFamily:"'DM Serif Display',serif", fontSize: small ? 20 : (phone ? 22 : 26), lineHeight:1.1, color: dark ? '#f6e8ee' : HUB_INK, letterSpacing:-.4, marginBottom: line ? 6 : 0 }}>
           {hub_plain(title)}
         </div>
-        {line && <div style={{ fontFamily:"'DM Serif Display',serif", fontStyle:'italic', fontSize: small ? 14.5 : 18, color: dark ? C.textLight : ink, opacity:.9, lineHeight:1.4, maxWidth:560 }}>{hub_plain(line)}</div>}
+        {line && <div style={{ fontFamily:"'DM Serif Display',serif", fontStyle:'italic', fontSize: small ? 12.5 : 13.5, color: dark ? C.textLight : ink, opacity:.9, lineHeight:1.4, maxWidth:560 }}>{hub_plain(line)}</div>}
       </div>
       {list.length > 0 && (
-        <div style={{ position:'relative', display:'flex', gap:0, flexWrap:'wrap', marginTop: small ? 12 : 20, paddingTop: small ? 10 : 14, borderTop:`1px solid ${dark ? 'rgba(255,255,255,.08)' : `${m.a}1a`}` }}>
+        <div style={{ position:'relative', display:'flex', gap:0, flexWrap:'wrap', marginTop: small ? 10 : 14, paddingTop: small ? 8 : 10, borderTop:`1px solid ${dark ? 'rgba(255,255,255,.08)' : `${m.a}1a`}` }}>
           {list.map((c, i) => (
-            <span key={i} onClick={c.onClick} style={{ fontSize:12.5, color: c.tone || (dark ? C.textLight : '#6b4a57'), cursor: c.onClick ? 'pointer' : 'default',
+            <span key={i} onClick={c.onClick} style={{ fontSize:12, color: c.tone || (dark ? C.textLight : '#6b4a57'), cursor: c.onClick ? 'pointer' : 'default',
               padding:'2px 14px 2px 0', marginRight:14, borderRight: i < list.length - 1 ? `1px solid ${dark ? 'rgba(255,255,255,.1)' : `${m.a}22`}` : 'none',
               textDecoration: c.onClick ? 'underline' : 'none', textDecorationColor:`${m.a}40`, textUnderlineOffset:3 }}>{c.text}</span>
           ))}
         </div>
       )}
       {actions.length > 0 && (
-        <div style={{ position:'relative', display:'flex', gap:8, flexWrap:'wrap', marginTop:16 }}>
+        <div style={{ position:'relative', display:'flex', gap:8, flexWrap:'wrap', marginTop:12 }}>
           {actions.map((a, i) => (
-            <button key={i} onClick={a.onClick} style={{ padding:'10px 18px', borderRadius:999, fontSize:13, fontFamily:'inherit', cursor:'pointer', fontWeight:500, letterSpacing:.2,
+            <button key={i} onClick={a.onClick} style={{ padding:'6px 12px', borderRadius:999, fontSize:12, fontFamily:'inherit', cursor:'pointer', fontWeight:500, letterSpacing:.2,
               border: a.primary ? 'none' : `1px solid ${dark ? 'rgba(255,255,255,.2)' : `${HUB_INK}33`}`,
               background: a.primary ? (dark ? '#f0dce6' : HUB_INK) : 'transparent',
               color: a.primary ? (dark ? '#2a1620' : '#fff8f4') : (dark ? '#f0dce6' : HUB_INK) }}>{hub_plain(a.label)}</button>
@@ -126,14 +129,14 @@ const HubStats = ({ hub, items = [] }) => {
   const m = hub_mood(hub);
   const dark = hub_isDark();
   return (
-    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:0, marginBottom:18, borderRadius:18, overflow:'hidden',
+    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px, 1fr))', gap:0, marginBottom:14, borderRadius:16, overflow:'hidden',
       border:`1px solid ${dark ? 'rgba(255,255,255,.08)' : C.border}`, background: dark ? C.card : '#fffdfb' }}>
       {items.filter(Boolean).map((it, i) => (
-        <div key={i} className="hub-tile" onClick={it.onClick} style={{ padding:'16px 18px 15px', cursor: it.onClick ? 'pointer' : 'default',
+        <div key={i} className="hub-tile" onClick={it.onClick} style={{ padding:'10px 14px 9px', cursor: it.onClick ? 'pointer' : 'default',
           borderLeft: i ? `1px solid ${dark ? 'rgba(255,255,255,.06)' : C.border}` : 'none' }}>
-          <div style={{ ...hub_label, fontSize:10, color: dark ? C.textLight : '#8a6a78', marginBottom:8 }}>{hub_plain(it.label)}</div>
-          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:30, lineHeight:1, color: it.color || (dark ? '#f6e8ee' : HUB_INK), letterSpacing:-.4 }}>{hub_plain(String(it.value))}</div>
-          {it.sub && <div style={{ fontSize:12, color: dark ? C.textLight : '#8a6a78', marginTop:6 }}>{hub_plain(it.sub)}</div>}
+          <div style={{ ...hub_label, fontSize:10, color: dark ? C.textLight : '#8a6a78', marginBottom:5 }}>{hub_plain(it.label)}</div>
+          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:19, lineHeight:1, color: it.color || (dark ? '#f6e8ee' : HUB_INK), letterSpacing:-.4 }}>{hub_plain(String(it.value))}</div>
+          {it.sub && <div style={{ fontSize:11.5, color: dark ? C.textLight : '#8a6a78', marginTop:4 }}>{hub_plain(it.sub)}</div>}
           {typeof it.pct === 'number' && (
             <div style={{ height:2, background:`${m.a}1f`, marginTop:10 }}>
               <div style={{ width:`${Math.max(0, Math.min(100, it.pct))}%`, height:'100%', background: hub_ink(m), transition:'width .5s ease' }}/>

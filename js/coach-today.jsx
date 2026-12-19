@@ -18,7 +18,6 @@
 const TODAY_ENERGY = [['', 'Empty'], ['', 'Low'], ['', 'Steady'], ['', 'Good'], ['', 'On fire']];
 const TODAY_MOOD = [['', 'Heavy'], ['', 'Off'], ['', 'Calm'], ['', 'Good'], ['', 'Glowing']];
 const TODAY_KIND = { focus: 'Focus', class: 'Class', meeting: 'Meeting', rest: 'Rest', admin: 'Admin', move: 'Move' };
-const TODAY_GREETING = { morning: 'Good morning,', afternoon: 'Good afternoon,', evening: 'Good evening,', night: 'Still up,' };
 const todayName = () => { try { const p = JSON.parse(localStorage.getItem('nylaos_profile') || '{}'); return (p.name || 'Nyla').split(' ')[0]; } catch (e) { return 'Nyla'; } };
 // A function, not a constant: C (her theme colors) exists only after the app has loaded.
 const todayCardStyle = () => ({ borderRadius: 16, background: C.card, border: `0.5px solid ${C.border}`, padding: 22, boxShadow: 'none' });
@@ -211,10 +210,9 @@ const CoachToday = () => {
   return (
     <div className="fade-in" style={{ maxWidth: 1180 }}>
       <CoachStyles/>
-      <CoachHero sky={part} eyebrow={`${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${moon ? ' · ' + moon.label : ''}`}
-        title={TODAY_GREETING[part]} accent={todayName() + '.'}
-        sub={ci.morningAt ? (dayPlan && dayPlan.note) || 'You checked in. Now protect the One Thing.' : (part === 'evening' || part === 'night') ? "The day is almost done. Put it down below, and set up tomorrow's first move." : 'Sixty seconds to check in, and your Coach will shape the day with you.'}
-        right={<button className="coach-press" onClick={() => openCoach({ mode: 'strategist', newThread: true, send: true, prompt: "Look at my day. What's the smartest way to spend it?" })} style={coachBtn('glass')}>Ask the Coach</button>}>
+      <CoachWelcome name={todayName()} eyebrow={`${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${moon ? ' · ' + moon.label : ''}`}/>
+      <div style={{ padding: '0 4px 22px', marginBottom: 22, borderBottom: `0.5px solid ${C.border}` }}>
+        <div style={{ fontSize: 13, color: C.textLight, lineHeight: 1.6 }}>{ci.morningAt ? (dayPlan && dayPlan.note) || 'You checked in. Now protect the One Thing.' : (part === 'evening' || part === 'night') ? "The day is almost done. Put it down below, and set up tomorrow's first move." : 'Sixty seconds to check in, and your Coach will shape the day with you.'}</div>
         <CoachStats items={[
           { value: ci.energy ? TODAY_ENERGY[ci.energy - 1][1] : '—', label: 'Energy' },
           { value: `${top3Saved.filter(x => x.done).length}/${top3Saved.filter(x => x.text).length || 3}`, label: 'Top 3 done' },
@@ -224,7 +222,7 @@ const CoachToday = () => {
           { value: `${Math.round(wk.focus / 6) / 10}h`, label: 'Focus this week' },
           ...(cyc ? [{ value: cyc.phase, label: `Cycle day ${cyc.day}` }] : []),
         ]}/>
-      </CoachHero>
+      </div>
 
       <TodayGlance/>
 

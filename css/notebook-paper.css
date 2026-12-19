@@ -1,0 +1,48 @@
+/* Notebook paper (js/notebook-paper.jsx picks it, page.paper saves it).
+   Lined paper keeps every line of text on a 32px rule, with a blush
+   margin line down the left like a real notebook. */
+
+.nb-paper { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.nb-paper-lined .rich-editor, .nb-paper-dots .rich-editor, .nb-paper-grid .rich-editor {
+  background-color: #fffdfb; background-attachment: local; }
+
+/* Lined: a rule every 32px, set 5px above each row's bottom so writing
+   sits on it (the editor has 28px of top padding). */
+.nb-paper-lined .rich-editor { line-height: 32px !important; padding-left: 76px !important;
+  background-image:
+    linear-gradient(90deg, transparent 56px, rgba(230,138,168,.55) 56px, rgba(230,138,168,.55) 57px, transparent 57px, transparent 60px, rgba(230,138,168,.28) 60px, rgba(230,138,168,.28) 61px, transparent 61px),
+    repeating-linear-gradient(180deg, transparent 0 31px, #efdbe5 31px 32px);
+  background-position: 0 0, 0 23px; }
+.nb-paper-lined .rich-editor > *, .nb-paper-lined .rich-editor li { margin: 0 !important; line-height: 32px !important; }
+.nb-paper-lined .rich-editor h1, .nb-paper-lined .rich-editor h2 { padding-top: 32px; }
+.nb-paper-lined .rich-editor h1 { font-size: 30px; }
+.nb-paper-lined .rich-editor h2 { font-size: 27px; }
+.nb-paper-lined .rich-editor h3 { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: #b0607e; }
+.nb-paper-lined .rich-editor ul, .nb-paper-lined .rich-editor ol { padding-left: 22px; }
+.nb-paper-lined .rich-editor hr { margin: 15px 0 16px !important; }
+.nb-paper-lined .rich-editor blockquote { padding-top: 0; padding-bottom: 0; }
+
+/* Dots and grid: a 24px grid. */
+.nb-paper-dots .rich-editor { background-image: radial-gradient(circle, #e7c9d7 1.1px, transparent 1.3px);
+  background-size: 24px 24px; background-position: 12px 16px; }
+.nb-paper-grid .rich-editor { background-image: linear-gradient(#f3e3ea 1px, transparent 1px), linear-gradient(90deg, #f3e3ea 1px, transparent 1px);
+  background-size: 24px 24px; background-position: -1px -1px; }
+
+/* Times on the Daily Page schedule. */
+.rich-editor .nb-time { display: inline-block; line-height: 1; vertical-align: baseline; min-width: 52px; font-size: 11.5px; color: #b58aa0; font-variant-numeric: tabular-nums; }
+
+html.dark .nb-paper-lined .rich-editor, html.dark .nb-paper-dots .rich-editor, html.dark .nb-paper-grid .rich-editor { background-color: transparent; }
+html.dark .nb-paper-lined .rich-editor { background-image:
+    linear-gradient(90deg, transparent 56px, rgba(230,138,168,.35) 56px, rgba(230,138,168,.35) 57px, transparent 57px),
+    repeating-linear-gradient(180deg, transparent 0 31px, rgba(255,255,255,.08) 31px 32px); }
+html.dark .nb-paper-dots .rich-editor { background-image: radial-gradient(circle, rgba(255,255,255,.16) 1.1px, transparent 1.3px); }
+html.dark .nb-paper-grid .rich-editor { background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); }
+
+/* The picker's swatches: tiny pieces of each paper. */
+.nb-swatch { width: 26px; height: 20px; border-radius: 6px; border: 1px solid #ecd6e0; cursor: pointer; padding: 0;
+  background-color: #fffdfb; transition: border-color .15s, box-shadow .15s; }
+.nb-swatch.on { border-color: #d9668e; box-shadow: 0 0 0 2px rgba(217,102,142,.18); }
+.nb-swatch-lined { background-image: linear-gradient(90deg, transparent 6px, rgba(230,138,168,.7) 6px 7px, transparent 7px), repeating-linear-gradient(180deg, transparent 0 4px, #e9cfdb 4px 5px); }
+.nb-swatch-dots { background-image: radial-gradient(circle, #d9b5c6 0.8px, transparent 1px); background-size: 5px 5px; }
+.nb-swatch-grid { background-image: linear-gradient(#ead5df 1px, transparent 1px), linear-gradient(90deg, #ead5df 1px, transparent 1px); background-size: 5px 5px; }
+html.dark .nb-swatch { background-color: #2a2230; border-color: #3d3045; }

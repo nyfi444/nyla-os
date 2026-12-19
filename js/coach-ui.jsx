@@ -101,13 +101,8 @@ const CoachStats = ({ items }) => (
   </div>
 );
 
-// The Coach's mark: a serif C in a fine ring.
-const CoachOrb = ({ size = 34, busy = false, dark = false }) => (
-  <div aria-hidden="true" style={{ width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center',
-    border: `1px solid ${dark ? 'rgba(255,250,247,.6)' : C.rose}`, background: dark ? 'transparent' : C.card,
-    fontFamily: coachSerif, fontStyle: 'italic', color: dark ? COACH_INK_ON_DARK : C.rose, fontSize: size * 0.48, lineHeight: 1,
-    animation: busy ? 'coachPulse 1.4s ease-in-out infinite' : undefined }}>C</div>
-);
+// The Coach's mark: the iridescent glass orb (js/coach-glow.jsx), at any size.
+const CoachOrb = ({ size = 34, busy = false }) => <CoachBubble size={size} busy={busy}/>;
 
 // Progress ring: one fine arc in her accent.
 const CoachRing = ({ pct = 0, size = 56, stroke = 3, label, sub, dark }) => {

@@ -44,3 +44,8 @@ NYLA_OS_*.md
 
 # Developer section: the picture of her projects (names, branches, last saves). Private.
 dev-data/
+
+# Her picture pack (banners, folder covers, photos). Most are other people's
+# pictures saved from Pinterest, so they never go in this public repo. She
+# uploads them on each device in Settings > Look & Photos (Dec 18 2026).
+look-pack/

@@ -71,6 +71,12 @@
   <script src="js/coach-ai.js"></script>
   <!-- The Obsidian vault bridge (window.Vault). -->
   <script src="js/vault-bridge.js"></script>
+  <script src="js/look-core.js"></script>
+  <script src="js/notebook-templates.js"></script>
+  <script src="js/look-store.js"></script>
+  <link rel="stylesheet" href="css/look.css" />
+  <link rel="stylesheet" href="css/coach-glow.css" />
+  <link rel="stylesheet" href="css/notebook-paper.css" />
   <!-- Firebase (cross-device sync) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -222,6 +228,7 @@
 <script type="text/nyla-jsx" src="js/money-sky.jsx"></script>
 <script type="text/nyla-jsx" src="js/close-day.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-ui.jsx"></script>
+<script type="text/nyla-jsx" src="js/coach-glow.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-chat.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-dreams.jsx"></script>
 <script type="text/nyla-jsx" src="js/coach-plan.jsx"></script>
@@ -249,6 +256,11 @@
 <script type="text/nyla-jsx" src="js/space.jsx"></script>
 <script type="text/nyla-jsx" src="js/numerology-data.js"></script>
 <script type="text/nyla-jsx" src="js/developer.jsx"></script>
+<script type="text/nyla-jsx" src="js/quick-links.jsx"></script>
+<script type="text/nyla-jsx" src="js/look.jsx"></script>
+<script type="text/nyla-jsx" src="js/look-drag.jsx"></script>
+<script type="text/nyla-jsx" src="js/notebook-paper.jsx"></script>
+<script type="text/nyla-jsx" src="js/look-settings.jsx"></script>
 <!-- Every text/nyla-jsx script (the modules above and the main script below) is run by js/boot.js:
      translated once with Babel (preset react only, plus flow-strip-types, so the rest stays modern
      JavaScript), saved on the device, and reused on every later open until the file changes. Babel's
@@ -1156,7 +1168,7 @@ if(_ap.fontSize === 'large')  document.documentElement.style.fontSize = '17px';
 if(_ap.fontSize === 'small')  document.documentElement.style.fontSize = '13px';
 
 // Density token — scales spacing across cards & layout via a CSS var, applied pre-render.
-const DENSITY_SCALE = { compact:0.8, comfortable:1, spacious:1.25 };
+const DENSITY_SCALE = { compact:0.66, comfortable:0.78, spacious:1 };   // tightened Dec 18 2026: the old default felt oversized
 document.documentElement.style.setProperty('--nyla-space', DENSITY_SCALE[_ap.density] ?? 1);
 
 // Screen size (Nov 30, 2026). The app was sized for a 13-14" laptop, so on Nyla's 16" MacBook
@@ -1202,7 +1214,9 @@ const C = {
   card:        _dk ? '#261c24' : '#fffcfd',
   lavLight:    _dk ? '#2a1e38' : '#ece4fc',
   pinkLight:   _dk ? '#2a1a20' : _pal.pinkLight,
-  gradA:       _dk ? 'linear-gradient(135deg,#2d1520,#1e1a2e)' : _pal.gradA,
+  // One soft wash in her main color (Dec 18 2026). It used to fade pink into
+  // lilac, the most common "AI made this" look; one hue reads as a surface.
+  gradA:       _dk ? 'linear-gradient(180deg,#2c1a24,#251a22)' : `linear-gradient(180deg,${mixHex(_pal.rose,'#ffffff',0.88)},${mixHex(_pal.rose,'#ffffff',0.94)})`,
   gradNight:   'linear-gradient(160deg,#1a0a2e 0%,#2d1450 60%,#120820 100%)',
 };
 
@@ -1238,7 +1252,7 @@ const NAV = [
   { id:'school',     label:'School',     sub:['Overview','Classes','Assignments & Exams','GPA','Syllabus','Semester HQ'] },
   { id:'learning',   label:'Learning Library', sub:['Overview','Books','Courses & More','Takeaways'] },
   { id:'wellness',   label:'Wellness & Rituals', sub:['Today','Rituals','Trends'] },
-  { id:'settings',   label:'Settings',   sub:['Profile','AI Connection','Chat History','Appearance','Customize Names','Notifications','Backup & Restore'] },
+  { id:'settings',   label:'Settings',   sub:['Profile','AI Connection','Chat History','Appearance','Look & Photos','Customize Names','Notifications','Backup & Restore'] },
 ];
 // Apply custom names
 const _cn = JSON.parse(localStorage.getItem('nylaos_custom_names')||'{}');
@@ -1401,7 +1415,7 @@ const ExportMenu = ({ title, content, meta='', csvData=null, onSaveToNotebook=nu
   return (
     <div style={{position:'relative'}} onClick={e=>e.stopPropagation()}>
       <button onClick={()=>setOpen(o=>!o)} title="Export"
-        style={{padding:'4px 10px',borderRadius:8,background:`${C.lavender}60`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:10.5,cursor:'pointer'}}>⬇ Export</button>
+        style={{padding:'4px 10px',borderRadius:8,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:10.5,cursor:'pointer'}}>⬇ Export</button>
       {open && (
         <div style={{position:'absolute',top:'110%',right:0,zIndex:200,background:C.card,border:`0.5px solid ${C.border}`,
           borderRadius:12,boxShadow:'0 6px 24px rgba(0,0,0,0.15)',padding:6,minWidth:190,display:'flex',flexDirection:'column',gap:1}}>
@@ -1515,33 +1529,33 @@ const _cardPad = (typeof window!=='undefined' && window.innerWidth < 700) ? 16 :
 const Card = ({ children, style={}, onClick, className='' }) => (
   <div onClick={onClick} className={`nyla-card ${className}`} style={{
     background:C.card, border:`0.5px solid ${C.border}`,
-    borderRadius:18, padding:`calc(${_cardPad}px * var(--nyla-space, 1))`,
+    borderRadius:16, padding:`calc(${_cardPad}px * var(--nyla-space, 1))`,
     boxShadow: _dk ? '0 1px 2px rgba(0,0,0,.25)' : `0 1px 2px rgba(64,24,40,.04), 0 8px 24px ${C.rose}0d`,
     ...style,
   }}>{children}</div>
 );
 
 const SectionHeading = ({ children, style={} }) => (
-  <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:C.rose, fontWeight:500, marginBottom:14, letterSpacing:.1, ...style }}>
+  <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:14, color:C.rose, fontWeight:500, marginBottom:8, letterSpacing:.1, ...style }}>
     {children}
   </div>
 );
 
 const Pill = ({ children, active, onClick, style={} }) => (
   <button onClick={onClick} style={{
-    padding:'6px 14px', borderRadius:20,
+    padding:'5px 12px', borderRadius:20,
     background: active ? C.rose : `${C.pink}60`,
     color: active ? '#fff' : C.rose,
     border:`0.5px solid ${active ? C.rose : C.border}`,
     boxShadow: active ? `0 4px 12px ${C.rose}35` : 'none',
-    fontSize:12.5, fontWeight: active ? 500 : 400, cursor:'pointer', transition:'all 0.15s', ...style,
+    fontSize:12, fontWeight: active ? 500 : 400, cursor:'pointer', transition:'all 0.15s', ...style,
   }}>{children}</button>
 );
 
 const Checkbox = ({ checked, onChange, size=20 }) => (
   <button onClick={onChange} aria-checked={checked} role="checkbox" style={{
     width:size, height:size, borderRadius:'50%', flexShrink:0,
-    background: checked ? `linear-gradient(135deg, ${C.rose}, ${C.accent})` : 'transparent',
+    background: checked ? `${C.rose}` : 'transparent',
     border:`1.5px solid ${checked ? C.rose : C.accent}`,
     cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', transition:'all 0.15s',
     animation: checked ? 'checkPop 0.3s ease' : 'none',
@@ -1570,27 +1584,30 @@ const InlineInput = ({ value, onChange, placeholder, style={}, ...rest }) => (
 const PageTitle = ({ children, subtitle, right }) => (
   <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', gap:12, marginBottom:14, flexWrap:'wrap' }}>
     <div>
-      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:25, lineHeight:1.15, color:C.rose, letterSpacing:-.2 }}>{children}</div>
-      {subtitle && <div style={{ fontSize:12.5, color:C.textLight, marginTop:3 }}>{subtitle}</div>}
+      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:20, lineHeight:1.15, color:C.rose, letterSpacing:-.2 }}>{children}</div>
+      {subtitle && <div style={{ fontSize:11.5, color:C.textLight, marginTop:2 }}>{subtitle}</div>}
     </div>
     {right}
   </div>
 );
 
-const EmptyState = ({ icon='✦', title, text, action }) => (
-  <div style={{ textAlign:'center', padding:'36px 20px', borderRadius:18, border:`1px dashed ${C.border}`, background:`${C.pinkLight}80` }}>
-    <div style={{ width:52, height:52, margin:'0 auto 12px', borderRadius:16, display:'grid', placeItems:'center', fontSize:22, background:C.gradA }}>{icon}</div>
-    <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:17, color:C.rose, marginBottom:4 }}>{title}</div>
-    {text && <div style={{ fontSize:12.5, color:C.textLight, maxWidth:340, margin:'0 auto', lineHeight:1.6 }}>{text}</div>}
-    {action && <div style={{ marginTop:14 }}>{action}</div>}
+// Nothing here yet: a quiet line of serif and a next step. The emoji in a
+// tinted square is gone (Dec 18 2026); icon is still accepted.
+const EmptyState = ({ title, text, action }) => (
+  <div style={{ textAlign:'center', padding:'22px 18px', borderRadius:16, border:`0.5px solid ${C.border}`, background:C.card }}>
+    <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:C.text, marginBottom:4, letterSpacing:-.2 }}>{title}</div>
+    {text && <div style={{ fontSize:13, color:C.textLight, maxWidth:360, margin:'0 auto', lineHeight:1.6, textWrap:'pretty' }}>{text}</div>}
+    {action && <div style={{ marginTop:16 }}>{action}</div>}
   </div>
 );
 
-const StatTile = ({ label, value, sub, color, icon }) => (
-  <Card style={{ padding:'14px 16px', position:'relative', overflow:'hidden' }}>
-    <div style={{ position:'absolute', right:-18, top:-18, width:70, height:70, borderRadius:'50%', background:`${color||C.rose}14` }}/>
-    <div style={{ fontSize:10.5, color:C.textMuted, textTransform:'uppercase', letterSpacing:.7, fontWeight:600 }}>{icon?`${icon} `:''}{label}</div>
-    <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:26, color:color||C.rose, lineHeight:1.2, marginTop:4 }}>{value}</div>
+// A number and its label. One ink color for every number (Dec 18 2026): the
+// old tile had an emoji, a blob in the corner and a different color per tile.
+// color and icon are still accepted so callers need no change.
+const StatTile = ({ label, value, sub }) => (
+  <Card style={{ padding:'9px 12px' }}>
+    <div style={{ fontSize:11, color:C.textLight, fontWeight:500 }}>{label}</div>
+    <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:19, color:C.text, lineHeight:1.15, marginTop:2, fontVariantNumeric:'tabular-nums' }}>{value}</div>
     {sub && <div style={{ fontSize:11.5, color:C.textLight, marginTop:2 }}>{sub}</div>}
   </Card>
 );
@@ -1758,7 +1775,7 @@ const SyncButton = () => {
                 style={{width:'100%',padding:'9px',borderRadius:9,background:C.rose,color:'#fff',
                   border:'none',cursor:'pointer',fontSize:13,marginBottom:6}}>Keep this device's changes</button>
               <button onClick={()=>{if(window.confirm('Discard this device\'s unsaved changes and load the other device\'s version?')){resolveConflictUseCloud();setOpen(false);}}}
-                style={{width:'100%',padding:'9px',borderRadius:9,background:`${C.lavender}90`,color:C.rose,
+                style={{width:'100%',padding:'9px',borderRadius:9,background:C.pinkLight,color:C.rose,
                   border:`0.5px solid ${C.border}`,cursor:'pointer',fontSize:13}}>Use the other device's version</button>
             </>
           ) : sync.user ? (
@@ -1780,7 +1797,7 @@ const SyncButton = () => {
                     style={{width:'100%',padding:'9px',borderRadius:9,background:C.rose,color:'#fff',
                       border:'none',cursor:'pointer',fontSize:13,marginBottom:6}}>↑ Push — save to cloud</button>
                   <button onClick={()=>{_cloudLoad(true);setOpen(false);}}
-                    style={{width:'100%',padding:'9px',borderRadius:9,background:`${C.lavender}90`,color:C.rose,
+                    style={{width:'100%',padding:'9px',borderRadius:9,background:C.pinkLight,color:C.rose,
                       border:`0.5px solid ${C.border}`,cursor:'pointer',fontSize:13,marginBottom:6}}>↓ Pull — load from cloud</button>
                 </>
               )}
@@ -2024,7 +2041,7 @@ const LeftSidebar = ({ activeNav, onNavSelect, activeSub, onSubSelect, labels, o
     <div style={{ ...col, width: labels?236:68, transition:'width .2s ease', background:C.sidebarBg, borderRight:`0.5px solid ${C.border}`, padding: labels?'16px 10px 10px':'16px 0 10px', flexShrink:0, overflow:'hidden' }}>
       <div style={{ display:'flex', alignItems:'center', justifyContent: labels?'flex-start':'center', gap:10, margin:'0 0 14px', paddingLeft: labels?6:0, flexShrink:0 }}>
         <button onClick={()=>onNavSelect('home')} aria-label="Home" style={{ width:34, height:34, borderRadius:11, border:'none', cursor:'pointer', position:'relative', flexShrink:0,
-          background:`linear-gradient(135deg, ${C.rose}, ${C.accent})`, color:'#fff', fontFamily:"'DM Serif Display',serif", fontSize:16, boxShadow:`0 4px 12px ${C.rose}40` }}>
+          background:`${C.rose}`, color:'#fff', fontFamily:"'DM Serif Display',serif", fontSize:16, boxShadow:`0 4px 12px ${C.rose}40` }}>
           N<span style={{ position:'absolute', top:3, right:5, fontSize:7 }}>✦</span>
         </button>
         {labels && <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:19, color:C.rose, whiteSpace:'nowrap', flex:1 }}>Nyla OS</span>}
@@ -2043,122 +2060,6 @@ const LeftSidebar = ({ activeNav, onNavSelect, activeSub, onSubSelect, labels, o
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
         {labels && 'Icons only'}
       </button>
-    </div>
-  );
-};
-
-/* ── Quick Links ────────────────────────────────────────────────────
-   Yours to edit: add a link, remove one, nudge it left or right. Saved
-   in nylaos_quick_links, so it syncs with everything else. */
-const QUICK_LINKS = [
-  { label:'Velaura',      url:'https://nyfi444.github.io/Veluera-dashboard/veluera-biz.html', emoji:'🌸' },
-  { label:'Pinterest',    url:'https://pinterest.com',              emoji:'📌' },
-  { label:'Spotify',      url:'https://spotify.com',                emoji:'🎵' },
-  { label:'Claude',       url:'https://claude.ai',                  emoji:'✦'  },
-  { label:'Canvas',       url:'https://canvas.instructure.com',     emoji:'🎓' },
-  { label:'Google Docs',  url:'https://docs.google.com',            emoji:'📝' },
-  { label:'Drive',        url:'https://drive.google.com',           emoji:'📁' },
-  { label:'Sheets',       url:'https://sheets.google.com',          emoji:'📊' },
-  { label:'Shopify',      url:'https://shopify.com',                emoji:'🛍️' },
-];
-const QL_KEY = 'nylaos_quick_links';
-// Links added after launch. They're appended once to a saved list too, so
-// someone who already edited their links still gets them (and can remove them).
-const ADDED_QUICK_LINKS = [
-  { key:'shq_biz_v1',  label:'Semester HQ OS',   url:'https://biz.semester-hq.com', emoji:'🗂️' },
-  { key:'shq_site_v1', label:'Semester HQ Site', url:'https://semester-hq.com',     emoji:'🌐' },
-  { key:'shq_app_v1',  label:'Semester HQ App',  url:'https://app.semester-hq.com', emoji:'🎓' },
-];
-const loadQuickLinks = () => {
-  const saved = JSON.parse(localStorage.getItem(QL_KEY)||'null');
-  let links = saved || QUICK_LINKS.map((l,i)=>({ ...l, id:i+1 }));
-  const seen = JSON.parse(localStorage.getItem('nylaos_quick_links_added')||'[]');
-  const fresh = ADDED_QUICK_LINKS.filter(l=>!seen.includes(l.key));
-  if (fresh.length) {
-    fresh.forEach((l,i)=>{ if (!links.some(x=>x.url.replace(/\/$/,'')===l.url)) links = [...links, { label:l.label, url:l.url, emoji:l.emoji, id:Date.now()+i }]; });
-    localStorage.setItem(QL_KEY, JSON.stringify(links));
-    localStorage.setItem('nylaos_quick_links_added', JSON.stringify([...seen, ...fresh.map(l=>l.key)]));
-  }
-  return links;
-};
-const normalizeUrl = u => { const t=u.trim(); if(!t) return ''; return /^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`; };
-const linkHost = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch(e) { return ''; } };
-
-const QuickLinkIcon = ({ link, size=18 }) => {
-  const [broken, setBroken] = useState(false);
-  const host = linkHost(link.url);
-  if (link.emoji || broken || !host) return <span style={{ fontSize:size-3, lineHeight:1 }}>{link.emoji||'🔗'}</span>;
-  return <img src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`} alt="" width={size} height={size} onError={()=>setBroken(true)} style={{ borderRadius:4 }}/>;
-};
-
-const QuickLinksBar = () => {
-  const [links, setLinks] = useState(loadQuickLinks);
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ label:'', url:'', emoji:'' });
-  const save = l => { setLinks(l); localStorage.setItem(QL_KEY, JSON.stringify(l)); };
-  const add = () => {
-    const url = normalizeUrl(form.url);
-    if (!url) { toast('Paste a link first','error'); return; }
-    const label = form.label.trim() || linkHost(url) || 'Link';
-    save([...links, { id:Date.now(), label, url, emoji:form.emoji.trim() }]);
-    setForm({ label:'', url:'', emoji:'' });
-    toast('Link added','success',1300);
-  };
-  const remove = id => save(links.filter(l=>l.id!==id));
-  const move = (i, dir) => { const j=i+dir; if(j<0||j>=links.length) return; const n=[...links]; [n[i],n[j]]=[n[j],n[i]]; save(n); };
-  const chipBase = { display:'inline-flex', alignItems:'center', gap:7, padding:'7px 14px', borderRadius:22, background:C.card,
-    border:`0.5px solid ${C.border}`, color:C.text, fontSize:12.5, fontWeight:500, textDecoration:'none', transition:'all 0.15s',
-    boxShadow:`0 2px 8px ${C.rose}0f` };
-  // Not editing: one row of app-style icons, like Safari's Favorites; it scrolls sideways when there are many.
-  if (!editing) return (
-    <div style={{ marginBottom:14 }}>
-      <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:4 }}>
-        <div style={{ fontSize:13, color:C.textLight, fontWeight:600 }}>Favorites</div>
-        <button onClick={()=>setEditing(true)} style={{ fontSize:13, color:C.rose, background:'none', border:'none', cursor:'pointer', fontFamily:'inherit', padding:'4px 2px' }}>{links.length ? 'Edit' : '+ Add a link'}</button>
-      </div>
-      <div className="no-scrollbar" style={{ display:'flex', gap:4, overflowX:'auto', margin:'0 -6px', padding:'2px 0 4px', WebkitOverflowScrolling:'touch' }}>
-        {links.map(link => (
-          <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" title={link.label} className="ql-tile"
-            style={{ width:62, flexShrink:0, display:'flex', flexDirection:'column', alignItems:'center', gap:5, textDecoration:'none', padding:'4px 0' }}>
-            <span className="ql-icon" style={{ width:44, height:44, borderRadius:12, display:'grid', placeItems:'center', background:C.card, border:`0.5px solid ${C.border}`, boxShadow:`0 1px 2px rgba(64,24,40,.05), 0 4px 12px ${C.rose}10` }}><QuickLinkIcon link={link} size={23}/></span>
-            <span style={{ fontSize:10.5, color:C.text, maxWidth:60, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{link.label}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-  return (
-    <div style={{ marginBottom:22 }}>
-      <div style={{ display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
-        {links.map((link,i) => editing ? (
-          <span key={link.id} style={{ ...chipBase, paddingRight:6, borderStyle:'dashed' }}>
-            <button onClick={()=>move(i,-1)} disabled={i===0} title="Move left" style={{ background:'none', border:'none', color:C.textMuted, cursor:'pointer', fontSize:11, padding:0, opacity:i===0?.3:1 }}>‹</button>
-            <QuickLinkIcon link={link}/>{link.label}
-            <button onClick={()=>move(i,1)} disabled={i===links.length-1} title="Move right" style={{ background:'none', border:'none', color:C.textMuted, cursor:'pointer', fontSize:11, padding:0, opacity:i===links.length-1?.3:1 }}>›</button>
-            <button onClick={()=>remove(link.id)} title={`Remove ${link.label}`} style={{ width:20, height:20, borderRadius:'50%', border:'none', background:`${C.rose}20`, color:C.rose, cursor:'pointer', fontSize:12, lineHeight:1 }}>×</button>
-          </span>
-        ) : (
-          <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" style={chipBase}
-            onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.borderColor=C.rose;}}
-            onMouseLeave={e=>{e.currentTarget.style.transform='none';e.currentTarget.style.borderColor=C.border;}}>
-            <QuickLinkIcon link={link}/>{link.label}
-          </a>
-        ))}
-        <button onClick={()=>setEditing(e=>!e)} style={{ ...chipBase, cursor:'pointer', background: editing?C.rose:'transparent', color: editing?'#fff':C.textLight, boxShadow:'none', borderStyle: editing?'solid':'dashed' }}>
-          {editing ? '✓ Done' : links.length ? '✎ Edit links' : '+ Add a link'}
-        </button>
-      </div>
-      {editing && (
-        <Card className="fade-in" style={{ marginTop:12, padding:'12px 14px', display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
-          <input value={form.emoji} onChange={e=>setForm(f=>({...f,emoji:e.target.value}))} placeholder="🙂" maxLength={4} title="Emoji (optional — otherwise the site's icon)"
-            style={{ width:48, textAlign:'center', padding:'8px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, fontSize:14 }}/>
-          <input value={form.label} onChange={e=>setForm(f=>({...f,label:e.target.value}))} placeholder="Name"
-            style={{ width:140, padding:'8px 12px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:13, fontFamily:'inherit' }}/>
-          <input value={form.url} onChange={e=>setForm(f=>({...f,url:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&add()} placeholder="Link, e.g. notion.so"
-            style={{ flex:1, minWidth:180, padding:'8px 12px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:13, fontFamily:'inherit' }}/>
-          <button onClick={add} style={{ padding:'8px 18px', borderRadius:10, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>Add link</button>
-        </Card>
-      )}
     </div>
   );
 };
@@ -2244,6 +2145,7 @@ const HomeOverview = () => {
 
   const h = new Date().getHours();
   const greeting = h<5?'Still up':h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const bannerOn = useLookBannerOn();
   const heroBg = _dk
     ? 'radial-gradient(120% 140% at 0% 0%, #3a1f33 0%, #231a2e 55%, #1a1424 100%)'
     : `radial-gradient(120% 160% at 0% 0%, ${C.pink} 0%, ${C.lavLight} 55%, ${C.cream} 100%)`;
@@ -2258,15 +2160,19 @@ const HomeOverview = () => {
 
   return (
     <div className="fade-in" style={{ maxWidth:980 }}>
+      {/* Banner (js/look.jsx), like a Notion cover; with a banner the greeting sits on the page below it */}
+      <LookBanner />
       {/* Hero: the greeting, moon, personal day and cycle come first, like opening the app to your day */}
-      <div style={{ position:'relative', overflow:'hidden', borderRadius:24, padding: isMobile?'18px 18px':'24px 30px', marginBottom:14, background:heroBg, border:`0.5px solid ${C.border}` }}>
+      <div style={{ position:'relative', overflow:'hidden', borderRadius:24, padding: isMobile?'18px 18px':'24px 30px', marginBottom:14, background:heroBg, border:`0.5px solid ${C.border}`,
+        ...(bannerOn ? { background:'none', border:'none', borderRadius:0, overflow:'visible', padding: isMobile?'16px 4px 4px':'22px 6px 6px' } : {}) }}>
+        {!bannerOn && <>
         <div className="hero-orb" style={{ position:'absolute', right:-60, top:-80, width:280, height:280, borderRadius:'50%', background:`radial-gradient(circle, ${C.rose}35, transparent 65%)` }}/>
-        <div className="hero-orb" style={{ position:'absolute', right:120, bottom:-120, width:220, height:220, borderRadius:'50%', background:`radial-gradient(circle, ${C.accent}30, transparent 65%)`, animationDelay:'-4s' }}/>
+        <div className="hero-orb" style={{ position:'absolute', right:120, bottom:-120, width:220, height:220, borderRadius:'50%', background:`radial-gradient(circle, ${C.accent}30, transparent 65%)`, animationDelay:'-4s' }}/></>}
         <div style={{ position:'relative' }}>
           <div style={{ fontSize:11.5, color:C.textLight, letterSpacing:1.1, textTransform:'uppercase', marginBottom:4 }}>
             {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
           </div>
-          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize: isMobile?27:36, lineHeight:1.05, color:C.rose, marginBottom:8 }}>{greeting}, {userName}<span style={{ color:C.accent }}> ✦</span></div>
+          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize: isMobile?21:24, lineHeight:1.1, color:C.rose, marginBottom:6, letterSpacing:-.3 }}>{greeting}, {userName}</div>
           {todayAffirm && <div style={{ fontFamily:"'DM Serif Display',serif", fontStyle:'italic', fontSize: isMobile?14.5:16, color:C.roseDark, opacity:.85, maxWidth:560, lineHeight:1.45, marginBottom:12 }}>“{todayAffirm}”</div>}
           <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
             <span className="glass-chip">{moon.emoji} {moon.label}</span>
@@ -2285,6 +2191,8 @@ const HomeOverview = () => {
       <WrappedBanner />
       <MorningBrief />
       <BizCard />
+      <LookFolders />
+      <LookMoodBoard />
       <QuickLinksBar />
 
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr':'1.35fr 1fr', gap:16 }}>
@@ -2338,7 +2246,7 @@ const HomeOverview = () => {
           <div style={{ display:'flex', flexWrap:'wrap', gap:7 }}>
             {habits.map(hb=>{
               const on = !!habitLog[`${hb.id}_${today}`];
-              return <button key={hb.id} onClick={()=>toggleHabit(hb.id)} style={{ padding:'7px 12px', borderRadius:20, fontSize:12.5, cursor:'pointer', fontFamily:'inherit', border:`0.5px solid ${on?C.rose:C.border}`, background:on?`linear-gradient(135deg, ${C.rose}, ${C.accent})`:'transparent', color:on?'#fff':C.text, transition:'all .15s' }}>{on?'✓ ':''}{hb.name}</button>;
+              return <button key={hb.id} onClick={()=>toggleHabit(hb.id)} style={{ padding:'7px 12px', borderRadius:20, fontSize:12.5, cursor:'pointer', fontFamily:'inherit', border:`0.5px solid ${on?C.rose:C.border}`, background:on?`${C.rose}`:'transparent', color:on?'#fff':C.text, transition:'all .15s' }}>{on?'✓ ':''}{hb.name}</button>;
             })}
           </div>
         </Card>
@@ -2356,7 +2264,7 @@ const HomeOverview = () => {
                   <span style={{ fontSize:12, color:C.rose, fontWeight:600 }}>{g.progress||0}%</span>
                 </div>
                 <div style={{ height:7, borderRadius:4, background:`${C.pink}70`, overflow:'hidden' }}>
-                  <div style={{ height:'100%', width:`${g.progress||0}%`, borderRadius:4, background:`linear-gradient(90deg, ${C.accent}, ${C.rose})`, transition:'width .4s' }}/>
+                  <div style={{ height:'100%', width:`${g.progress||0}%`, borderRadius:4, background:`${C.rose}`, transition:'width .4s' }}/>
                 </div>
                 <div style={{ fontSize:10.5, color:C.textMuted, marginTop:4 }}>{g.venture?`💼 ${g.venture}`:g.category||''}{g.targetDate?` · by ${new Date(g.targetDate+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}</div>
               </div>
@@ -2372,7 +2280,7 @@ const HomeOverview = () => {
       </div>
 
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr':'1fr 1fr', gap:16, marginTop:16 }}>
-        <Card style={{ background:`linear-gradient(135deg,${C.lavender}70,${C.pink}45)`, border:'none' }}>
+        <Card style={{ background:`${C.pinkLight}`, border:'none' }}>
           <HomeLabel action={<LinkBtn onClick={()=>setEditAffirms(e=>!e)}>{editAffirms?'Done':'Edit'}</LinkBtn>}>Affirmations</HomeLabel>
           {!editAffirms ? (
             <div style={{ display:'flex', flexDirection:'column', gap:6 }}>
@@ -2497,7 +2405,7 @@ const FocusMode = () => {
           </svg>
           {focusTask && <div style={{ fontSize:14, color:C.text, margin:'10px auto 0', maxWidth:360 }}>Focusing on <b>{focusTask.text}</b></div>}
           <div style={{ display:'flex', gap:10, justifyContent:'center', marginTop:18 }}>
-            <button onClick={running?pause:start} style={{ padding:'13px 40px', borderRadius:30, border:'none', fontSize:15, fontWeight:600, cursor:'pointer', color:'#fff', background:`linear-gradient(135deg, ${modeColor}, ${mode==='focus'?C.accent:'#5b8ed6'})`, boxShadow:`0 10px 26px ${modeColor}40` }}>{running?'Pause':remaining<total?'Resume':'Start'}</button>
+            <button onClick={running?pause:start} style={{ padding:'13px 40px', borderRadius:30, border:'none', fontSize:15, fontWeight:600, cursor:'pointer', color:'#fff', background:`${modeColor}`, boxShadow:`0 10px 26px ${modeColor}40` }}>{running?'Pause':remaining<total?'Resume':'Start'}</button>
             <button onClick={reset} style={{ padding:'13px 20px', borderRadius:30, border:`0.5px solid ${C.border}`, background:C.card, color:C.text, fontSize:14, cursor:'pointer' }}>Reset</button>
             <button onClick={finish} title="Skip to the next session" style={{ padding:'13px 16px', borderRadius:30, border:`0.5px solid ${C.border}`, background:C.card, color:C.textMuted, fontSize:14, cursor:'pointer' }}>⏭</button>
           </div>
@@ -2660,7 +2568,8 @@ const EventEditor = ({ initial, data, onClose }) => {
 const CalItemChip = ({ item, onOpen, onToggle, compact }) => (
   <div onClick={e=>{ e.stopPropagation(); onOpen(item); }} title={`${item.time?fmtTime(item.time)+' · ':''}${item.text}`}
     style={{ display:'flex', alignItems:'center', gap:5, padding: compact?'2px 6px':'5px 8px', borderRadius:7, marginBottom:3, cursor:'pointer', fontSize: compact?10.5:12,
-      background: item.kind==='task' ? 'transparent' : `${item.color}1c`, borderLeft: item.kind==='task'?'none':`3px solid ${item.color}`, color:C.text, minWidth:0 }}>
+      background: item.kind==='task' ? 'transparent' : `${item.color}18`, color:C.text, minWidth:0 }}>
+    {item.kind==='event' && <span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:item.color, flexShrink:0 }}/>}
     {item.kind!=='event' && (
       <span onClick={e=>{ e.stopPropagation(); onToggle(item); }} style={{ width: compact?10:13, height: compact?10:13, borderRadius: item.kind==='task'?'50%':3, flexShrink:0, border:`1.3px solid ${item.color}`, background:item.done?item.color:'transparent' }}/>
     )}
@@ -2687,7 +2596,7 @@ const DayDrawer = ({ dateKey, data, onOpen, onAdd }) => {
       <div style={{ fontSize:11, color:C.textMuted, textTransform:'uppercase', letterSpacing:.9 }}>{d.toLocaleDateString('en-US',{weekday:'long'})}</div>
       <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:26, color:C.rose, lineHeight:1.15, marginBottom:8 }}>{d.toLocaleDateString('en-US',{month:'long',day:'numeric'})}</div>
       <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:14 }}>
-        <span style={{ fontSize:11.5, padding:'3px 10px', borderRadius:20, background:`${C.lavender}70`, color:C.text }}>{moon.emoji} {moon.label}</span>
+        <span style={{ fontSize:11.5, padding:'3px 10px', borderRadius:20, background:C.pinkLight, color:C.text }}>{moon.emoji} {moon.label}</span>
         {cycle && <span style={{ fontSize:11.5, padding:'3px 10px', borderRadius:20, background:`${cycle.color}22`, color:C.text }}><span style={{ color:cycle.color }}>●</span> {cycle.name} · day {cycle.day}</span>}
       </div>
       {items.length===0 && <div style={{ fontSize:13, color:C.textMuted, fontStyle:'italic', marginBottom:12 }}>A free day.</div>}
@@ -2755,10 +2664,10 @@ const CalendarPanel = ({ sub }) => {
                   <div key={key} onClick={()=>setSelected(key)} onDoubleClick={()=>addAt({ date:key })}
                     style={{ minHeight: isMobile?54:108, padding: isMobile?'4px 3px':'6px 6px 4px', borderRadius: isMobile?10:14, cursor:'pointer', position:'relative', overflow:'hidden',
                       background: isSel ? `${C.rose}12` : inMonth ? C.card : 'transparent', border:`0.5px solid ${isSel?C.rose+'70':inMonth?C.border:'transparent'}`, opacity: inMonth?1:.45, transition:'background .15s' }}>
-                    {cycle && inMonth && <div style={{ position:'absolute', top:0, left:0, right:0, height:2.5, background:cycle.color, opacity:.55 }}/>}
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:3 }}>
                       <span style={{ width:24, height:24, borderRadius:'50%', display:'grid', placeItems:'center', fontSize:12.5, fontWeight:isToday?700:500,
-                        background: isToday?`linear-gradient(135deg, ${C.rose}, ${C.accent})`:'transparent', color: isToday?'#fff':C.text }}>{d.getDate()}</span>
+                        background: isToday?`${C.rose}`:'transparent', color: isToday?'#fff':C.text }}>{d.getDate()}</span>
+                      {cycle && inMonth && <span title={cycle.name || cycle.label || 'Cycle'} aria-hidden="true" style={{ width:5, height:5, borderRadius:'50%', background:cycle.color, opacity:.75, marginLeft:'auto', marginRight: 4 }}/>}
                       {!isMobile && ['New Moon','Full Moon'].includes(getMoonForDate(d).label) && <span style={{ fontSize:10 }} title={getMoonForDate(d).label}>{getMoonForDate(d).emoji}</span>}
                     </div>
                     {isMobile
@@ -2808,7 +2717,7 @@ const CalendarPanel = ({ sub }) => {
               {days.map((d,i)=>{ const k = keys[i]; const isToday = k===todayKey; const allDay = (data.byDay[k]||[]).filter(it=>!it.time); return (
                 <div key={k} onClick={()=>{ setCursor(d); setSelected(k); }} style={{ padding:'10px 6px 8px', borderLeft:`0.5px solid ${C.border}`, cursor:'pointer', minWidth:0 }}>
                   <div style={{ textAlign:'center', fontSize:10.5, color:C.textMuted, textTransform:'uppercase', letterSpacing:.8 }}>{DAYS[d.getDay()]}</div>
-                  <div style={{ margin:'2px auto 6px', width:32, height:32, borderRadius:'50%', display:'grid', placeItems:'center', fontSize:16, fontWeight:600, background:isToday?`linear-gradient(135deg, ${C.rose}, ${C.accent})`:'transparent', color:isToday?'#fff':C.text }}>{d.getDate()}</div>
+                  <div style={{ margin:'2px auto 6px', width:32, height:32, borderRadius:'50%', display:'grid', placeItems:'center', fontSize:16, fontWeight:600, background:isToday?`${C.rose}`:'transparent', color:isToday?'#fff':C.text }}>{d.getDate()}</div>
                   {allDay.map(it=><CalItemChip key={it.kind+it.id} item={it} onOpen={open} onToggle={data.toggle} compact/>)}
                 </div>
               ); })}
@@ -2822,7 +2731,7 @@ const CalendarPanel = ({ sub }) => {
                   {out.map(({it,s,e,lane})=>(
                     <div key={it.kind+it.id} onClick={()=>open(it)} title={it.text}
                       style={{ position:'absolute', top:(s-START*60)/60*HOUR_H+1, height:Math.max(20,(e-s)/60*HOUR_H-2), left:`calc(${lane/n*100}% + 2px)`, width:`calc(${100/n}% - 4px)`,
-                        borderRadius:8, padding:'3px 6px', background:`${it.color}26`, borderLeft:`3px solid ${it.color}`, color:C.text, fontSize:11, overflow:'hidden', cursor:'pointer', zIndex:1 }}>
+                        borderRadius:8, padding:'3px 6px', background:`${it.color}26`, color:C.text, fontSize:11, overflow:'hidden', cursor:'pointer', zIndex:1 }}>
                       <div style={{ fontWeight:600, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', textDecoration:it.done?'line-through':'none' }}>{it.text}</div>
                       <div style={{ color:C.textMuted, fontSize:10 }}>{fmtTime(it.time)}{it.endTime?` – ${fmtTime(it.endTime)}`:''}{it.location?` · ${it.location}`:''}</div>
                     </div>
@@ -3133,8 +3042,8 @@ const HabitTracker = () => {
                   <button onClick={()=>setEditing({ ...h })} aria-label="Edit habit" style={{ width:28, height:28, borderRadius:9, border:`0.5px solid ${C.border}`, background:'transparent', color:C.textMuted, cursor:'pointer' }}>⋯</button>
                 </div>
                 <div style={{ display:'flex', gap:14, marginTop:12, fontSize:11.5, color:C.textLight }}>
-                  <span title="Current streak">🔥 <b style={{ color:C.text }}>{st.streak}</b> streak</span>
-                  <span title="Best streak">🏆 <b style={{ color:C.text }}>{st.best}</b> best</span>
+                  <span title="Current streak"><b style={{ color:C.text }}>{st.streak}</b> day streak</span>
+                  <span title="Best streak"><b style={{ color:C.text }}>{st.best}</b> best</span>
                   <span title="Last 30 days">◔ <b style={{ color:C.text }}>{st.rate}%</b> 30d</span>
                 </div>
                 <div style={{ display:'flex', gap:4, marginTop:10 }}>
@@ -3163,7 +3072,7 @@ const HabitTracker = () => {
               <Card key={h.id} style={{ padding:'14px 16px' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:10, flexWrap:'wrap' }}>
                   <span style={{ fontSize:18 }}>{emoji}</span><span style={{ fontSize:14, fontWeight:600, color:C.text, flex:1 }}>{name}</span>
-                  <span style={{ fontSize:11.5, color:C.textLight }}>🔥 {st.streak} · 🏆 {st.best} · {st.rate}% last 30 days</span>
+                  <span style={{ fontSize:11.5, color:C.textLight }}>{st.streak} day streak · best {st.best} · {st.rate}% last 30 days</span>
                 </div>
                 <div style={{ overflowX:'auto' }}>
                   <div style={{ display:'grid', gridTemplateRows:'repeat(7, 13px)', gridAutoFlow:'column', gridAutoColumns:'13px', gap:3, width:'max-content' }}>
@@ -3263,7 +3172,7 @@ const BucketList = () => {
         {filtered.map(item=>{
           const lv=BUCKET_LEVELS.find(l=>l.key===item.level)||BUCKET_LEVELS[0];
           return (
-            <Card key={item.id} className="card-hover" style={{padding:'12px 16px',borderLeft:`3px solid ${lv.color}`,opacity:item.done?0.6:1}}>
+            <Card key={item.id} className="card-hover" style={{padding:'12px 16px',opacity:item.done?0.6:1}}>
               <div style={{display:'flex',alignItems:'center',gap:12}}>
                 <button onClick={()=>toggle(item.id)} style={{width:22,height:22,borderRadius:6,border:`1.5px solid ${lv.color}`,background:item.done?lv.color:'transparent',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:12,color:'#fff',animation:item.done?'checkPop 0.3s ease':'none'}}>{item.done?'✓':''}</button>
                 <div style={{flex:1}}>
@@ -3467,7 +3376,7 @@ const ProsConsMaker = () => {
             </div>
           )}
           {active.resolved&&(
-            <Card style={{marginTop:16,padding:'14px 18px',background:`${C.lavender}40`,textAlign:'center'}}>
+            <Card style={{marginTop:16,padding:'14px 18px',background:C.pinkLight,textAlign:'center'}}>
               <div style={{fontSize:12,color:C.textMuted,marginBottom:4}}>Decision Made</div>
               <div style={{fontSize:16,fontFamily:"'DM Serif Display',serif",color:C.rose}}>{active.verdict}</div>
             </Card>
@@ -3573,7 +3482,7 @@ const BoredBucket = () => {
         </button>
       </div>
       {picked&&!spinning&&(
-        <Card style={{marginBottom:16,background:`${C.lavender}60`,border:`2px solid ${C.accent}`,textAlign:'center',padding:'20px 24px'}}>
+        <Card style={{marginBottom:16,background:C.pinkLight,border:`2px solid ${C.accent}`,textAlign:'center',padding:'20px 24px'}}>
           <div style={{fontSize:11,color:C.textMuted,textTransform:'uppercase',letterSpacing:1,marginBottom:6}}>You should do...</div>
           <div style={{fontSize:22,fontFamily:"'DM Serif Display',serif",color:C.rose}}>{picked.name}</div>
           {picked.details&&<div style={{fontSize:13,color:C.text,marginTop:8}}>{picked.details}</div>}
@@ -3901,7 +3810,7 @@ const ProjectsPanel = () => {
             </div>
             <div style={{ fontSize:16, fontWeight:600, color:C.text, marginBottom:4 }}>{p.title}</div>
             {p.description && <div style={{ fontSize:12.5, color:C.textLight, lineHeight:1.5, marginBottom:8, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden' }}>{p.description}</div>}
-            <div style={{ height:6, borderRadius:3, background:`${C.pink}70`, margin:'8px 0 6px' }}><div style={{ width:`${pct}%`, height:'100%', borderRadius:3, background:`linear-gradient(90deg, ${C.accent}, ${st.color})` }}/></div>
+            <div style={{ height:6, borderRadius:3, background:`${C.pink}70`, margin:'8px 0 6px' }}><div style={{ width:`${pct}%`, height:'100%', borderRadius:3, background:`${st.color}` }}/></div>
             <div style={{ fontSize:11.5, color:C.textMuted }}>{list.length ? `${done}/${list.length} steps · ${pct}%` : 'No steps yet'}{next ? ` · next: ${next.text}` : ''}</div>
           </Card>
         ); })}
@@ -4063,7 +3972,7 @@ const TaskRow = ({ t, goals, onToggle, onUpdate, onRemove, onStatus, hideStatus=
               {!hideStatus && taskStatusKey(t)!=='todo' && (()=>{ const st = TASK_STATUS.find(x=>x.key===taskStatusKey(t)); return (
                 <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background: st.key==='progress'?`${C.accent}22`:st.key==='done'?'#3f9a6a1f':`${C.lavender}80`, color: st.key==='todo'?C.textLight:st.tone(), fontWeight:500 }}>{st.icon} {st.label}</span>
               ); })()}
-              {due && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:tones[due.tone].bg, color:tones[due.tone].fg, fontWeight:500 }}>{due.tone==='overdue'?'⚠ ':''}{due.label}</span>}
+              {due && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:tones[due.tone].bg, color:tones[due.tone].fg, fontWeight:500 }}>{due.label}</span>}
               {t.repeat && <span style={{ fontSize:10.5, color:C.accent }}>↻ {REPEAT_OPTS.find(r=>r[0]===t.repeat)?.[1]}</span>}
               {linkedGoal && <span style={{ fontSize:10.5, color:C.textLight }}>🎯 {linkedGoal.title}</span>}
               {t.venture && <span style={{ fontSize:10.5, color:C.textLight }}>💼 {t.venture}</span>}
@@ -4526,7 +4435,7 @@ const ChatComposer = ({ value, onChange, onSend, loading, placeholder, att, extr
           style={{ flex:1, resize:'none', padding:'9px 13px', borderRadius:18, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:13.5, lineHeight:1.45, fontFamily:'inherit', maxHeight:160 }}/>
         {extra}
         <button onClick={onSend} disabled={!canSend} aria-label="Send"
-          style={{ ...iconBtn, border:'none', background: canSend?`linear-gradient(135deg, ${C.rose}, ${C.accent})`:`${C.rose}40`, color:'#fff', cursor: canSend?'pointer':'default' }}>
+          style={{ ...iconBtn, border:'none', background: canSend?`${C.rose}`:`${C.rose}40`, color:'#fff', cursor: canSend?'pointer':'default' }}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
         </button>
       </div>
@@ -5240,14 +5149,13 @@ const IdeaBank = () => {
         right={<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
           <input value={searchQ} onChange={e=>setSearchQ(e.target.value)} placeholder="Search ideas…"
             style={{width:180,padding:'8px 14px',borderRadius:20,border:`0.5px solid ${C.border}`,background:C.pinkLight,color:C.text,fontSize:12.5,fontFamily:'inherit'}}/>
-          <button onClick={()=>setShowTrash(!showTrash)} style={{padding:'8px 14px',borderRadius:20,background:showTrash?`${C.accent}25`:C.card,border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:12.5,cursor:'pointer'}}>🗑 Deleted</button>
+          <button onClick={()=>setShowTrash(!showTrash)} style={{padding:'8px 14px',borderRadius:20,background:showTrash?`${C.accent}25`:C.card,border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:12.5,cursor:'pointer'}}>Deleted</button>
           <button onClick={()=>setShowAdd(true)} style={{padding:'8px 18px',borderRadius:20,background:C.rose,color:'#fff',border:'none',fontSize:13,cursor:'pointer',fontWeight:500}}>+ Detailed idea</button>
         </div>}>Idea Bank</PageTitle>
       {!showTrash && (
         <Card style={{ padding:'10px 12px 10px 18px', marginBottom:16, display:'flex', gap:8, alignItems:'center', boxShadow:`0 10px 30px ${C.rose}10` }}>
-          <span style={{ fontSize:18 }}>💡</span>
           <input value={quickIdea} onChange={e=>setQuickIdea(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter' && quickIdea.trim()){ save([{ id:Date.now(), title:quickIdea.trim(), content:'', category: filter!=='all'?filter:'personal', status:'new', created:new Date().toISOString() }, ...ideas]); setQuickIdea(''); toast('Idea saved 💡','success',1100); } }}
-            placeholder="Catch an idea before it floats away — press Enter"
+            placeholder="Catch an idea before it floats away. Press Enter."
             style={{ flex:1, minWidth:0, border:'none', background:'transparent', color:C.text, fontSize:14.5, fontFamily:'inherit' }}/>
           <VoiceButton onText={t=>setQuickIdea(v=>(v?v+' ':'')+t)}/>
         </Card>
@@ -5340,7 +5248,6 @@ const IdeaBank = () => {
               className="card-hover" style={{
                 breakInside:'avoid',marginBottom:14,padding:'16px 18px',borderRadius:18,
                 background:C.card,border:`0.5px solid ${C.border}`,cursor:'pointer',boxShadow:`0 1px 2px rgba(64,24,40,.04), 0 8px 24px ${C.rose}0d`,
-                borderTop:`3px solid ${idea.color||catColor(idea.category)}`,
                 opacity:idea.status==='archived'?0.6:1,
                 transition:'all 0.2s',
               }}>
@@ -5599,6 +5506,7 @@ const IdeaBank = () => {
 };
 
 /* ── Notebook (Obsidian-style) ──────────────────────────────────── */
+const nbSvg = d => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{__html:d}}/>;
 const NotebookPanel = ({ sub }) => {
   const FK = 'nylaos_nb_folders', PK = 'nylaos_nb_pages';
   const DEFAULT_FOLDERS = [
@@ -5722,34 +5630,22 @@ const NotebookPanel = ({ sub }) => {
   };
 
   const addDailyNote = () => {
-    const key = new Date().toISOString().split('T')[0];
-    const name = `Daily · ${key}`;
-    const existing = pages.find(p=>p.name===name);
+    const note = window.nylaNotebook.dailyNote(new Date());
+    const existing = pages.find(p=>p.name===note.name);
     if(existing){ setActiveFid(2); setActivePid(existing.id); setHeaderTitle(existing.name); return; }
-    const pg = {id:Date.now(),name,folderId:2,content:`<h2>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</h2><p><br></p>`,created:new Date().toISOString(),updated:new Date().toISOString()};
+    const pg = {id:Date.now(),name:note.name,folderId:2,content:note.content,paper:note.paper,created:new Date().toISOString(),updated:new Date().toISOString()};
     savePages([...pages,pg]); setActiveFid(2); setActivePid(pg.id); setHeaderTitle(pg.name);
   };
 
-  const NB_TEMPLATES = {
-    'Meeting Notes': `<h2>Meeting Notes</h2><p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p><p><strong>Attendees:</strong></p><ul><li></li></ul><h3>Agenda</h3><ul><li></li></ul><h3>Discussion</h3><p><br></p><h3>Action Items</h3><ul><li></li></ul>`,
-    'Business Idea': `<h2>Business Idea</h2><h3>Concept</h3><p><br></p><h3>Target Audience</h3><p><br></p><h3>Revenue Model</h3><p><br></p><h3>Competitive Advantage</h3><p><br></p><h3>Next Steps</h3><ul><li></li></ul>`,
-    'Daily Journal': `<h2>${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</h2><h3>How I'm Feeling</h3><p><br></p><h3>Wins Today</h3><ul><li></li></ul><h3>Challenges</h3><p><br></p><h3>Gratitude</h3><ul><li></li></ul><h3>Tomorrow's Intention</h3><p><br></p>`,
-    'Course Notes': `<h2>Course Notes</h2><p><strong>Course:</strong></p><p><strong>Date:</strong> ${new Date().toLocaleDateString()}</p><h3>Key Concepts</h3><ul><li></li></ul><h3>Notes</h3><p><br></p><h3>Questions</h3><ul><li></li></ul><h3>Summary</h3><p><br></p>`,
-    'Project Plan': `<h2>Project Plan</h2><h3>Objective</h3><p><br></p><h3>Timeline</h3><ul><li><strong>Phase 1:</strong></li><li><strong>Phase 2:</strong></li><li><strong>Phase 3:</strong></li></ul><h3>Resources Needed</h3><ul><li></li></ul><h3>Success Metrics</h3><p><br></p>`,
-    'Weekly Review': `<h2>Weekly Review</h2><p><strong>Week of:</strong> ${new Date().toLocaleDateString()}</p><h3>Wins This Week</h3><ul><li></li></ul><h3>What Didn't Work</h3><ul><li></li></ul><h3>What I'm Avoiding</h3><p><br></p><h3>Next Week's #1 Priority</h3><p><br></p><h3>Energy Check</h3><p>How am I feeling? What do I need more/less of?</p>`,
-    'Scripting': `<h2>My Dream Life ✦</h2><p><em>Write in present tense as if it's already real...</em></p><p><br></p><p>I wake up in...</p><p>My morning looks like...</p><p>My business is...</p><p>I feel...</p><p>My relationships are...</p><p>My bank account shows...</p><p>I am so grateful for...</p>`,
-    'Brain Dump': `<h2>Brain Dump</h2><p><em>Get everything out of your head. No filter, no structure, just dump.</em></p><p><br></p><p><br></p><p><br></p><hr/><h3>After dumping — sort into:</h3><ul><li><strong>Tasks:</strong></li><li><strong>Ideas:</strong></li><li><strong>Worries to release:</strong></li><li><strong>Things to research:</strong></li></ul>`,
-    'Content Ideas': `<h2>Content Ideas</h2><h3>Instagram</h3><ul><li></li></ul><h3>TikTok</h3><ul><li></li></ul><h3>Blog / Long-form</h3><ul><li></li></ul><h3>Captions / Hooks</h3><p><br></p><h3>Content Pillars</h3><ul><li>Educational:</li><li>Inspirational:</li><li>Behind the scenes:</li><li>Promotional:</li></ul>`,
-    'Book Notes': `<h2>Book Notes</h2><p><strong>Title:</strong></p><p><strong>Author:</strong></p><p><strong>Rating:</strong> /10</p><h3>Key Ideas</h3><ul><li></li></ul><h3>Favorite Quotes</h3><blockquote><p></p></blockquote><h3>How This Applies to My Life</h3><p><br></p><h3>Action Items</h3><ul><li></li></ul>`,
-    'Letter to Future Self': `<h2>Dear Future Nyla,</h2><p><em>${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</em></p><p><br></p><p>Right now I'm feeling...</p><p>I'm working on...</p><p>I'm dreaming about...</p><p>I hope by the time you read this...</p><p>Don't forget...</p><p><br></p><p>With love,</p><p>Present You ✦</p>`,
-    'Shadow Work': `<h2>Shadow Work</h2><p><em>${new Date().toLocaleDateString()}</em></p><h3>What triggered me today?</h3><p><br></p><h3>What pattern does this remind me of?</h3><p><br></p><h3>What am I afraid of underneath this?</h3><p><br></p><h3>What would my highest self say?</h3><p><br></p><h3>Affirmation to release this:</h3><p><br></p>`,
-  };
+
+  const NB_TEMPLATES = window.nylaNotebook.templates(new Date());
   const addFromTemplate = (templateName) => {
-    const pg = {id:Date.now(),name:templateName,folderId:activeFid,content:NB_TEMPLATES[templateName],created:new Date().toISOString(),updated:new Date().toISOString()};
+    const pg = {id:Date.now(),name:templateName,folderId:activeFid,content:NB_TEMPLATES[templateName],paper:window.nylaNotebook.paperForTemplate(templateName),created:new Date().toISOString(),updated:new Date().toISOString()};
     savePages([...pages,pg]); setActivePid(pg.id); setHeaderTitle(templateName);
     toast('Created from template','success',1500);
   };
   const [showTemplates, setShowTemplates] = useState(false);
+  const setPagePaper = paper => savePages(pages.map(p => p.id===activePid ? {...p, paper} : p));
 
   const uploadFiles = async (files) => {
     const mdToHtml = (text) => {
@@ -5887,10 +5783,10 @@ const NotebookPanel = ({ sub }) => {
 
         {/* Top actions */}
         <div style={{padding:'10px 10px 6px',borderBottom:`0.5px solid ${C.border}`,display:'flex',gap:4}}>
-          <button onClick={addDailyNote} style={{flex:1,padding:'5px 8px',borderRadius:8,background:`${C.lavender}70`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:11,cursor:'pointer',textAlign:'left',fontWeight:500}}>📅 Daily Note</button>
-          <button onClick={()=>{setShowSearch(s=>!s);setSearchQ('');}} style={{padding:'5px 8px',borderRadius:8,background:showSearch?C.accent:'transparent',border:`0.5px solid ${C.border}`,color:showSearch?'#fff':C.textMuted,fontSize:12,cursor:'pointer'}} title="Search notes">🔍</button>
-          <button onClick={()=>setShowTemplates(s=>!s)} style={{padding:'5px 8px',borderRadius:8,background:showTemplates?C.accent:'transparent',border:`0.5px solid ${C.border}`,color:showTemplates?'#fff':C.textMuted,fontSize:12,cursor:'pointer'}} title="New from template">📋</button>
-          <button onClick={()=>fileInputRef.current&&fileInputRef.current.click()} style={{padding:'5px 8px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:12,cursor:'pointer'}} title="Upload file(s) to notebook">📎</button>
+          <button onClick={addDailyNote} style={{flex:1,padding:'5px 8px',borderRadius:8,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:11.5,cursor:'pointer',textAlign:'left',fontWeight:500,display:'flex',alignItems:'center',gap:6}}>{nbSvg(icons.calendar)}Daily note</button>
+          <button onClick={()=>{setShowSearch(s=>!s);setSearchQ('');}} style={{padding:'5px 8px',borderRadius:8,background:showSearch?C.rose:'transparent',border:`0.5px solid ${C.border}`,color:showSearch?'#fff':C.textMuted,fontSize:12,cursor:'pointer',display:'grid',placeItems:'center'}} title="Search notes" aria-label="Search notes">{nbSvg(icons.search)}</button>
+          <button onClick={()=>setShowTemplates(s=>!s)} style={{padding:'5px 8px',borderRadius:8,background:showTemplates?C.rose:'transparent',border:`0.5px solid ${C.border}`,color:showTemplates?'#fff':C.textMuted,fontSize:12,cursor:'pointer',display:'grid',placeItems:'center'}} title="New from template" aria-label="New from template">{nbSvg(icons.notebook)}</button>
+          <button onClick={()=>fileInputRef.current&&fileInputRef.current.click()} style={{padding:'5px 8px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:12,cursor:'pointer',display:'grid',placeItems:'center'}} title="Upload files to notebook" aria-label="Upload files to notebook">{nbSvg('<path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/>')}</button>
           <input ref={fileInputRef} type="file" multiple accept=".txt,.md,.pdf,.csv,.doc,.docx" style={{display:'none'}} onChange={e=>{if(e.target.files?.length)uploadFiles(Array.from(e.target.files));e.target.value='';}}/>
           <button onClick={()=>setShowGraph(g=>!g)} style={{padding:'5px 8px',borderRadius:8,background:showGraph?C.rose:'transparent',border:`0.5px solid ${C.border}`,color:showGraph?'#fff':C.textMuted,fontSize:13,cursor:'pointer',lineHeight:1}} title="Graph view">⬡</button>
         </div>
@@ -6096,8 +5992,9 @@ const NotebookPanel = ({ sub }) => {
                   style={{flex:1,fontSize:15,fontWeight:600,color:C.rose,cursor:'text',fontFamily:"'DM Serif Display',serif"}}>{activePage.name}</div>
               )}
               {!nbPhone && <span style={{fontSize:10.5,color:C.textMuted,flexShrink:0}}>{wc} words</span>}
-              {tags.map(t=><span key={t} onClick={()=>setTagFilter(tagFilter===t?'':t)} style={{fontSize:10.5,padding:'2px 8px',borderRadius:10,background:`${C.lavender}70`,color:C.accent,cursor:'pointer',flexShrink:0}}>{t}</span>)}
-              <button onClick={exportPDF} title="Download this page as a PDF" style={{padding:'4px 11px',borderRadius:8,background:`${C.lavender}60`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:11,cursor:'pointer',flexShrink:0,display:'flex',alignItems:'center',gap:5}}>
+              <NbPaperPicker value={window.nylaNotebook.paperOf(activePage)} onChange={setPagePaper}/>
+              {tags.map(t=><span key={t} onClick={()=>setTagFilter(tagFilter===t?'':t)} style={{fontSize:10.5,padding:'2px 8px',borderRadius:10,background:C.pinkLight,color:C.accent,cursor:'pointer',flexShrink:0}}>{t}</span>)}
+              <button onClick={exportPDF} title="Download this page as a PDF" style={{padding:'4px 11px',borderRadius:8,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:11,cursor:'pointer',flexShrink:0,display:'flex',alignItems:'center',gap:5}}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                 Page
               </button>
@@ -6209,7 +6106,7 @@ const NotebookPanel = ({ sub }) => {
             </div>
 
             {/* Rich text editor — key=activePid forces remount on page switch */}
-            <div style={{flex:1,overflowY:'auto',display:'flex',flexDirection:'column'}}>
+            <div className={'nb-paper nb-paper-'+window.nylaNotebook.paperOf(activePage)} style={{flex:1,overflowY:'auto',display:'flex',flexDirection:'column'}}>
               <RichEditorComponent key={activePid} pageId={activePid} initialContent={activePage.content||''}
                 onUpdate={updateContent} onMount={el=>editorDomRef.current=el}/>
             </div>
@@ -6220,7 +6117,7 @@ const NotebookPanel = ({ sub }) => {
                 <div style={{fontSize:9.5,color:C.textMuted,fontWeight:700,letterSpacing:0.8,textTransform:'uppercase',marginBottom:5}}>Linked from</div>
                 <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
                   {backlinks.map(p=>(
-                    <button key={p.id} onClick={()=>setActivePid(p.id)} style={{padding:'3px 10px',borderRadius:10,background:`${C.lavender}60`,border:`0.5px solid ${C.border}`,color:C.accent,fontSize:11,cursor:'pointer'}}>📎 {p.name}</button>
+                    <button key={p.id} onClick={()=>setActivePid(p.id)} style={{padding:'3px 10px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.accent,fontSize:11,cursor:'pointer'}}>📎 {p.name}</button>
                   ))}
                 </div>
               </div>
@@ -6232,9 +6129,9 @@ const NotebookPanel = ({ sub }) => {
             <div style={{fontFamily:"'DM Serif Display',serif",fontSize:18,color:C.rose}}>Your notes live here</div>
             <div style={{fontSize:13,color:C.textMuted}}>Select a note or start fresh</div>
             <div style={{display:'flex',gap:10}}>
-              <button onClick={addDailyNote} style={{padding:'9px 20px',borderRadius:10,background:`${C.lavender}70`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>📅 Daily Note</button>
+              <button onClick={addDailyNote} style={{padding:'9px 20px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>📅 Daily Note</button>
               <button onClick={addPage} style={{padding:'9px 20px',borderRadius:10,background:C.rose,color:'#fff',border:'none',fontSize:13,cursor:'pointer'}}>+ New Page</button>
-              <button onClick={()=>fileInputRef.current&&fileInputRef.current.click()} style={{padding:'9px 20px',borderRadius:10,background:`${C.lavender}70`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>📎 Upload File</button>
+              <button onClick={()=>fileInputRef.current&&fileInputRef.current.click()} style={{padding:'9px 20px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>📎 Upload File</button>
             </div>
           </div>
         )}
@@ -6793,7 +6690,7 @@ const SocialContentEditor = ({ initial, onSave, onClose, onDelete }) => {
           </div>
         </div>
         {posted && (
-          <div style={{ padding:'14px', borderRadius:14, background:`${C.lavender}40` }}>
+          <div style={{ padding:'14px', borderRadius:14, background:C.pinkLight }}>
             <div style={{ display:'flex', justifyContent:'space-between', marginBottom:8 }}>
               <FieldLabel>Results</FieldLabel>
               {eng!==null && <span style={{ fontSize:12, color:C.rose, fontWeight:600 }}>{eng.toFixed(1)}% engagement</span>}
@@ -6876,7 +6773,7 @@ const SocialOverview = () => {
               <div style={{ fontSize:10.5, color:C.textMuted, textTransform:'uppercase', letterSpacing:.6 }}>{d.toLocaleDateString('en-US',{weekday:'short'})}</div>
               <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:C.rose, marginBottom:6 }}>{d.getDate()}</div>
               {posts.map(p=>{ const st = CONTENT_STATUSES.find(s=>s.id===p.status)||CONTENT_STATUSES[0]; return (
-                <div key={p.id} onClick={e=>{ e.stopPropagation(); setEditing(p); }} title={p.title} style={{ fontSize:10.5, padding:'3px 6px', borderRadius:6, marginBottom:3, background:C.card, borderLeft:`3px solid ${st.color}`, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{platformInfo(p.platform).emoji} {p.title}</div>
+                <div key={p.id} onClick={e=>{ e.stopPropagation(); setEditing(p); }} title={p.title} style={{ fontSize:10.5, padding:'3px 6px', borderRadius:6, marginBottom:3, background:C.card, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{platformInfo(p.platform).emoji} {p.title}</div>
               ); })}
             </div>
           ))}
@@ -6961,7 +6858,7 @@ const SocialIdeaCoach = ({ compact=false, onAdded }) => {
     setIdeas(ids=>ids.filter(x=>x!==idea)); toast('Saved to your idea bank','success',1300); onAdded && onAdded();
   };
   return (
-    <Card style={{ background:`linear-gradient(135deg, ${C.lavender}70, ${C.pink}40)`, border:'none' }}>
+    <Card style={{ background:`${C.pinkLight}`, border:'none' }}>
       <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
         <div style={{ flex:1, minWidth:200 }}>
           <SectionHeading style={{ marginBottom:2 }}>✦ Content coach</SectionHeading>
@@ -7061,7 +6958,7 @@ const SocialAccountsPanel = () => {
                   <div style={{ display:'flex', justifyContent:'space-between', fontSize:11.5, color:C.textLight, marginBottom:4 }}>
                     <span>Goal {a.goalFollowers.toLocaleString()}{a.goalDate?` by ${new Date(a.goalDate+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`:''}</span><span>{Math.round(goalPct)}%</span>
                   </div>
-                  <div style={{ height:7, borderRadius:4, background:`${C.pink}55` }}><div style={{ width:`${goalPct}%`, height:'100%', borderRadius:4, background:`linear-gradient(90deg, ${C.accent}, ${C.rose})` }}/></div>
+                  <div style={{ height:7, borderRadius:4, background:`${C.pink}55` }}><div style={{ width:`${goalPct}%`, height:'100%', borderRadius:4, background:`${C.rose}` }}/></div>
                   {pace!==null && <div style={{ fontSize:11, color:C.textMuted, marginTop:4 }}>Needs about {pace.toLocaleString()} new followers a day to hit it.</div>}
                 </div>
               )}
@@ -7103,7 +7000,7 @@ const ContentCalendarPanel = () => {
   while (cells.length%7) cells.push(null);
   const chip = p => { const st = CONTENT_STATUSES.find(s=>s.id===p.status)||CONTENT_STATUSES[0]; return (
     <div key={p.id} draggable onDragStart={()=>setDragId(p.id)} onClick={e=>{ e.stopPropagation(); setEditing(p); }} title={`${p.title} · ${p.status}`}
-      style={{ fontSize:10.5, padding:'3px 6px', borderRadius:6, marginBottom:3, background:`${st.color}1f`, borderLeft:`3px solid ${st.color}`, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', cursor:'grab', textDecoration: p.status==='Posted'?'none':'none' }}>
+      style={{ fontSize:10.5, padding:'3px 6px', borderRadius:6, marginBottom:3, background:`${st.color}1f`, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', cursor:'grab', textDecoration: p.status==='Posted'?'none':'none' }}>
       {platformInfo(p.platform).emoji} {p.time?`${p.time} `:''}{p.title}
     </div>
   ); };
@@ -7411,7 +7308,7 @@ const BrandDealsPanel = () => {
           const st = DEAL_STATUSES.find(s=>s.id===d.status)||DEAL_STATUSES[0];
           const late = d.dueDate && d.dueDate<today && !['Delivered','Paid','Lost'].includes(d.status);
           return (
-            <Card key={d.id} style={{ padding:'12px 16px', borderLeft:`3px solid ${st.color}` }}>
+            <Card key={d.id} style={{ padding:'12px 16px' }}>
               <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
                 <div style={{ flex:1, minWidth:180 }}>
                   <div style={{ fontSize:14, fontWeight:600, color:C.text }}>{d.brand} <span style={{ fontWeight:400, fontSize:12, color:C.textMuted }}>{platformInfo(d.platform).emoji} {d.contact}</span></div>
@@ -7636,14 +7533,16 @@ const CosmicChip = ({ children, color }) => (
   <span style={{ display:'inline-flex', alignItems:'center', gap:5, padding:'3px 9px', borderRadius:20, fontSize:10.5, fontWeight:500, background:`${color||C.accent}1c`, color:color||C.accent, whiteSpace:'nowrap' }}>{children}</span>
 );
 
+// The top card on the Cosmic pages. Light, like the rest of the app (Dec 18
+// 2026): it was a dark purple night panel in the middle of a light page.
+// The moving moon header above it carries the night-sky mood.
 const NightHero = ({ kicker, title, subtitle, children }) => (
-  <div style={{ position:'relative', overflow:'hidden', borderRadius:24, padding:'26px 28px', marginBottom:16, color:'#f3e6f7',
-    background:'radial-gradient(120% 120% at 100% 0%, #5b2f7a 0%, #2a1646 45%, #140b24 100%)' }}>
-    <div className="stars" aria-hidden="true"/>
+  <div style={{ position:'relative', overflow:'hidden', borderRadius:16, padding:'14px 18px', marginBottom:12, color:C.text,
+    background:`radial-gradient(90% 120% at 100% 0%, ${C.pinkLight} 0%, ${C.card} 60%)`, border:`0.5px solid ${C.border}` }}>
     <div style={{ position:'relative' }}>
-      {kicker && <div style={{ fontSize:10.5, letterSpacing:1.4, textTransform:'uppercase', color:'#c7a8e6', marginBottom:6 }}>{kicker}</div>}
-      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:30, lineHeight:1.1, marginBottom:6 }}>{title}</div>
-      {subtitle && <div style={{ fontSize:13, color:'#d8c3ea', lineHeight:1.6, maxWidth:620 }}>{subtitle}</div>}
+      {kicker && <div style={{ fontSize:11, letterSpacing:1.2, textTransform:'uppercase', color:C.textLight, marginBottom:8 }}>{kicker}</div>}
+      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:21, lineHeight:1.1, marginBottom:4, letterSpacing:-.3 }}>{title}</div>
+      {subtitle && <div style={{ fontSize:13.5, color:C.textLight, lineHeight:1.6, maxWidth:620, textWrap:'pretty' }}>{subtitle}</div>}
       {children}
     </div>
   </div>
@@ -7803,7 +7702,7 @@ const NumerologyPanel = () => {
   };
 
   const NumRow = ({ num, label, sub, meaning }) => (
-    <Card style={{ marginBottom:12, background:`${C.lavender}40` }}>
+    <Card style={{ marginBottom:12, background:C.pinkLight }}>
       <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:meaning?10:0 }}>
         <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:38, color:C.rose, fontWeight:700, lineHeight:1,
           background:`${C.pink}50`, borderRadius:12, minWidth:56, textAlign:'center', padding:'8px 10px' }}>{num}</div>
@@ -7845,7 +7744,7 @@ const NumerologyPanel = () => {
       </div>
 
       {/* Life Path hero */}
-      <Card style={{background:`linear-gradient(135deg,${C.lavender}70,${C.pink}40)`,padding:'15px 18px',marginBottom:11}}>
+      <Card style={{background:`${C.pinkLight}`,padding:'15px 18px',marginBottom:11}}>
         <div style={{display:'flex',alignItems:'center',gap:13,marginBottom:8}}>
           <div style={{fontFamily:"'DM Serif Display',serif",fontSize:44,color:C.rose,fontWeight:700,lineHeight:1,minWidth:50,textAlign:'center'}}>{LIFE_PATH}</div>
           <div>
@@ -7864,7 +7763,7 @@ const NumerologyPanel = () => {
           {name:'IMAN', letters:MID,  val:EXPR_M,role:'Middle Name'},
           {name:'BROWN',letters:LAST, val:EXPR_L,role:'Last Name'},
         ].map(({name,letters,val,role})=>(
-          <Card key={name} style={{padding:'10px 11px',background:`${C.lavender}22`}}>
+          <Card key={name} style={{padding:'10px 11px',background:C.pinkLight}}>
             <div style={{fontSize:9.5,color:C.textMuted,marginBottom:5,letterSpacing:0.4}}>{role}</div>
             <div style={{display:'flex',gap:3,flexWrap:'wrap',marginBottom:6}}>
               {letters.map((l,i)=>(
@@ -7918,7 +7817,7 @@ const NumerologyPanel = () => {
         {n:pMonth,label:`Personal Month ${pMonth}`,theme:NUM_INFO[pMonth]?.name||'',meanings:PM_MEANINGS},
         {n:pDay,  label:`Personal Day ${pDay}`,   theme:NUM_INFO[pDay]?.name||'',   meanings:PD_MEANINGS},
       ].map(({n,label,theme,meanings})=>(
-        <Card key={label} style={{marginBottom:7,padding:'10px 13px',background:`${C.lavender}22`}}>
+        <Card key={label} style={{marginBottom:7,padding:'10px 13px',background:C.pinkLight}}>
           <div style={{display:'flex',alignItems:'center',gap:9,marginBottom:5}}>
             <div style={{fontFamily:"'DM Serif Display',serif",fontSize:20,color:C.rose,fontWeight:700,lineHeight:1,minWidth:24}}>{n}</div>
             <div style={{fontSize:10.5,fontWeight:600,color:C.rose}}>{label} · {theme}</div>
@@ -8057,11 +7956,11 @@ const CosmicOverview = () => {
   return (
     <div className="fade-in" style={{ maxWidth:900 }}>
       <NightHero kicker="Nyla Iman Brown · Nov 23 2005 · 9:18 PM · Los Angeles" title="Your cosmic dashboard"
-        subtitle="Every number and placement here is calculated from your exact birth time and place — not sun-sign generalities.">
+        subtitle="Every number and placement here comes from your exact birth time and place, not sun-sign generalities.">
         <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginTop:16 }}>
           {[['☉','Sun',natalP('Sun').lon],['☽','Moon',natalP('Moon').lon],['AC','Rising',NATAL.asc]].map(([g,l,lon])=>(
-            <div key={l} style={{ padding:'10px 16px', borderRadius:16, background:'rgba(255,255,255,.08)', border:'0.5px solid rgba(255,255,255,.14)' }}>
-              <div style={{ fontSize:10, letterSpacing:1, textTransform:'uppercase', color:'#c7a8e6' }}>{g} {l}</div>
+            <div key={l} style={{ padding:'10px 16px', borderRadius:16, background:C.card, border:`0.5px solid ${C.border}` }}>
+              <div style={{ fontSize:11, color:C.textLight }}>{g} {l}</div>
               <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:18 }}>{SIGN_GLYPH[signIdx(lon)]} {SIGNS[signIdx(lon)]} <span style={{ fontSize:12, opacity:.7 }}>{fmtDeg(lon)}</span></div>
             </div>
           ))}
@@ -8073,7 +7972,7 @@ const CosmicOverview = () => {
           <SectionHeading>Today</SectionHeading>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:8, marginBottom:14 }}>
             {[['Year',getPersonalYear(yr)],['Month',getPersonalMonth(yr,mo)],['Day',getPersonalDay(yr,mo,dy)]].map(([l,n])=>(
-              <div key={l} style={{ textAlign:'center', padding:'10px 4px', borderRadius:12, background:`${C.lavender}55` }}>
+              <div key={l} style={{ textAlign:'center', padding:'10px 4px', borderRadius:12, background:C.pinkLight }}>
                 <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:24, color:C.rose, lineHeight:1 }}>{n}</div>
                 <div style={{ fontSize:10, color:C.textMuted, marginTop:3 }}>Personal {l}</div>
               </div>
@@ -8111,7 +8010,7 @@ const CosmicOverview = () => {
             <div style={{ fontSize:12, color:C.textLight, lineHeight:1.55 }}>{t.text}</div>
           </Card>
         ))}
-        <Card style={{ background:`linear-gradient(135deg,${C.lavender}70,${C.pink}40)` }}>
+        <Card style={{ background:`${C.pinkLight}` }}>
           <div style={{ fontSize:10.5, letterSpacing:.9, textTransform:'uppercase', color:C.textMuted, fontWeight:600, marginBottom:8 }}>Chinese zodiac</div>
           <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:C.rose, marginBottom:4 }}>🐓 Yin Wood Rooster</div>
           <div style={{ fontSize:12, color:C.textLight, lineHeight:1.55 }}>Observant, meticulous, confident and expressive — Wood softens the Rooster with creativity and warmth.</div>
@@ -8199,7 +8098,7 @@ Use these exact positions — never guess placements. Answer in depth about tran
         {placements.map(p=>{
           const open = openName===p.name; const el = SIGN_ELEMENT[signIdx(p.lon)];
           return (
-            <Card key={p.name} onClick={()=>setOpenName(open?null:p.name)} style={{ padding:'12px 16px', cursor:'pointer', borderLeft:`3px solid ${ELEMENT_COLOR[el]}` }}>
+            <Card key={p.name} onClick={()=>setOpenName(open?null:p.name)} style={{ padding:'12px 16px', cursor:'pointer' }}>
               <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
                 <span style={{ fontSize:20, width:24, textAlign:'center', color:ELEMENT_COLOR[el] }}>{PLANET_GLYPH[p.name]}</span>
                 <span style={{ fontSize:14, color:C.text, fontWeight:500, minWidth:90 }}>{p.name}</span>
@@ -8279,7 +8178,7 @@ Use these exact positions — never guess placements. Answer in depth about tran
           <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:20, color:'#E8D0F5', marginBottom:7 }}>{SEASON_SYMBOLS[season]||'✦'} {season} season</div>
           <div style={{ fontSize:12.5, color:'#cdb3e3', lineHeight:1.7 }}>{SEASON_DESC[season]||''}</div>
         </Card>
-        <Card style={{ background:`linear-gradient(135deg,${C.lavender}60,${C.pink}30)` }}>
+        <Card style={{ background:`${C.pinkLight}` }}>
           <div style={{ fontSize:10, color:C.textMuted, fontWeight:700, letterSpacing:0.8, textTransform:'uppercase', marginBottom:6 }}>✦ What it means for you</div>
           <div style={{ fontSize:12.5, color:C.text, lineHeight:1.7 }}>{SEASON_FOR_NYLA[season]||''}</div>
         </Card>
@@ -8487,7 +8386,7 @@ const HumanDesignPanel = () => {
       <Card style={{ padding:0, overflow:'hidden', marginBottom:4 }}>
         <div style={{ overflowX:'auto' }}>
           <table style={{ width:'100%', borderCollapse:'collapse', fontSize:12.5 }}>
-            <thead><tr style={{ background:`${C.lavender}55`, color:C.textMuted, fontSize:10.5, textTransform:'uppercase', letterSpacing:.6 }}>
+            <thead><tr style={{ background:C.pinkLight, color:C.textMuted, fontSize:10.5, textTransform:'uppercase', letterSpacing:.6 }}>
               <th style={{ textAlign:'left', padding:'9px 14px' }}>Planet</th><th style={{ textAlign:'left', padding:'9px 14px', color:'#d0506a' }}>Design</th><th style={{ textAlign:'left', padding:'9px 14px' }}>Personality</th>
             </tr></thead>
             <tbody>{HD_BODIES.map(b=>(
@@ -8560,7 +8459,7 @@ const NumerologyExtras = () => {
           {X.pinnacles.map((p,i)=>{
             const [a,b] = X.ages[i]; const on = i===current;
             return (
-              <div key={i} style={{ padding:'12px 10px', borderRadius:14, textAlign:'center', background: on?`linear-gradient(160deg, ${C.rose}, ${C.accent})`:`${C.lavender}45`, color: on?'#fff':C.text }}>
+              <div key={i} style={{ padding:'12px 10px', borderRadius:14, textAlign:'center', background: on?`${C.rose}`:`${C.lavender}45`, color: on?'#fff':C.text }}>
                 <div style={{ fontSize:10, letterSpacing:.8, textTransform:'uppercase', opacity:.8 }}>{on?'Now · ':''}Ages {a}–{b===null?'∞':b}</div>
                 <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:28, lineHeight:1.1, margin:'4px 0' }}>{p}</div>
                 <div style={{ fontSize:11 }}>{NUM_INFO[p]?.name}</div>
@@ -8675,7 +8574,7 @@ const MatrixOfDestinyPanel = () => {
   const Line = ({ title, value, parts, text }) => (
     <Card style={{ padding:'13px 15px' }}>
       <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:5 }}>
-        <span style={{ width:38, height:38, borderRadius:12, display:'grid', placeItems:'center', fontFamily:"'DM Serif Display',serif", fontSize:18, color:'#fff', background:`linear-gradient(135deg, ${C.rose}, ${C.accent})`, flexShrink:0 }}>{value}</span>
+        <span style={{ width:38, height:38, borderRadius:12, display:'grid', placeItems:'center', fontFamily:"'DM Serif Display',serif", fontSize:18, color:'#fff', background:`${C.rose}`, flexShrink:0 }}>{value}</span>
         <div><div style={{ fontSize:13, fontWeight:600, color:C.text }}>{title}</div><div style={{ fontSize:11, color:C.textMuted }}>{MATRIX_ARCANA[value][0]}{parts?` · ${parts}`:''}</div></div>
       </div>
       <div style={{ fontSize:12, color:C.textLight, lineHeight:1.6 }}>{text}</div>
@@ -9110,7 +9009,7 @@ const AgentsChat = () => {
   );
 
   const keyCard = showKeyInput && (
-    <Card style={{ marginBottom:12, padding:'14px 16px', background:`${C.lavender}60` }}>
+    <Card style={{ marginBottom:12, padding:'14px 16px', background:C.pinkLight }}>
       <div style={{ fontSize:13, color:C.rose, marginBottom:8 }}>Enter your Anthropic API key to activate Claude:</div>
       <div style={{ display:'flex', gap:8 }}>
         <input type="password" value={apiKey} onChange={e=>setApiKey(e.target.value)}
@@ -9152,7 +9051,7 @@ const AgentOfficeView = ({ agents }) => {
   const desk = (title, list) => (
     <div style={{ marginBottom:22 }}>
       <div style={{ fontSize:11, fontWeight:600, color:C.textMuted, textTransform:'uppercase', letterSpacing:.8, marginBottom:10 }}>{title}</div>
-      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(104px,1fr))', gap:12, padding:16, borderRadius:20, background:`linear-gradient(135deg, ${C.lavender}30, ${C.pink}25)`, border:`0.5px solid ${C.border}` }}>
+      <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(104px,1fr))', gap:12, padding:16, borderRadius:20, background:`${C.pinkLight}`, border:`0.5px solid ${C.border}` }}>
         {list.map(a=><div key={a.id} style={{ display:'flex', justifyContent:'center' }}><AgentCard agent={a} compact/></div>)}
       </div>
     </div>
@@ -9222,7 +9121,7 @@ const AgentsPanel = () => {
         </Card>
       )}
       {view==='office' && showCreate && (
-        <Card style={{ marginBottom:20, background:`${C.lavender}40` }}>
+        <Card style={{ marginBottom:20, background:C.pinkLight }}>
           <SectionHeading>New Agent</SectionHeading>
           <AgentSettingsForm showPrompt submitLabel="Create" onCancel={()=>setShowCreate(false)}
             onSubmit={f=>{ save([...agents,{id:Date.now(),...f}]); setShowCreate(false); }}/>
@@ -9906,6 +9805,7 @@ const SettingsPanel = ({ sub }) => {
 
   if (sub==='Chat History')     return <ChatHistoryPanel />;
   if (sub==='Appearance')       return <AppearancePanel />;
+  if (sub==='Look & Photos')    return <LookSettings />;
   if (sub==='Customize Names')  return <CustomNamesPanel />;
   if (sub==='Notifications')    return <NotificationsPanel />;
   if (sub==='Backup & Restore') return <BackupPanel />;
@@ -10280,6 +10180,7 @@ const HubView = ({ name, sub }) => {
 const MainContent = ({ navId, sub, rev=0 }) => (
   <div key={`${navId}__${sub}${navId==='notebook'||navId==='agents'?'':`__${rev}`}`} className={`fade-in page-${navId}`} style={navId==='notebook'?{ height:'100%' }:undefined}>
     {navId==='home'       && (sub==='Overview'?<HomeOverview/>:sub==='Quick Notes'?<SimpleEditor sub="Quick Notes"/>:sub==='Voice Notes'?<VoiceNotes/>:sub==='Brain Dump'?<BrainDump/>:sub==='Year in Review'?<YearInReview/>:<FocusMode/>)}
+    {!['home','settings','notebook'].includes(navId) && <LookPageStrip page={navId} />}
     {navId==='calendar'   && (sub==='Event Planner'?<EventPlanner/>:<CalendarPanel sub={sub} />)}
     {navId==='tasks'      && <TasksPanel sub={sub} />}
     {navId==='lists'      && (sub==='Pros & Cons'?<ProsConsMaker/>:sub==='Shopping List'?<SimpleChecklist storageKey="nylaos_shopping_list" title="Shopping List" placeholder="Add something to pick up…" />:sub==='Bucket List'?<BucketList/>:sub==='Bored Bucket'?<BoredBucket/>:sub==='Recently Deleted'?<TrashPanel type={['habit','bucket_item']} />:<HabitTracker/>)}
@@ -10599,7 +10500,7 @@ const ActionPreviewPanel = ({ plan, onApprove, onCancel, onStepsChange }) => {
     : readyCount<steps.length ? `Approve ${readyCount} of ${steps.length}` : 'Approve All';
   const canApprove = blockedCount===0 && readyCount>0;
   return (
-    <div style={{border:`0.5px solid ${C.border}`,borderRadius:12,padding:'12px 14px',background:`${C.lavender}18`,marginTop:6}}>
+    <div style={{border:`0.5px solid ${C.border}`,borderRadius:12,padding:'12px 14px',background:C.pinkLight,marginTop:6}}>
       <div style={{fontSize:11.5,fontWeight:600,color:C.rose,marginBottom:8}}>This will:</div>
       <div style={{display:'flex',flexDirection:'column',gap:8,marginBottom:10}}>
         {steps.map((step,i)=>(
@@ -10837,7 +10738,7 @@ const MobileMoreMenu = ({ activeNav, onNavSelect, onClose }) => {
               const active = activeNav === id;
               return (
                 <button key={id} onClick={()=>{ onNavSelect(id); onClose(); }} style={{ width:'100%', display:'flex', alignItems:'center', gap:12, padding:'0 14px', minHeight:46, background: active ? `${C.rose}10` : 'transparent', border:'none', cursor:'pointer', fontFamily:'inherit', textAlign:'left' }}>
-                  <span style={{ width:30, height:30, borderRadius:8, display:'grid', placeItems:'center', flexShrink:0, background: _dk ? `${C.rose}30` : `linear-gradient(145deg, ${C.pink}, ${C.lavLight})` }}><Ico d={icons[id]} size={17} active /></span>
+                  <span style={{ width:30, height:30, borderRadius:8, display:'grid', placeItems:'center', flexShrink:0, background: _dk ? `${C.rose}30` : `${C.pinkLight}` }}><Ico d={icons[id]} size={17} active /></span>
                   <span style={{ flex:1, alignSelf:'stretch', display:'flex', alignItems:'center', gap:8, borderBottom: i < g.length-1 ? `0.5px solid ${C.border}` : 'none', marginRight:-14, paddingRight:14 }}>
                     <span style={{ flex:1, fontSize:16, color: active ? C.rose : C.text, fontWeight: active ? 600 : 400 }}>{item.label}</span>
                     <span style={{ color:C.textMuted, fontSize:18, lineHeight:1 }}>›</span>
@@ -10896,7 +10797,7 @@ const MobileSubTabs = ({ navItem, activeSub, onSubSelect }) => {
         return (
           <button key={s} onClick={()=>onSubSelect(s)} aria-pressed={on} style={{ height:32, padding:'0 13px', borderRadius:16, border:'none', flexShrink:0, fontFamily:'inherit',
             background: on ? C.rose : (_dk ? 'rgba(255,255,255,.07)' : `${C.rose}0f`), color: on ? '#fff' : C.text,
-            fontSize:13.5, fontWeight: on ? 600 : 400, cursor:'pointer', whiteSpace:'nowrap', transition:'background .15s' }}>{s==='Recently Deleted'?'🗑 Deleted':s}{badge?<span style={{ opacity:.7, marginLeft:5 }}>{badge.n}</span>:null}</button>
+            fontSize:13.5, fontWeight: on ? 600 : 400, cursor:'pointer', whiteSpace:'nowrap', transition:'background .15s' }}>{s==='Recently Deleted'?'Deleted':s}{badge?<span style={{ opacity:.7, marginLeft:5 }}>{badge.n}</span>:null}</button>
         );
       })}
     </div>
@@ -10988,7 +10889,7 @@ const QuickAdd = ({ variant='bar' }) => {
     <div ref={ref} className="qa-fab" style={{ position:'fixed', right:16, bottom:'calc(84px + env(safe-area-inset-bottom,0px))', zIndex:220 }}>
       {open && <div onClick={close} style={{ position:'fixed', inset:0, background:'rgba(30,12,24,0.32)', zIndex:399 }}/>}
       {panel}
-      <button onClick={()=>open?close():setOpen(true)} aria-label="Quick add" style={{ width:54, height:54, borderRadius:'50%', border:'none', background:`linear-gradient(135deg, ${C.rose}, ${C.accent})`, color:'#fff', fontSize:26, cursor:'pointer',
+      <button onClick={()=>open?close():setOpen(true)} aria-label="Quick add" style={{ width:54, height:54, borderRadius:'50%', border:'none', background:`${C.rose}`, color:'#fff', fontSize:26, cursor:'pointer',
         boxShadow:`0 10px 26px ${C.rose}66`, transition:'transform .2s', transform: open?'rotate(45deg)':'none' }}>+</button>
     </div>
   );

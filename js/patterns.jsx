@@ -913,7 +913,7 @@ const PatHabitsChart = ({ card, isMobile }) => {
               ))}
             </div>
             <div style={{ flex:'0 0 auto', fontSize:11.5, color:C.textLight, whiteSpace:'nowrap' }}>
-              {star ? '🏆' : '🔥'} <b style={{ color:C.text }}>{h.best}</b> best{h.current > 1 ? <span style={{ color:C.textMuted }}> · {h.current} now</span> : null}
+              <b style={{ color:C.text }}>{h.best}</b> best{h.current > 1 ? <span style={{ color:C.textMuted }}> · {h.current} now</span> : null}
             </div>
           </div>
         );
@@ -936,8 +936,8 @@ const PatOnTimeChart = ({ card }) => {
   return (
     <div>
       <div role="img" aria-label={`${d.onTime} on time, ${d.late} late`} style={{ display:'flex', height:26, borderRadius:13, overflow:'hidden', background:`${C.border}60` }}>
-        <div style={{ width:`${d.share}%`, background:`linear-gradient(90deg, ${C.rose}, ${C.accent})`, transition:'width .4s ease' }}/>
-        <div style={{ flex:1, background:`${C.lavender}70` }}/>
+        <div style={{ width:`${d.share}%`, background:`${C.rose}`, transition:'width .4s ease' }}/>
+        <div style={{ flex:1, background:C.pinkLight }}/>
       </div>
       <div style={{ display:'flex', justifyContent:'space-between', gap:8, flexWrap:'wrap', fontSize:11.5, color:C.textLight, marginTop:6 }}>
         <span><b style={{ color:C.rose }}>{d.onTime}</b> by the date</span><span><b style={{ color:C.text }}>{d.late}</b> after it</span>
@@ -969,7 +969,7 @@ const PatTop3Chart = ({ card }) => {
           <div key={r.day} title={`${pat_shortDate(r.day)}: ${r.set ? `${r.done} of ${r.set} done` : 'no Top 3 set'}`} style={{ flex:'1 1 0', minWidth:0, display:'flex', flexDirection:'column', alignItems:'center', gap:4 }}>
             {[0, 1, 2].map(i => (
               <span key={i} style={{ width:'100%', maxWidth:16, aspectRatio:'1 / 1', borderRadius:'50%', boxSizing:'border-box',
-                background: i < r.done ? `linear-gradient(135deg, ${C.rose}, ${C.accent})` : 'transparent',
+                background: i < r.done ? `${C.rose}` : 'transparent',
                 border: i < r.done ? 'none' : `1.2px ${i < r.set ? 'solid' : 'dashed'} ${i < r.set ? C.accent : C.border}`, opacity: i < r.set ? 1 : .55 }}/>
             ))}
             <span style={{ fontSize:9, color:C.textMuted }}>{pat_core.WEEKDAYS[pat_core.keyDate(r.day).getDay()].slice(0, 1)}</span>
@@ -1077,7 +1077,7 @@ const PatGathering = ({ cards, title, note }) => {
             <div style={{ flex:'1 1 220px', minWidth:0 }}>
               <div style={{ fontSize:13, color:C.text, fontWeight:500 }}>{c.emoji} {c.title}</div>
               <div style={{ height:6, borderRadius:3, background:`${C.border}60`, overflow:'hidden', margin:'6px 0 5px' }}>
-                <div style={{ height:'100%', width:`${Math.max(4, Math.round(c.progress * 100))}%`, borderRadius:3, background:`linear-gradient(90deg, ${C.accent}, ${C.rose})` }}/>
+                <div style={{ height:'100%', width:`${Math.max(4, Math.round(c.progress * 100))}%`, borderRadius:3, background:`${C.rose}` }}/>
               </div>
               <div style={{ fontSize:11.5, color:C.textLight, lineHeight:1.5 }}>Needs {c.missing.join(', and ')}.</div>
             </div>
@@ -1139,7 +1139,7 @@ const PatAdvice = ({ rep }) => {
           <div style={{ fontSize:12, color:C.textLight, lineHeight:1.6, marginTop:4 }}>Three gentle ideas, drawn from the numbers on this page. Only the numbers are sent. No task names, no notes, no habit names.</div>
         </div>
         <button type="button" onClick={ask} disabled={busy} style={{ flex:'0 0 auto', minHeight:44, padding:'0 20px', borderRadius:22, border:'none', cursor: busy ? 'default' : 'pointer', fontFamily:'inherit', fontSize:13.5, fontWeight:500,
-          color:'#fff', background:`linear-gradient(135deg, ${C.rose}, ${C.accent})`, boxShadow:`0 6px 16px ${C.rose}35`, opacity: busy ? .7 : 1 }}>
+          color:'#fff', background:`${C.rose}`, boxShadow:`0 6px 16px ${C.rose}35`, opacity: busy ? .7 : 1 }}>
           {busy ? 'Thinking it through…' : items.length ? 'Ask again ✦' : 'Show me ✦'}
         </button>
       </div>
@@ -1192,7 +1192,7 @@ const PatEmpty = ({ rep, onEverything }) => {
               <span style={{ flex:1, minWidth:0 }}>
                 <span style={{ display:'block', fontSize:13.5, fontWeight:500 }}>{name}</span>
                 <span style={{ display:'block', height:5, borderRadius:3, background:`${C.border}70`, overflow:'hidden', margin:'6px 0 4px' }}>
-                  <span style={{ display:'block', height:'100%', width:`${Math.round(Math.min(1, Math.max(0, p)) * 100)}%`, borderRadius:3, background:`linear-gradient(90deg, ${C.accent}, ${C.rose})` }}/>
+                  <span style={{ display:'block', height:'100%', width:`${Math.round(Math.min(1, Math.max(0, p)) * 100)}%`, borderRadius:3, background:`${C.rose}` }}/>
                 </span>
                 <span style={{ display:'block', fontSize:11, color:C.textLight }}>{have}</span>
               </span>

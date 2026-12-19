@@ -709,7 +709,7 @@ const AgentHubWorkstation = ({ agent }) => {
     <div>
       <style>{`@keyframes agentHubSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}`}</style>
       <div style={agentHub_label()}>Write a report</div>
-      <div style={{ padding:'18px', borderRadius:18, border:`0.5px solid ${C.border}`, background:`linear-gradient(135deg, ${C.lavender}35, ${C.pink}28)`, marginBottom:22 }}>
+      <div style={{ padding:'18px', borderRadius:18, border:`0.5px solid ${C.border}`, background:`${C.pinkLight}`, marginBottom:22 }}>
         <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:C.rose, marginBottom:4 }}>✦ Ask {agent.name} to write one</div>
         <div style={{ fontSize:12.5, color:C.textLight, lineHeight:1.55, marginBottom:12 }}>
           Pick a topic or write your own. {agent.name} writes the whole thing in one go, using your tasks, goals, calendar and cycle, and saves it to your Notebook in “{AGENT_HUB_FOLDER}”.
@@ -730,7 +730,7 @@ const AgentHubWorkstation = ({ agent }) => {
           <div style={{ marginTop:14 }} aria-live="polite">
             <div style={{ fontSize:12.5, color:C.text, marginBottom:7 }}>✍️ {agent.name} is writing “{job.topic}” · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</div>
             <div style={{ height:6, borderRadius:4, background:`${C.rose}18`, overflow:'hidden' }}>
-              <div style={{ width:'40%', height:'100%', borderRadius:4, background:`linear-gradient(90deg, ${C.rose}, ${C.accent})`, animation:'agentHubSlide 1.4s ease-in-out infinite' }}/>
+              <div style={{ width:'40%', height:'100%', borderRadius:4, background:`${C.rose}`, animation:'agentHubSlide 1.4s ease-in-out infinite' }}/>
             </div>
             <div style={{ fontSize:11, color:C.textMuted, marginTop:6 }}>A full report usually takes one to three minutes. You can keep working; it saves itself when it's done.</div>
           </div>
@@ -855,7 +855,7 @@ const AgentHubPrompt = ({ agent, onSave }) => {
               <div style={{ fontSize:12.5, fontWeight:600, color:C.rose }}>{i + 1}. {title}</div>
               <div style={{ fontSize:11, color:C.textMuted, margin:'2px 0 6px' }}>{sub}</div>
               <pre style={{ margin:0, maxHeight:340, overflow:'auto', whiteSpace:'pre-wrap', wordBreak:'break-word', fontFamily:'inherit', fontSize:12, lineHeight:1.6,
-                color:C.text, background:`${C.lavender}22`, border:`0.5px solid ${C.border}`, borderRadius:12, padding:'12px 14px' }}>{String(body || '').trim() || '(nothing yet)'}</pre>
+                color:C.text, background:C.pinkLight, border:`0.5px solid ${C.border}`, borderRadius:12, padding:'12px 14px' }}>{String(body || '').trim() || '(nothing yet)'}</pre>
             </div>
           ))}
         </div>
@@ -901,7 +901,7 @@ const AgentHubRow = ({ agent, active, onPick }) => {
     <button onClick={onPick} aria-current={active ? 'true' : undefined} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'8px 10px', minHeight:54, borderRadius:14, cursor:'pointer', textAlign:'left', fontFamily:'inherit',
         border:`0.5px solid ${active ? `${C.rose}55` : 'transparent'}`,
-        background:active ? `linear-gradient(135deg, ${C.pink}60, ${C.lavender}50)` : hover ? `${C.pink}28` : 'transparent', transition:'background 0.15s' }}>
+        background:active ? `${C.pinkLight}` : hover ? `${C.pink}28` : 'transparent', transition:'background 0.15s' }}>
       <AgentHubAvatar agent={agent} size={36} status={status}/>
       <span style={{ flex:1, minWidth:0 }}>
         <span style={{ display:'flex', alignItems:'center', gap:6 }}>
@@ -924,7 +924,7 @@ const AgentHubWorkspace = ({ agent, tab, setTab, onSave, onDelete, onBack, isMob
   return (
     <div style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column' }}>
       <div style={{ display:'flex', alignItems:'center', gap:12, padding:isMobile ? '12px 14px' : '16px 20px 14px', borderBottom:`0.5px solid ${C.border}`,
-        background:`linear-gradient(135deg, ${C.lavender}30, ${C.pink}25)`, flexShrink:0 }}>
+        background:`${C.pinkLight}`, flexShrink:0 }}>
         {onBack && <button onClick={onBack} aria-label="Back to all agents" style={{ width:36, height:36, borderRadius:'50%', border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, fontSize:18, cursor:'pointer', flexShrink:0, lineHeight:1 }}>‹</button>}
         <AgentHubAvatar agent={agent} size={isMobile ? 40 : 48} status={status}/>
         <div style={{ flex:1, minWidth:0 }}>
@@ -1071,7 +1071,7 @@ const AgentHub = ({ agents, onSave }) => {
 
   const createPane = (
     <div style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column' }}>
-      <div style={{ display:'flex', alignItems:'center', gap:12, padding:isMobile ? '12px 14px' : '16px 20px 14px', borderBottom:`0.5px solid ${C.border}`, background:`linear-gradient(135deg, ${C.lavender}30, ${C.pink}25)`, flexShrink:0 }}>
+      <div style={{ display:'flex', alignItems:'center', gap:12, padding:isMobile ? '12px 14px' : '16px 20px 14px', borderBottom:`0.5px solid ${C.border}`, background:`${C.pinkLight}`, flexShrink:0 }}>
         {isMobile && <button onClick={() => { setCreating(false); setMobileOpen(false); }} aria-label="Back to all agents" style={{ width:36, height:36, borderRadius:'50%', border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, fontSize:18, cursor:'pointer', flexShrink:0, lineHeight:1 }}>‹</button>}
         <div style={{ width:isMobile ? 40 : 48, height:isMobile ? 40 : 48, borderRadius:14, background:C.gradA, display:'grid', placeItems:'center', fontSize:22, flexShrink:0 }}>✦</div>
         <div>

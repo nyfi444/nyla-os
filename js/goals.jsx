@@ -154,19 +154,18 @@ const GoalsPanel = ({ sub }) => {
   // Called as a function (not <GoalCard/>) so its inputs keep focus while typing.
   const goalCard = (g) => {
     const pct = goalProgress(g, tasks);
-    const ink = GOAL_CAT_INK[g.category] || C.rose;
+    const ink = C.rose;   // one ink for every goal (Dec 18 2026); categories read from the label
     const linked = tasks.filter(t=>t.goalId===g.id);
     const openSteps = linked.filter(t=>!t.done);
     const days = g.targetDate ? dayDiff(toDateKey(), g.targetDate) : null;
     return (
       <Card key={g.id} style={{ padding:0, overflow:'hidden', display:'flex', flexDirection:'column' }}>
-        <div style={{ height:4, background:`linear-gradient(90deg, ${ink}, ${ink}55)` }}/>
         <div style={{ padding:'16px 18px 12px', display:'flex', gap:14, alignItems:'flex-start' }}>
           <ProgressRing pct={pct} color={ink}/>
           <div style={{ flex:1, minWidth:0 }}>
             <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:4 }}>
-              {g.category && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${ink}18`, color:ink, fontWeight:600 }}>{GOAL_CAT_EMOJI[g.category]} {g.category}</span>}
-              <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${C.lavender}70`, color:C.textLight }}>{goalPeriodLabel(g)}</span>
+              {g.category && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${ink}18`, color:ink, fontWeight:600 }}>{g.category}</span>}
+              <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:C.pinkLight, color:C.textLight }}>{goalPeriodLabel(g)}</span>
               {g.venture && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${C.accent}18`, color:C.textLight }}>💼 {g.venture}</span>}
             </div>
             <div style={{ fontSize:15.5, fontWeight:600, color:C.text, lineHeight:1.35 }}>{g.title}</div>
@@ -247,15 +246,15 @@ const GoalsPanel = ({ sub }) => {
             <SectionHeading>Life areas</SectionHeading>
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))', gap:10 }}>
               {areas.map(a=>(
-                <div key={a.c} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px', borderRadius:14, background:`${GOAL_CAT_INK[a.c]}0f`, opacity: a.list.length?1:.55 }}>
-                  <ProgressRing pct={a.pct??0} size={42} stroke={4} color={GOAL_CAT_INK[a.c]}/>
-                  <div><div style={{ fontSize:12.5, color:C.text, fontWeight:500 }}>{GOAL_CAT_EMOJI[a.c]} {a.c}</div><div style={{ fontSize:11, color:C.textMuted }}>{a.list.length} goal{a.list.length===1?'':'s'}</div></div>
+                <div key={a.c} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px', borderRadius:14, border:`0.5px solid ${C.border}`, opacity: a.list.length?1:.55 }}>
+                  <ProgressRing pct={a.pct??0} size={42} stroke={4} color={C.rose}/>
+                  <div><div style={{ fontSize:12.5, color:C.text, fontWeight:500 }}>{a.c}</div><div style={{ fontSize:11, color:C.textMuted }}>{a.list.length} goal{a.list.length===1?'':'s'}</div></div>
                 </div>
               ))}
             </div>
           </Card>
           {stuck.length>0 && (
-            <Card style={{ marginBottom:16, background:`linear-gradient(135deg, ${C.lavender}60, ${C.pink}40)`, border:'none' }}>
+            <Card style={{ marginBottom:16, background:`${C.pinkLight}`, border:'none' }}>
               <SectionHeading style={{ marginBottom:6 }}>Needs a next step</SectionHeading>
               <div style={{ fontSize:12.5, color:C.textLight, marginBottom:10 }}>These goals have nothing to do next. Give each one small step.</div>
               <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>{stuck.map(g=><button key={g.id} onClick={()=>{ setStepFor(g.id); setStepText(''); document.getElementById('goal-grid')?.scrollIntoView({behavior:'smooth'}); }} style={{ padding:'6px 12px', borderRadius:20, border:`0.5px solid ${C.border}`, background:C.card, color:C.text, fontSize:12.5, cursor:'pointer' }}>{g.title} →</button>)}</div>

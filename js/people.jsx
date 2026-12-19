@@ -385,13 +385,13 @@ const ppl_usePeople = () => {
 const ppl_ui = mobile => ({
   input: { width:'100%', maxWidth:'100%', minWidth:0, boxSizing:'border-box', padding:'10px 12px', minHeight:40, borderRadius:12, border:`0.5px solid ${C.border}`,
     background:C.pinkLight, color:C.text, fontSize: mobile ? 16 : 13.5, fontFamily:'inherit', outline:'none' },
-  primary: { padding:'10px 18px', minHeight:42, borderRadius:14, border:'none', background:`linear-gradient(135deg, ${C.rose}, ${C.accent})`, color:'#fff',
+  primary: { padding:'10px 18px', minHeight:42, borderRadius:14, border:'none', background:`${C.rose}`, color:'#fff',
     fontSize:13.5, fontWeight:500, fontFamily:'inherit', cursor:'pointer', boxShadow:`0 4px 14px ${C.rose}30` },
   soft: { padding:'9px 14px', minHeight:40, borderRadius:14, border:`0.5px solid ${C.border}`, background:`${C.pink}60`, color:C.rose,
     fontSize:12.5, fontFamily:'inherit', cursor:'pointer' },
   ghost: { padding:'9px 12px', minHeight:40, borderRadius:14, border:'none', background:'none', color:C.textLight, fontSize:12.5, fontFamily:'inherit', cursor:'pointer' },
   label: { fontSize:10.5, color:C.textMuted, fontWeight:600, textTransform:'uppercase', letterSpacing:.6, margin:'14px 0 6px' },
-  chip: { display:'inline-flex', alignItems:'center', gap:4, fontSize:11, padding:'3px 9px', borderRadius:20, background:`${C.lavender}55`, color:C.textLight,
+  chip: { display:'inline-flex', alignItems:'center', gap:4, fontSize:11, padding:'3px 9px', borderRadius:20, background:C.pinkLight, color:C.textLight,
     border:`0.5px solid ${C.border}`, whiteSpace:'nowrap' },
   muted: { fontSize:12, color:C.textLight, lineHeight:1.5 },
   wrapText: { minWidth:0, overflowWrap:'anywhere', wordBreak:'break-word' },
@@ -821,7 +821,7 @@ const PplPersonPage = ({ person, onBack, backLabel }) => {
         </div>
       </div>
       {next && next.days === 0 && (
-        <div style={{ padding:'12px 16px', borderRadius:16, marginBottom:16, border:`0.5px solid ${C.border}`, background:`linear-gradient(135deg, ${C.pink}90, ${C.lavender}90)`, color:C.text, fontSize:14 }}>
+        <div style={{ padding:'12px 16px', borderRadius:16, marginBottom:16, border:`0.5px solid ${C.border}`, background:`${C.pinkLight}`, color:C.text, fontSize:14 }}>
           🎉 It is {first}'s birthday today{next.turning ? `, and they are turning ${next.turning}` : ''}. Go make a fuss.
         </div>
       )}
@@ -887,7 +887,7 @@ const PplPersonCard = ({ person, today, mobile, onOpen }) => {
   return (
     <button onClick={onOpen} className="nyla-card" aria-label={`Open ${person.name}`} style={{ textAlign:'center', fontFamily:'inherit', cursor:'pointer', minWidth:0, width:'100%', overflow:'hidden',
       display:'flex', flexDirection:'column', alignItems:'center', gap:6, padding: mobile ? '16px 10px 14px' : '20px 14px 16px', borderRadius:18,
-      background: party ? `linear-gradient(160deg, ${C.pink}80, ${C.lavender}70)` : C.card, border:`0.5px solid ${C.border}`, color:C.text,
+      background: party ? `${C.pinkLight}` : C.card, border:`0.5px solid ${C.border}`, color:C.text,
       boxShadow:`0 1px 2px rgba(64,24,40,.04), 0 8px 24px ${C.rose}0d` }}>
       <PplAvatar name={person.name} size={mobile ? 52 : 60} badge={sign ? sign.emoji : null}/>
       <span style={{ ...ui.wrapText, fontFamily:"'DM Serif Display',serif", fontSize: mobile ? 15.5 : 17, color:C.text, lineHeight:1.2, marginTop:4, maxWidth:'100%' }}>{person.name}</span>
@@ -1123,7 +1123,7 @@ const PplBirthdays = ({ people, onOpen }) => {
             const d = ppl_keyDate(n.key), sign = ppl_sunSign(p.birthday), party = n.days === 0;
             const saved = ppl_onCalendar(events, p, n), ideas = p.gifts.filter(x => !x.given).length;
             return (
-              <Card key={p.id} style={{ marginBottom:10, padding: isMobile ? 14 : 16, background: party ? `linear-gradient(135deg, ${C.pink}80, ${C.lavender}70)` : C.card }}>
+              <Card key={p.id} style={{ marginBottom:10, padding: isMobile ? 14 : 16, background: party ? `${C.pinkLight}` : C.card }}>
                 <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
                   <div aria-hidden="true" style={{ width:50, flexShrink:0, textAlign:'center', padding:'6px 0', borderRadius:14, background:C.pinkLight, border:`0.5px solid ${C.border}` }}>
                     <div style={{ fontSize:9.5, color:C.textMuted, textTransform:'uppercase', letterSpacing:.6 }}>{ppl_weekday(n.key).slice(0, 3)}</div>

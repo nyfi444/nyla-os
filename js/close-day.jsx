@@ -317,7 +317,7 @@ const CdSparkles = () => [[-46, 4, 0], [-28, -10, .5], [30, -12, .9], [48, 6, 1.
 ));
 
 // Shared looks, read from C when called (never at load).
-const cd_primary = extra => ({ minHeight: 44, padding: '0 22px', borderRadius: 22, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, color: '#fff', background: `linear-gradient(135deg, ${C.rose}, ${C.accent})`, boxShadow: `0 6px 18px ${C.rose}40`, ...extra });
+const cd_primary = extra => ({ minHeight: 44, padding: '0 22px', borderRadius: 22, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, color: '#fff', background: `${C.rose}`, boxShadow: `0 6px 18px ${C.rose}40`, ...extra });
 const cd_soft = extra => ({ minHeight: 40, padding: '0 16px', borderRadius: 20, border: `0.5px solid ${C.border}`, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, color: C.rose, background: `${C.pink}50`, ...extra });
 const cd_quiet = extra => ({ minHeight: 40, padding: '0 12px', borderRadius: 20, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, color: C.textLight, background: 'transparent', ...extra });
 const cd_field = extra => ({ width: '100%', boxSizing: 'border-box', border: `0.5px solid ${C.border}`, borderRadius: 14, padding: '11px 13px', background: C.pinkLight, color: C.text, fontFamily: 'inherit', fontSize: 16, lineHeight: 1.5, outline: 'none', minWidth: 0, ...extra });
@@ -355,7 +355,7 @@ const CdStepDone = ({ day, dayWord }) => {
           <div style={{ borderRadius: 16, border: `0.5px solid ${C.border}`, background: C.card, padding: '4px 14px' }}>
             {shown.map((t, i) => (
               <div key={t.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '10px 0', borderBottom: i < shown.length - 1 ? `0.5px solid ${C.border}` : 'none' }}>
-                <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: '50%', flexShrink: 0, marginTop: 1, display: 'grid', placeItems: 'center', fontSize: 11, color: '#fff', background: `linear-gradient(135deg, ${C.rose}, ${C.accent})` }}>✓</span>
+                <span aria-hidden="true" style={{ width: 20, height: 20, borderRadius: '50%', flexShrink: 0, marginTop: 1, display: 'grid', placeItems: 'center', fontSize: 11, color: '#fff', background: `${C.rose}` }}>✓</span>
                 <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: C.text, lineHeight: 1.45, overflowWrap: 'anywhere' }}>{t.text}</span>
               </div>
             ))}
@@ -741,7 +741,7 @@ const CdRitual = ({ day, onClose, startStep = 0 }) => {
                 <button key={i} role="tab" aria-selected={i === step} aria-label={`Step ${i + 1}: ${s.name}`} className="cd-tap" onClick={() => go(i)}
                   style={{ minHeight: 44, padding: '2px 0 4px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 0 }}>
                   <span style={{ fontSize: i === step ? 19 : 15, lineHeight: '22px', opacity: i <= step ? 1 : .32, transition: 'all .2s' }}>{s.moon}</span>
-                  <span style={{ width: '100%', height: 3, borderRadius: 3, background: i <= step ? `linear-gradient(90deg, ${C.rose}, ${C.accent})` : `${C.pink}70`, opacity: i < step ? .55 : 1 }}/>
+                  <span style={{ width: '100%', height: 3, borderRadius: 3, background: i <= step ? `${C.rose}` : `${C.pink}70`, opacity: i < step ? .55 : 1 }}/>
                 </button>
               ))}
             </div>
@@ -1060,7 +1060,7 @@ const CdPageBody = () => {
           </Card>
         )}
         {before.length > 0 && (
-          <Card style={{ background: `linear-gradient(135deg, ${C.lavender}50, ${C.pink}30)` }}>
+          <Card style={{ background: `${C.pinkLight}` }}>
             <SectionHeading>🕰 This night, before</SectionHeading>
             {before.map((b, i) => { const m = cd_mood(b.mood); return (
               <div key={b.day} style={{ padding: '10px 0', borderTop: i ? `0.5px solid ${C.border}` : 'none' }}>
