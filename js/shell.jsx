@@ -232,7 +232,7 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
 // (inside School, js/university.jsx) are back as of Nov 30, 2026.
 // Nov 30, 2026: Coach leads the sidebar (js/coach-*.jsx). People came back as People & Network, and
 // Social Media came back inside Content Studio, alongside six new hubs (see js/hubs-core.js).
-const NAV_GROUPS = [['coach'], ['home','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['people','radar','studio','money','brand'], ['school','learning'], ['wellness','period','cosmic'], ['agents','dev']];
+const NAV_GROUPS = [['coach'], ['home','plan','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['people','radar','studio','money','brand'], ['school','learning'], ['wellness','period','cosmic'], ['agents','dev']];
 
 // Little counts beside sub-pages, so you can see what's waiting without clicking.
 const navBadge = (navId, sub) => {

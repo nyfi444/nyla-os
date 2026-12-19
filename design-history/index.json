@@ -1,0 +1,82 @@
+{
+  "about": "Before and after screenshots of every Nyla OS redesign, shown in Developer > Before & After (js/dev-redesigns.jsx). Shots use made-up sample data only. Newest first.",
+  "redesigns": [
+    {
+      "id": "2026-12-19-plan",
+      "date": "2026-12-19",
+      "dateLabel": "Dec 19, 2026",
+      "title": "Plan pages",
+      "status": "On localhost, waiting for your yes",
+      "summary": "Two planner pages from the inspo you sent, in your rose look: Plan (the week as seven columns) and Your Year (Q1 to Q4, a 12-month timeline, the year in days). A darker 'Atelier' restyle was tried the same day and dropped at your request, so the rest of the app keeps its look.",
+      "changes": [
+        "New: Plan, this week. Seven day columns, drag a task to another day, a focus line, habits as a grid",
+        "New: Plan, your year. Your theme, Q1 to Q4 goals, a timeline, and the year in days",
+        "New: Developer, before and after. Every redesign, side by side or with a slider"
+      ],
+      "pages": [
+        {
+          "key": "plan-this-week",
+          "label": "Plan, this week",
+          "before": false,
+          "note": "New page"
+        },
+        {
+          "key": "plan-your-year",
+          "label": "Plan, your year",
+          "before": false,
+          "note": "New page"
+        },
+        {
+          "key": "dev-before-after",
+          "label": "Developer, before and after",
+          "before": false,
+          "note": "New page"
+        }
+      ]
+    },
+    {
+      "id": "2026-10-13-app-feel",
+      "date": "2026-10-13",
+      "dateLabel": "Oct 13, 2026",
+      "title": "App feel",
+      "status": "Live since Oct 13, 2026",
+      "summary": "\"Make it more app like, think Apple simplicity.\" One Mail-style sidebar instead of two menus, a quiet toolbar, a floating tab bar on the phone, and one rounded list for tasks.",
+      "changes": [
+        "One sidebar: the open section lists its pages right under it",
+        "Quiet top bar with search, New and sync",
+        "Phone: glass tab bar, More as a grouped list, New as a bottom sheet",
+        "Notebook opens list first, then the page, on a phone"
+      ],
+      "pages": [
+        {
+          "key": "desk-home",
+          "label": "Home, computer"
+        },
+        {
+          "key": "desk-tasks",
+          "label": "Tasks, computer"
+        },
+        {
+          "key": "phone-home",
+          "label": "Home, phone"
+        },
+        {
+          "key": "phone-tasks",
+          "label": "Tasks, phone"
+        },
+        {
+          "key": "phone-notebook",
+          "label": "Notebook, phone"
+        },
+        {
+          "key": "phone-more",
+          "label": "More menu, phone"
+        },
+        {
+          "key": "phone-add",
+          "label": "New, phone"
+        }
+      ]
+    }
+  ]
+}

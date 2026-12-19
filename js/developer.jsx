@@ -5,7 +5,7 @@
    installed. It only shows. Nothing here changes a project.
 
    Exports
-     DeveloperPanel({ sub })    sub: 'Overview' | 'Projects' | 'Skills'
+     DeveloperPanel({ sub })    sub: 'Overview' | 'Projects' | 'Skills' | 'Before & After'
 
    Where the picture comes from
      tools/dev-snapshot.mjs looks at her folders on the Mac and writes
@@ -301,6 +301,8 @@ const DevSkills = ({ snap }) => {
 
 const DeveloperPanel = ({ sub }) => {
   const snap = dev_useSnapshot();
+  // Before & After reads its own files (js/dev-redesigns.jsx), no snapshot needed.
+  if (sub === 'Before & After') return <DevRedesigns/>;
   if (!snap) return <DevNothing/>;
   if (sub === 'Projects') return <DevProjects snap={snap}/>;
   if (sub === 'Skills') return <DevSkills snap={snap}/>;
