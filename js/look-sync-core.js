@@ -5,7 +5,9 @@
      nylaos/{uid}/pictureData/{id}  the bytes, read only when missing here
    This file decides what to move; js/look-cloud.js does the moving.
 
-   plan(local, cloud) with local = [{ id, synced, size }] and cloud = [{ id }]:
+   plan(local, cloud, uid) with local = [{ id, synced, syncedUid, size }] and
+   cloud = [{ id }]. A picture synced to another account that signed in on
+   this device is left alone: that account's cloud decides about it, not this one.
      download     in the cloud, not here
      upload       here, never synced, small enough
      removeLocal  here and synced before, gone from the cloud (deleted on
@@ -18,13 +20,14 @@
   const ID = /^[A-Za-z0-9_-]{1,80}$/;
   const KINDS = ['banner', 'folder', 'photo'];
 
-  const plan = (local, cloud) => {
+  const plan = (local, cloud, uid) => {
     const here = new Map((local || []).filter(r => r && ID.test(r.id)).map(r => [r.id, r]));
     const there = new Set((cloud || []).filter(c => c && ID.test(c.id)).map(c => c.id));
     const out = { download: [], upload: [], removeLocal: [], tooBig: [] };
     there.forEach(id => { if (!here.has(id)) out.download.push(id); });
     here.forEach((r, id) => {
       if (there.has(id)) return;
+      if (r.synced && r.syncedUid && uid && r.syncedUid !== uid) return;
       if (r.synced) out.removeLocal.push(id);
       else if ((r.size || 0) > MAX_BYTES) out.tooBig.push(id);
       else out.upload.push(id);

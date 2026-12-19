@@ -66,11 +66,11 @@
     changed();
   };
   // For js/look-cloud.js: mark a picture as saved to her account, or save one it downloaded.
-  const markSynced = async id => {
+  const markSynced = async (id, uid) => {
     const rec = await tx('readonly', s => s.get(id));
-    if (rec) await put({ ...rec, synced: true });
+    if (rec) await put({ ...rec, synced: true, syncedUid: uid });
   };
-  const putSynced = rec => put({ ...rec, synced: true });
+  const putSynced = (rec, uid) => put({ ...rec, synced: true, syncedUid: uid });
 
   const loadImage = blob => new Promise((res, rej) => {
     const u = URL.createObjectURL(blob);

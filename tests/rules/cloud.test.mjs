@@ -1,6 +1,7 @@
 // js/look-cloud.js end to end against the local emulator and firestore.rules:
 // two devices of one account, and a stranger. Runs under run.mjs (port 8287).
-import { test, after } from 'node:test';
+import { test, before, after, beforeEach } from 'node:test';
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,11 +14,18 @@ const src = f => readFileSync(join(here, '..', '..', 'js', f), 'utf8');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let n = 0;
 const apps = [];
-after(async () => { await Promise.all(apps.map(a => a.delete())); });
+const PROJECT = 'nyla-os-cloud-test', ME = 'nyla-test-uid';
+let env;
+before(async () => {
+  const rules = readFileSync(join(here, '..', '..', 'firestore.rules'), 'utf8').replaceAll('__PICTURE_OWNER_UID__', ME);
+  env = await initializeTestEnvironment({ projectId: PROJECT, firestore: { host: '127.0.0.1', port: 8287, rules } });
+});
+beforeEach(async () => { await env.clearFirestore(); });
+after(async () => { await Promise.all(apps.map(a => a.delete())); await env?.cleanup(); });
 
 // One "device": its own Firestore client, signed in as uid, and an in-memory picture store.
 function device(uid) {
-  const app = firebase.initializeApp({ projectId: 'nyla-os-rules-test', apiKey: 'test' }, 'dev' + (n++));
+  const app = firebase.initializeApp({ projectId: PROJECT, apiKey: 'test' }, 'dev' + (n++));
   apps.push(app);
   const fs = app.firestore();
   fs.useEmulator('127.0.0.1', 8287, { mockUserToken: { user_id: uid } });
@@ -28,8 +36,8 @@ function device(uid) {
   };
   win.nylaLook = {
     listLocal: async () => [...store.values()],
-    markSynced: async id => { store.set(id, { ...store.get(id), synced: true }); },
-    putSynced: async rec => { store.set(rec.id, { ...rec, synced: true }); },
+    markSynced: async (id, u) => { store.set(id, { ...store.get(id), synced: true, syncedUid: u }); },
+    putSynced: async (rec, u) => { store.set(rec.id, { ...rec, synced: true, syncedUid: u }); },
     removeLocal: async id => { store.delete(id); },
     changed() {},
   };
@@ -40,7 +48,7 @@ function device(uid) {
 const pic = (id, size, extra = {}) => ({ id, kind: 'photo', name: id, type: 'image/webp', w: 10, h: 10, added: 1, blob: new Blob([new Uint8Array(size).fill(7)], { type: 'image/webp' }), ...extra });
 
 test('a picture added on the laptop arrives on the phone; a delete reaches both', async () => {
-  const uid = 'u' + Date.now();
+  const uid = ME;
   const laptop = device(uid), phone = device(uid);
   laptop.store.set('p-photo-pink-moon', pic('p-photo-pink-moon', 5000, { moving: true }));
   await laptop.cloud.sync();
@@ -60,7 +68,7 @@ test('a picture added on the laptop arrives on the phone; a delete reaches both'
 });
 
 test('a big video stays on its device and is never uploaded', async () => {
-  const uid = 'v' + Date.now();
+  const uid = ME;
   const laptop = device(uid), phone = device(uid);
   laptop.store.set('vid', pic('vid', 950000, { type: 'video/mp4' }));
   await laptop.cloud.sync();
@@ -70,8 +78,20 @@ test('a big video stays on its device and is never uploaded', async () => {
   assert.equal(phone.store.size, 0);
 });
 
+test('signing in with another account on this device never deletes her pictures', async () => {
+  const laptop = device(ME);
+  laptop.store.set('p-banner-x', pic('p-banner-x', 100));
+  await laptop.cloud.sync();
+  const other = device('second-account');
+  other.store = laptop.store;  // same device, same IndexedDB
+  other.win.nylaLook.listLocal = laptop.win.nylaLook.listLocal;
+  other.win.nylaLook.removeLocal = laptop.win.nylaLook.removeLocal;
+  await other.cloud.sync();
+  assert.equal(laptop.store.has('p-banner-x'), true);
+});
+
 test('a stranger signed in to the app cannot get her pictures', async () => {
-  const uid = 'w' + Date.now();
+  const uid = ME;
   const mine = device(uid);
   mine.store.set('secret', pic('secret', 100));
   await mine.cloud.sync();

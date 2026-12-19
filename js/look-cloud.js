@@ -27,7 +27,7 @@
     // Bytes first, then the record: a record in the cloud always has its bytes.
     await col('pictureData').doc(rec.id).set({ data: await toBytes(rec.blob) });
     await col('pictures').doc(rec.id).set(S.metaOf({ ...rec, size: rec.blob.size }));
-    await window.nylaLook.markSynced(rec.id);
+    await window.nylaLook.markSynced(rec.id, uid);
     return true;
   };
 
@@ -37,7 +37,7 @@
     const bytes = snap.data().data;
     const blob = new Blob([bytes.toUint8Array()], { type: meta.type || 'image/webp' });
     const { bytes: _n, ...rest } = meta;
-    await window.nylaLook.putSynced({ id, ...rest, blob });
+    await window.nylaLook.putSynced({ id, ...rest, blob }, uid);
     return true;
   };
 
@@ -47,7 +47,7 @@
     const cloudSnap = await col('pictures').get();
     const cloud = cloudSnap.docs.map(d => ({ id: d.id, meta: d.data() }));
     const local = await window.nylaLook.listLocal();
-    const p = window.nylaLookSync.plan(local.map(r => ({ id: r.id, synced: r.synced === true, size: r.blob ? r.blob.size : 0 })), cloud);
+    const p = window.nylaLookSync.plan(local.map(r => ({ id: r.id, synced: r.synced === true, syncedUid: r.syncedUid, size: r.blob ? r.blob.size : 0 })), cloud, uid);
     let changed = false;
     for (const id of p.download) changed = (await download(id, cloud.find(c => c.id === id).meta)) || changed;
     for (const id of p.upload) await upload(local.find(r => r.id === id));

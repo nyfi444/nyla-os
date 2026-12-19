@@ -21,6 +21,12 @@ test('a picture deleted on another device is removed here, not uploaded again', 
   assert.deepEqual(p.upload, []);
 });
 
+test('pictures synced to another account on this device are left alone', () => {
+  const p = S.plan([{ id: 'a', synced: true, syncedUid: 'other', size: 10 }], [], 'me');
+  assert.deepEqual(p, { download: [], upload: [], removeLocal: [], tooBig: [] });
+  assert.deepEqual(S.plan([{ id: 'a', synced: true, syncedUid: 'me', size: 10 }], [], 'me').removeLocal, ['a']);
+});
+
 test('pictures in both places are left alone', () => {
   assert.deepEqual(S.plan([{ id: 'a', synced: true }], [{ id: 'a' }]), { download: [], upload: [], removeLocal: [], tooBig: [] });
 });

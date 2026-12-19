@@ -1,5 +1,6 @@
 // Firestore rules for Nyla OS pictures (Dec 18 2026). Runs against the local
 // emulator only: `cd tests/rules && npm test` (run.mjs starts it on port 8287).
+import assert from 'node:assert/strict';
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,7 @@ const meta = (o = {}) => ({ kind: 'photo', name: 'Pink moon', type: 'image/webp'
 const bytes = n => Bytes.fromUint8Array(new Uint8Array(n));
 
 before(async () => {
-  env = await initializeTestEnvironment({ projectId: 'nyla-os-rules-test', firestore: { host: '127.0.0.1', port: 8287, rules: readFileSync(RULES, 'utf8') } });
+  env = await initializeTestEnvironment({ projectId: 'nyla-os-rules-test', firestore: { host: '127.0.0.1', port: 8287, rules: readFileSync(RULES, 'utf8').replaceAll('__PICTURE_OWNER_UID__', ME) } });
 });
 after(async () => { await env?.cleanup(); });
 beforeEach(async () => { await env.clearFirestore(); });
@@ -71,6 +72,18 @@ test('the main sync document works as before, owner only', async () => {
   await assertSucceeds(getDoc(doc(as(ME), `nylaos/${ME}`)));
   await assertFails(getDoc(doc(as(OTHER), `nylaos/${ME}`)));
   await assertFails(setDoc(doc(as(OTHER), `nylaos/${ME}`), { snapshot: '{}' }));
+});
+
+test('another account cannot fill the free storage with its own pictures', async () => {
+  const db = as(OTHER);
+  await assertFails(setDoc(doc(db, `nylaos/${OTHER}/pictures/a`), meta()));
+  await assertFails(setDoc(doc(db, `nylaos/${OTHER}/pictureData/a`), { data: bytes(900000) }));
+  await assertSucceeds(setDoc(doc(db, `nylaos/${OTHER}`), { snapshot: '{}' }));
+});
+
+test('the rules in the repo never name her account', () => {
+  const raw = readFileSync(RULES, 'utf8');
+  if (!process.env.RULES_FILE) assert.match(raw, /'__PICTURE_OWNER_UID__'/);
 });
 
 test('nothing else in the database is open', async () => {
