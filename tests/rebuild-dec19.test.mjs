@@ -63,3 +63,45 @@ test('every saved redesign has its pictures, and none show her real projects', (
   const files = fs.readdirSync(new URL('design-history/', root), { recursive: true }).map(String);
   assert.deepEqual(files.filter(f => /dev-overview|dev-projects|dev-skills/.test(f)), []);
 });
+
+// Pull one top-level arrow function out of a module file and run it on its own.
+const fnFrom = (file, name) => {
+  const src = read(file);
+  const one = src.match(new RegExp(`^const ${name} = (.*);$`, 'm'));                 // a one-liner
+  const many = src.match(new RegExp(`^const ${name} = ([\\s\\S]*?\\n\\}\\)?);$`, 'm')); // ends on its own line
+  const body = one && !/[{(]\s*$/.test(one[1]) ? one[1] : many[1];
+  return eval(`(${body})`);
+};
+
+test('a goal added on Your Year has the shape Goals saves', () => {
+  const newGoal = fnFrom('js/plan-year.jsx', 'plany_newGoal');
+  const q = newGoal('  Launch the spring campaign ', 2027, 1, 42);
+  assert.equal(q.id, 42);
+  assert.equal(q.title, 'Launch the spring campaign');
+  assert.equal(q.periodType, 'quarterly'); assert.equal(q.periodValue, '2027-Q1');
+  assert.deepEqual(q.milestones, []); assert.equal(q.progress, 0);
+  const y = newGoal('Run a 10K', 2027, 0, 43);
+  assert.equal(y.periodType, 'yearly'); assert.equal(y.periodValue, '2027');
+  // And Your Year files it under the quarter it was added to.
+  const quarterOf = fnFrom('js/plan-year.jsx', 'plany_quarterOf');
+  assert.equal(quarterOf(q, 2027), 1);
+});
+
+test('This Week carries only unfinished tasks from earlier days', () => {
+  const leftBehind = fnFrom('js/plan-week.jsx', 'planw_leftBehind');
+  const tasks = [
+    { id: 1, done: false, calendarDate: '2026-12-15' },          // earlier, open: carried
+    { id: 2, done: true, calendarDate: '2026-12-15' },           // earlier, done: stays
+    { id: 3, done: false, calendarDate: '2026-12-19' },          // today: stays
+    { id: 4, done: false, calendarDate: null },                  // someday: stays
+    { id: 5, done: false, calendarDate: '2026-12-10', source: 'calendar' }, // a calendar item: stays
+  ];
+  assert.deepEqual(leftBehind(tasks, '2026-12-19').map(t => t.id), [1]);
+});
+
+test('week numbers match the ISO calendar', () => {
+  const weekNo = fnFrom('js/plan-week.jsx', 'planw_weekNo');
+  assert.equal(weekNo(new Date(2026, 11, 17)), 51);
+  assert.equal(weekNo(new Date(2027, 0, 1)), 53);   // Jan 1 2027 is a Friday: still week 53 of 2026
+  assert.equal(weekNo(new Date(2027, 0, 4)), 1);
+});
