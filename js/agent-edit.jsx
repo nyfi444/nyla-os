@@ -370,8 +370,8 @@ const agentEditLoadList = key => {
 // The Notebook shows these four when nothing is saved yet (NotebookPanel), so a
 // new notebook is added to them rather than replacing them.
 const agentEditLoadFolders = () => localStorage.getItem(AGENT_EDIT_FOLDERS_KEY) ? agentEditLoadList(AGENT_EDIT_FOLDERS_KEY) : [
-  { id:1, name:'All Notes', icon:'📝', parentId:null }, { id:2, name:'Journal', icon:'📖', parentId:null },
-  { id:3, name:'Ideas', icon:'💡', parentId:null }, { id:4, name:'Bookmarks', icon:'🔖', parentId:null },
+  { id:1, name:'All Notes', icon:'', parentId:null }, { id:2, name:'Journal', icon:'', parentId:null },
+  { id:3, name:'Ideas', icon:'', parentId:null }, { id:4, name:'Bookmarks', icon:'', parentId:null },
 ];
 // 0-100 from 50, "50", "50%"; null when it isn't a number.
 const agentEditPct = v => {
@@ -575,7 +575,7 @@ const TASK_EDIT_ACTION_SPECS = {
       const folders = agentEditLoadFolders();
       let id = Date.now();
       while (folders.some(f => f.id === id)) id++;
-      folders.push({ id, name, icon:'📁', parentId:null, created:new Date().toISOString() });
+      folders.push({ id, name, icon:'', parentId:null, created:new Date().toISOString() });
       localStorage.setItem(AGENT_EDIT_FOLDERS_KEY, JSON.stringify(folders));
       const ok = agentEditLoadList(AGENT_EDIT_FOLDERS_KEY).some(f => f.id === id);
       return { success:ok, navTo:['notebook', name], undo:{ storageKey:AGENT_EDIT_FOLDERS_KEY, type:'notebook_folder', ids:[id], name } };

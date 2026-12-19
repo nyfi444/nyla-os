@@ -6,23 +6,23 @@
    Yours to edit: add a link, remove one, nudge it left or right. Saved
    in nylaos_quick_links, so it syncs with everything else. */
 const QUICK_LINKS = [
-  { label:'Velaura',      url:'https://nyfi444.github.io/Veluera-dashboard/veluera-biz.html', emoji:'🌸' },
-  { label:'Pinterest',    url:'https://pinterest.com',              emoji:'📌' },
-  { label:'Spotify',      url:'https://spotify.com',                emoji:'🎵' },
+  { label:'Velaura',      url:'https://nyfi444.github.io/Veluera-dashboard/veluera-biz.html', emoji:'' },
+  { label:'Pinterest',    url:'https://pinterest.com',              emoji:'·' },
+  { label:'Spotify',      url:'https://spotify.com',                emoji:'' },
   { label:'Claude',       url:'https://claude.ai',                  emoji:'✦'  },
-  { label:'Canvas',       url:'https://canvas.instructure.com',     emoji:'🎓' },
-  { label:'Google Docs',  url:'https://docs.google.com',            emoji:'📝' },
-  { label:'Drive',        url:'https://drive.google.com',           emoji:'📁' },
-  { label:'Sheets',       url:'https://sheets.google.com',          emoji:'📊' },
-  { label:'Shopify',      url:'https://shopify.com',                emoji:'🛍️' },
+  { label:'Canvas',       url:'https://canvas.instructure.com',     emoji:'' },
+  { label:'Google Docs',  url:'https://docs.google.com',            emoji:'' },
+  { label:'Drive',        url:'https://drive.google.com',           emoji:'' },
+  { label:'Sheets',       url:'https://sheets.google.com',          emoji:'' },
+  { label:'Shopify',      url:'https://shopify.com',                emoji:'' },
 ];
 const QL_KEY = 'nylaos_quick_links';
 // Links added after launch. They're appended once to a saved list too, so
 // someone who already edited their links still gets them (and can remove them).
 const ADDED_QUICK_LINKS = [
-  { key:'shq_biz_v1',  label:'Semester HQ OS',   url:'https://biz.semester-hq.com', emoji:'🗂️' },
-  { key:'shq_site_v1', label:'Semester HQ Site', url:'https://semester-hq.com',     emoji:'🌐' },
-  { key:'shq_app_v1',  label:'Semester HQ App',  url:'https://app.semester-hq.com', emoji:'🎓' },
+  { key:'shq_biz_v1',  label:'Semester HQ OS',   url:'https://biz.semester-hq.com', emoji:'' },
+  { key:'shq_site_v1', label:'Semester HQ Site', url:'https://semester-hq.com',     emoji:'' },
+  { key:'shq_app_v1',  label:'Semester HQ App',  url:'https://app.semester-hq.com', emoji:'' },
 ];
 const loadQuickLinks = () => {
   const saved = JSON.parse(localStorage.getItem(QL_KEY)||'null');
@@ -42,7 +42,9 @@ const linkHost = u => { try { return new URL(u).hostname.replace(/^www\./,''); }
 const QuickLinkIcon = ({ link, size=18 }) => {
   const [broken, setBroken] = useState(false);
   const host = linkHost(link.url);
-  if (link.emoji || broken || !host) return <span style={{ fontSize:size-3, lineHeight:1 }}>{link.emoji||'🔗'}</span>;
+  // Each favorite shows the site's own icon. No emoji since Dec 19 2026; without an icon,
+  // the first letter of its name in her serif.
+  if (broken || !host) return <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:size-2, lineHeight:1, color:C.rose }}>{(String(link.label||host||'·').replace(/[^\p{L}\p{N}]/gu,'').charAt(0)||'·').toUpperCase()}</span>;
   return <img src={`https://www.google.com/s2/favicons?domain=${host}&sz=64`} alt="" width={size} height={size} onError={()=>setBroken(true)} style={{ borderRadius:4 }}/>;
 };
 
@@ -105,8 +107,6 @@ const QuickLinksBar = () => {
       </div>
       {editing && (
         <Card className="fade-in" style={{ marginTop:12, padding:'12px 14px', display:'flex', gap:8, flexWrap:'wrap', alignItems:'center' }}>
-          <input value={form.emoji} onChange={e=>setForm(f=>({...f,emoji:e.target.value}))} placeholder="🙂" maxLength={4} title="Emoji (optional — otherwise the site's icon)"
-            style={{ width:48, textAlign:'center', padding:'8px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, fontSize:14 }}/>
           <input value={form.label} onChange={e=>setForm(f=>({...f,label:e.target.value}))} placeholder="Name"
             style={{ width:140, padding:'8px 12px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:13, fontFamily:'inherit' }}/>
           <input value={form.url} onChange={e=>setForm(f=>({...f,url:e.target.value}))} onKeyDown={e=>e.key==='Enter'&&add()} placeholder="Link, e.g. notion.so"

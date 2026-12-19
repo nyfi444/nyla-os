@@ -419,7 +419,7 @@ const pat_core = (() => {
 
     // Your strongest days
     const wd = weekdays(fin, from, to);
-    add({ id: 'weekday', emoji: '📅', title: 'Your strongest days', go: ['tasks', 'Today'], goLabel: 'Finish a few tasks' },
+    add({ id: 'weekday', emoji: '', title: 'Your strongest days', go: ['tasks', 'Today'], goLabel: 'Finish a few tasks' },
       [{ have: span, need: N.tasks.days, solid: N.tasks.solidDays, label: 'days since your first finished task' }, { have: fin.length, need: N.tasks.count, solid: N.tasks.solidCount, label: 'finished tasks' }],
       () => ({
         sentence: wd.flat ? 'Your week runs steady. No single day carries it, and that is its own kind of strength.'
@@ -433,7 +433,7 @@ const pat_core = (() => {
 
     // Your best hours
     const hr = hours(fin, d.sessions, from, to);
-    add({ id: 'hours', emoji: '⏰', title: 'Your best hours', go: ['home', 'Focus Mode'], goLabel: 'Run a focus session' },
+    add({ id: 'hours', emoji: '', title: 'Your best hours', go: ['home', 'Focus Mode'], goLabel: 'Run a focus session' },
       [{ have: hr.total, need: N.hours.count, solid: N.hours.solidCount, label: 'focus sessions or timed tasks' }],
       () => ({
         sentence: `Your brightest stretch is ${hourLabel(hr.peakStart)} to ${hourLabel(hr.peakEnd)}. ${hr.peakShare}% of what you timed begins there.`,
@@ -447,7 +447,7 @@ const pat_core = (() => {
     const cyc = fullCycles(d.periods);
     const phaseMap = obj(mp.phaseByDay);
     const ph = rates(dayCounts, phaseMap, PHASES);
-    add({ id: 'cycle', emoji: '🌸', title: 'Your cycle and your energy', go: ['period', 'Cycle Overview'], goLabel: 'Log your period' },
+    add({ id: 'cycle', emoji: '', title: 'Your cycle and your energy', go: ['period', 'Cycle Overview'], goLabel: 'Log your period' },
       [{ have: cyc.cycles, need: N.cycle.cycles, solid: N.cycle.solidCycles, label: 'full cycles logged' }, { have: ph.days, need: N.cycle.days, solid: N.cycle.solidDays, label: 'days inside cycles you logged' }, { have: ph.done, need: N.cycle.count, solid: N.cycle.solidCount, label: 'tasks finished on those days' }],
       () => ({
         sentence: !ph.best || ph.flat ? 'Your pace holds steady across your whole cycle.'
@@ -465,7 +465,7 @@ const pat_core = (() => {
     const moonIn = {};
     Object.keys(moonMap).forEach(k => { if (k >= moonFrom && k <= to) moonIn[k] = moonMap[k]; });
     const mo = rates(dayCounts, moonIn, MOONS);
-    add({ id: 'moon', emoji: '🌙', title: 'You and the moon', go: ['tasks', 'Today'], goLabel: 'Finish a few tasks' },
+    add({ id: 'moon', emoji: '☾', title: 'You and the moon', go: ['tasks', 'Today'], goLabel: 'Finish a few tasks' },
       [{ have: mo.days, need: N.moon.days, solid: N.moon.solidDays, label: 'days since your first finished task' }, { have: mo.done, need: N.moon.count, solid: N.moon.solidCount, label: 'finished tasks' }],
       () => ({
         sentence: !mo.best || mo.flat ? 'The moon does not move your pace much. You are steady through all of it.'
@@ -481,7 +481,7 @@ const pat_core = (() => {
     const md = mood(d.cycleDays, d.closes, from, to);
     const mdPhase = moodBy(md.points, phaseMap, PHASES);
     const phaseOk = cyc.cycles >= N.cycle.cycles && mdPhase.count >= 10 && mdPhase.seen >= 2;
-    add({ id: 'mood', emoji: '💗', title: 'How you have been feeling', go: ['reflect', 'Close the Day'], goLabel: 'Close your day' },
+    add({ id: 'mood', emoji: '♡', title: 'How you have been feeling', go: ['reflect', 'Close the Day'], goLabel: 'Close your day' },
       [{ have: md.count, need: N.mood.count, solid: N.mood.solidCount, label: 'days with a mood logged' }],
       () => ({
         sentence: md.trend === 'lifting' ? 'Your days have been feeling lighter lately.'
@@ -496,7 +496,7 @@ const pat_core = (() => {
     // Habits
     const hb = habits(d.habits, d.habitLog, to);
     const byId = id => hb.items.find(h => h.id === id) || null;
-    add({ id: 'habits', emoji: '🌱', title: 'Your habits', go: ['lists', 'Habits'], goLabel: 'Tick a habit' },
+    add({ id: 'habits', emoji: '', title: 'Your habits', go: ['lists', 'Habits'], goLabel: 'Tick a habit' },
       [{ have: hb.trackedDays, need: N.habits.days, solid: N.habits.solidDays, label: 'days since your first habit tick' }, { have: hb.hits8, need: N.habits.count, solid: N.habits.solidCount, label: 'habit ticks in 8 weeks' }],
       () => {
         const long = byId(hb.longest), love = byId(hb.needsLove);
@@ -514,7 +514,7 @@ const pat_core = (() => {
 
     // Focus
     const fc = focus(d.sessions, to);
-    add({ id: 'focus', emoji: '🎧', title: 'Your focus', go: ['home', 'Focus Mode'], goLabel: 'Run a focus session' },
+    add({ id: 'focus', emoji: '', title: 'Your focus', go: ['home', 'Focus Mode'], goLabel: 'Run a focus session' },
       [{ have: fc.count, need: N.focus.count, solid: N.focus.solidCount, label: 'focus sessions in 8 weeks' }],
       () => ({
         sentence: `A usual focus session for you is ${minutesLabel(fc.usual)}. You gave ${minutesLabel(fc.minutes)} to deep work in these 8 weeks.`,
@@ -526,7 +526,7 @@ const pat_core = (() => {
 
     // On time or late
     const ot = onTime(fin);
-    add({ id: 'onTime', emoji: '🎯', title: 'On time or late', go: ['tasks', 'Upcoming'], goLabel: 'Give a task a date' },
+    add({ id: 'onTime', emoji: '', title: 'On time or late', go: ['tasks', 'Upcoming'], goLabel: 'Give a task a date' },
       [{ have: ot.dated, need: N.onTime.count, solid: N.onTime.solidCount, label: 'finished tasks that had a date' }],
       () => ({
         sentence: ot.late === 0 ? 'Every dated task in this window was finished by its date.'
@@ -539,7 +539,7 @@ const pat_core = (() => {
 
     // Top 3
     const t3 = top3(d.top3, from, to);
-    add({ id: 'top3', emoji: '✨', title: 'Your Top 3', go: ['calendar', 'Daily'], goLabel: 'Set a Top 3' },
+    add({ id: 'top3', emoji: '✦', title: 'Your Top 3', go: ['calendar', 'Daily'], goLabel: 'Set a Top 3' },
       [{ have: t3.days, need: N.top3.days, solid: N.top3.solidDays, label: 'days with a Top 3 set' }],
       () => ({
         sentence: `Your Top 3 gets done ${t3.rate}% of the time.`,
@@ -551,7 +551,7 @@ const pat_core = (() => {
 
     // Feeling and finishing
     const mdn = moodAndDone(md.points, dayCounts);
-    add({ id: 'moodDone', emoji: '🫧', title: 'Feeling and finishing', go: ['reflect', 'Close the Day'], goLabel: 'Close your day' },
+    add({ id: 'moodDone', emoji: '', title: 'Feeling and finishing', go: ['reflect', 'Close the Day'], goLabel: 'Close your day' },
       [{ have: mdn.brightDays, need: N.moodDone.days, solid: N.moodDone.solidDays, label: 'brighter days logged' }, { have: mdn.heavyDays, need: N.moodDone.days, solid: N.moodDone.solidDays, label: 'heavier days logged' }, { have: fin.length, need: N.tasks.count, solid: N.tasks.solidCount, label: 'finished tasks' }],
       () => ({
         sentence: Math.abs(mdn.brightAvg - mdn.heavyAvg) < 0.3 ? `You finish about ${mdn.brightAvg} things a day whether the day feels bright or heavy.`
@@ -564,7 +564,7 @@ const pat_core = (() => {
 
     // Showing up
     const mom = momentum(dayCounts, from, to);
-    add({ id: 'momentum', emoji: '🔥', title: 'Showing up', go: ['tasks', 'Today'], goLabel: 'Finish a few tasks' },
+    add({ id: 'momentum', emoji: '', title: 'Showing up', go: ['tasks', 'Today'], goLabel: 'Finish a few tasks' },
       [{ have: span, need: N.tasks.days, solid: N.tasks.solidDays, label: 'days since your first finished task' }, { have: fin.length, need: N.tasks.count, solid: N.tasks.solidCount, label: 'finished tasks' }],
       () => ({
         sentence: `Your longest run was ${plural(mom.longest, 'day')} in a row with something finished.`,
@@ -699,7 +699,7 @@ const PAT_AI_SYSTEM = [
 ].join(' ');
 
 const PAT_PHASE_COLORS = { Menstrual: '#E57373', Follicular: '#9C6FD6', Ovulation: '#F48FB1', Luteal: '#64B5F6' };
-const PAT_MOON_EMOJI = { new: '🌑', waxing: '🌓', full: '🌕', waning: '🌗' };
+const PAT_MOON_EMOJI = { new: '●', waxing: '◑', full: '○', waning: '◐' };
 const PAT_GREETINGS = [
   'The quiet shape of your days, read back to you.',
   'Things your days have been trying to tell you.',
@@ -759,7 +759,7 @@ const PatMoodLine = ({ series, label }) => {
   return (
     <div style={{ display:'flex', gap:8, alignItems:'stretch', minWidth:0 }}>
       <div style={{ display:'flex', flexDirection:'column', justifyContent:'space-between', fontSize:13, padding:'2px 0 6px' }} aria-hidden="true">
-        <span>🥰</span><span>😐</span><span>😢</span>
+        <span></span><span></span><span></span>
       </div>
       <div style={{ flex:1, minWidth:0 }}>
         <svg role="img" aria-label={label} viewBox={`0 0 ${W} ${H}`} style={{ width:'100%', height:'auto', display:'block', overflow:'visible' }}>
@@ -795,7 +795,7 @@ const PatLegend = ({ items }) => (
 // ── One card per finding ───────────────────────────────────────────────
 const PatEarly = () => (
   <span title="There is enough here to look, and not yet enough to be sure." style={{ display:'inline-flex', alignItems:'center', gap:5, padding:'4px 10px', borderRadius:20, fontSize:11, fontWeight:500,
-    color:C.textLight, background:`${C.lavLight}`, border:`0.5px solid ${C.border}`, whiteSpace:'nowrap' }}>🌱 An early read</span>
+    color:C.textLight, background:`${C.lavLight}`, border:`0.5px solid ${C.border}`, whiteSpace:'nowrap' }}>An early read</span>
 );
 
 const PatCard = ({ card, children, wide }) => (
@@ -867,7 +867,6 @@ const PatMoonChart = ({ card }) => {
   }))}/>;
 };
 
-const pat_face = s => (s >= 4.5 ? '🥰' : s >= 3.5 ? '😊' : s >= 2.5 ? '😐' : s >= 1.5 ? '😔' : '😢');
 const PatMoodChart = ({ card, colors }) => {
   const d = card.data;
   return (
@@ -881,7 +880,7 @@ const PatMoodChart = ({ card, colors }) => {
             return (
               <span key={g.id} title={`${g.id}: ${g.average} of 5 across ${pat_core.plural(g.n, 'day')}`} style={{ display:'inline-flex', alignItems:'center', gap:6, padding:'6px 11px', borderRadius:20, fontSize:11.5,
                 color:C.text, background:`${col}1c`, border:`0.5px solid ${col}66` }}>
-                <span aria-hidden="true">{pat_face(g.average)}</span>{g.id}<b style={{ color:C.textLight, fontWeight:600 }}>{g.average}</b>
+                {g.id}<b style={{ color:C.textLight, fontWeight:600 }}>{g.average}</b>
               </span>
             );
           })}
@@ -903,7 +902,7 @@ const PatHabitsChart = ({ card, isMobile }) => {
         return (
           <div key={h.id} style={{ display:'flex', alignItems:'center', gap: isMobile ? 6 : 12, flexWrap:'wrap', minWidth:0 }}>
             <div style={{ flex: isMobile ? '1 1 100%' : '0 0 150px', minWidth:0, fontSize:13, color:C.text, fontWeight:500, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-              {h.name}{love && <span title="The one that needs a little love" style={{ marginLeft:6 }}>💗</span>}
+              {noEmoji(h.name)}{love && <span title="The one that needs a little love" style={{ marginLeft:6 }}>♡</span>}
             </div>
             <div role="img" aria-label={`${h.name}, last 8 weeks: ${h.weeks.map(w => (w.rate == null ? 'not tracked' : Math.round(w.rate * 100) + '%')).join(', ')}`} style={{ flex:'1 1 160px', minWidth:0, display:'flex', gap:4 }}>
               {h.weeks.map(w => (
@@ -1025,7 +1024,7 @@ const PatChart = ({ card, colors, isMobile }) => {
     case 'focus':    return <PatFocusChart card={card}/>;
     case 'onTime':   return <PatOnTimeChart card={card}/>;
     case 'top3':     return <PatTop3Chart card={card}/>;
-    case 'moodDone': return <PatPair a={{ emoji:'🌤️', label:'Finished on a brighter day', value:card.data.brightAvg, color:C.rose }} b={{ emoji:'🌧️', label:'Finished on a heavier day', value:card.data.heavyAvg, color:C.lavender }}/>;
+    case 'moodDone': return <PatPair a={{ emoji:'☼', label:'Finished on a brighter day', value:card.data.brightAvg, color:C.rose }} b={{ emoji:'', label:'Finished on a heavier day', value:card.data.heavyAvg, color:C.lavender }}/>;
     case 'momentum': return <PatMomentumChart card={card}/>;
     default:         return null;
   }
@@ -1169,16 +1168,16 @@ const PatEmpty = ({ rep, onEverything }) => {
   const t = rep.totals, N = pat_core.NEED;
   const ask = (emoji, name, have, need, unit, nav, sub) => [emoji, name, `${Math.min(have, need)} of ${need} ${unit}`, nav, sub, need ? have / need : 0];
   const asks = [
-    ask('✅', 'Finish tasks', t.finished, N.tasks.count, 'in this window', 'tasks', 'Today'),
-    ask('🌱', 'Tick your habits', t.habitTicks, N.habits.count, 'ticks', 'lists', 'Habits'),
-    ask('🌙', 'Close your day', t.moods, N.mood.count, 'days with a mood', 'reflect', 'Close the Day'),
-    ask('🎧', 'Run a focus session', t.sessions, N.focus.count, 'sessions', 'home', 'Focus Mode'),
-    ask('✨', 'Set a Top 3', t.top3Days, N.top3.days, 'days', 'calendar', 'Daily'),
-    ask('🌸', 'Log your period', t.cycles, N.cycle.cycles, 'full cycles', 'period', 'Cycle Overview'),
+    ask('✓', 'Finish tasks', t.finished, N.tasks.count, 'in this window', 'tasks', 'Today'),
+    ask('', 'Tick your habits', t.habitTicks, N.habits.count, 'ticks', 'lists', 'Habits'),
+    ask('☾', 'Close your day', t.moods, N.mood.count, 'days with a mood', 'reflect', 'Close the Day'),
+    ask('', 'Run a focus session', t.sessions, N.focus.count, 'sessions', 'home', 'Focus Mode'),
+    ask('✦', 'Set a Top 3', t.top3Days, N.top3.days, 'days', 'calendar', 'Daily'),
+    ask('', 'Log your period', t.cycles, N.cycle.cycles, 'full cycles', 'period', 'Cycle Overview'),
   ];
   return (
     <div className="fade-in">
-      <EmptyState icon="🔮" title="Still getting to know you"
+      <EmptyState icon="" title="Still getting to know you"
         text="There is not enough here to say anything true about you yet, and I would rather wait than guess. Keep living your days in here and this page will fill itself in."
         action={rep.range.id !== 'all' ? <Pill onClick={onEverything} style={{ minHeight:40 }}>Look at everything instead</Pill> : null}/>
       <Card style={{ marginTop:16 }}>
@@ -1266,19 +1265,19 @@ const PatPageBody = () => {
           <div style={{ display:'grid', gap:16, gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', alignItems:'stretch' }}>
             {shown.map(c => <PatSafeCard key={c.id} card={c} colors={rep.phaseColors} isMobile={isMobile}/>)}
           </div>
-          <PatGathering cards={rep.gathering} title="Still gathering 🫧" note="These stay quiet until there is enough behind them to say something true."/>
+          <PatGathering cards={rep.gathering} title="Still gathering " note="These stay quiet until there is enough behind them to say something true."/>
           <PatAdvice rep={rep}/>
         </>
       )}
       <div style={{ textAlign:'center', fontSize:11, color:C.textMuted, margin:'18px 0 6px', lineHeight:1.6 }}>
-        🔒 Worked out on this device, from your own logs. These are observations, never advice about your body.
+        Worked out on this device, from your own logs. These are observations, never advice about your body.
       </div>
     </div>
   );
 };
 
 const PatFailed = () => (
-  <EmptyState icon="🌷" title="Patterns could not open just now"
+  <EmptyState icon="" title="Patterns could not open just now"
     text="Nothing of yours was changed or lost. Close this page and open it again, and it should come back."/>
 );
 

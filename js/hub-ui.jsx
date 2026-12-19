@@ -60,7 +60,7 @@ const hub_isPhone = () => { try { return window.innerWidth < 640; } catch (e) { 
 const hub_ink = m => hub_isDark() ? '#f0dce6' : m.a;
 const hub_plain = v => {
   if (typeof v !== 'string') return v;
-  return v.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍⃣✦✧✨★☆]/gu, '')
+  return v.replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍⃣✦✧✦★☆]/gu, '')
     .replace(/\s+·\s+·\s+/g, ' · ').replace(/^\s*[·•]\s*/, '').replace(/\s{2,}/g, ' ').trim();
 };
 const hub_label = { fontSize:10.5, letterSpacing:1.6, textTransform:'uppercase', fontWeight:600 };

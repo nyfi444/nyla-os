@@ -26,7 +26,7 @@ const CourseList = () => {
   return (
     <div className="fade-in" style={{ maxWidth:1000 }}>
       <PageTitle subtitle={`${courses.length} course${courses.length===1?'':'s'} · ${courses.reduce((s,c)=>s+(c.credits||0),0)} credits`} right={<button onClick={()=>setForm(blank)} style={{ padding:'8px 18px', borderRadius:20, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>+ Add course</button>}>Courses</PageTitle>
-      {courses.length===0 && <EmptyState icon="🎓" title="No courses yet" text="Add a course, or upload a syllabus and it's filled in for you." action={<button onClick={()=>window._navigateTo('university','Upload Syllabus')} style={{ padding:'8px 16px', borderRadius:20, border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, cursor:'pointer' }}>Upload a syllabus</button>}/>}
+      {courses.length===0 && <EmptyState icon="" title="No courses yet" text="Add a course, or upload a syllabus and it's filled in for you." action={<button onClick={()=>window._navigateTo('university','Upload Syllabus')} style={{ padding:'8px 16px', borderRadius:20, border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, cursor:'pointer' }}>Upload a syllabus</button>}/>}
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr':'repeat(auto-fill,minmax(300px,1fr))', gap:14 }}>
         {courses.map((c,i)=>{ const col = courseColor(c,i); const open = assignments.filter(a=>a.status!=='completed' && (a.course===c.code||a.course===c.name)); return (
           <Card key={c.id} onClick={()=>setForm({ ...blank, ...c })} className="card-hover" style={{ padding:0, overflow:'hidden', cursor:'pointer' }}>
@@ -35,8 +35,8 @@ const CourseList = () => {
               <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:19, lineHeight:1.2, marginTop:2 }}>{c.name}</div>
             </div>
             <div style={{ padding:'12px 18px', fontSize:12.5, color:C.text, lineHeight:1.7 }}>
-              {c.instructor && <div>👩‍🏫 {c.instructor}{c.instructorEmail && <a href={`mailto:${c.instructorEmail}`} onClick={e=>e.stopPropagation()} style={{ color:C.accent, marginLeft:6 }}>email</a>}</div>}
-              {c.meets && <div>🕘 {c.meets}{c.room?` · ${c.room}`:''}</div>}
+              {c.instructor && <div>{c.instructor}{c.instructorEmail && <a href={`mailto:${c.instructorEmail}`} onClick={e=>e.stopPropagation()} style={{ color:C.accent, marginLeft:6 }}>email</a>}</div>}
+              {c.meets && <div>{c.meets}{c.room?` · ${c.room}`:''}</div>}
               {c.officeHours && <div style={{ color:C.textLight }}>Office hours: {c.officeHours}</div>}
               <div style={{ display:'flex', gap:8, marginTop:6, fontSize:11.5, color:C.textMuted }}>
                 <span>{c.credits||3} credits</span>{c.grade && <span>· grade {c.grade}</span>}<span>· {open.length} open assignment{open.length===1?'':'s'}</span>
@@ -91,7 +91,7 @@ const AssignmentTracker = () => {
       <Checkbox checked={doneA} onChange={()=>toggle(a.id)}/>
       <div style={{ flex:1, minWidth:0 }}>
         <div style={{ fontSize:14, color:doneA?C.textMuted:C.text, textDecoration:doneA?'line-through':'none' }}>{a.title}</div>
-        <div style={{ fontSize:11.5, color:C.textMuted, marginTop:2 }}>{a.course && <span style={{ color:col, fontWeight:600 }}>{a.course} · </span>}<span style={{ color: doneA?C.textMuted:due.tone }}>{due.text}</span>{a.priority==='high' && !doneA ? ' · 🔥 high priority' : ''}</div>
+        <div style={{ fontSize:11.5, color:C.textMuted, marginTop:2 }}>{a.course && <span style={{ color:col, fontWeight:600 }}>{a.course} · </span>}<span style={{ color: doneA?C.textMuted:due.tone }}>{due.text}</span>{a.priority==='high' && !doneA ? ' · high priority' : ''}</div>
       </div>
       <button onClick={()=>remove(a.id)} style={{ background:'none', border:'none', cursor:'pointer', color:C.textMuted, fontSize:17 }}>×</button>
     </div>
@@ -109,7 +109,7 @@ const AssignmentTracker = () => {
           <button onClick={add} style={{ padding:'8px 20px', borderRadius:12, background:C.rose, color:'#fff', border:'none', cursor:'pointer' }}>Add</button>
         </div>
       </Card>
-      {open.length===0 && done.length===0 && <EmptyState icon="📝" title="No assignments" text="Add one above, or upload a syllabus to pull them all in."/>}
+      {open.length===0 && done.length===0 && <EmptyState icon="" title="No assignments" text="Add one above, or upload a syllabus to pull them all in."/>}
       {groups.map(([label, list])=>list.length>0 && (
         <div key={label} style={{ marginBottom:18 }}>
           <div style={{ fontSize:11, fontWeight:600, letterSpacing:.8, textTransform:'uppercase', color: label==='Overdue'?'#d05a5a':C.textMuted, marginBottom:8 }}>{label} · {list.length}</div>
@@ -278,7 +278,7 @@ const SyllabusUploader = () => {
     [...(extracted.assignments||[]).map(a=>({...a,kind:'Assignment'})), ...(extracted.exams||[]).map(a=>({title:a.title,dueDate:a.date,kind:'Exam'}))].forEach(item=>{
       if(!item.title) return;
       const id=Date.now()+Math.floor(Math.random()*10000);
-      assignments.push({id, title:`${item.kind==='Exam'?'📝 ':''}${item.title}`, course:extracted.courseCode||extracted.courseName, dueDate:item.dueDate||'', priority: item.kind==='Exam'?'high':'medium', status:'pending'});
+      assignments.push({id, title:`${item.kind==='Exam'?'':''}${item.title}`, course:extracted.courseCode||extracted.courseName, dueDate:item.dueDate||'', priority: item.kind==='Exam'?'high':'medium', status:'pending'});
       if(item.dueDate) events.push({id:id+1, date:item.dueDate, text:`${item.kind}: ${item.title} (${extracted.courseName})`});
       created.assignments++;
     });
@@ -288,9 +288,9 @@ const SyllabusUploader = () => {
     // 4. Course notebook page with the original syllabus + a suggested study plan
     const foldersKey='nylaos_nb_folders';
     let folders = JSON.parse(localStorage.getItem(foldersKey)||'[]');
-    if(folders.length===0) folders=[{id:1,name:'All Notes',icon:'📝',parentId:null},{id:2,name:'Journal',icon:'📖',parentId:null},{id:3,name:'Ideas',icon:'💡',parentId:null},{id:4,name:'Bookmarks',icon:'🔖',parentId:null}];
+    if(folders.length===0) folders=[{id:1,name:'All Notes',icon:'',parentId:null},{id:2,name:'Journal',icon:'',parentId:null},{id:3,name:'Ideas',icon:'',parentId:null},{id:4,name:'Bookmarks',icon:'',parentId:null}];
     let coursesFolder = folders.find(f=>f.name==='Courses');
-    if(!coursesFolder){ coursesFolder={id:Date.now(), name:'Courses', icon:'🎓', parentId:null}; folders.push(coursesFolder); localStorage.setItem(foldersKey, JSON.stringify(folders)); }
+    if(!coursesFolder){ coursesFolder={id:Date.now(), name:'Courses', icon:'', parentId:null}; folders.push(coursesFolder); localStorage.setItem(foldersKey, JSON.stringify(folders)); }
     const pagesKey='nylaos_nb_pages';
     const pages = JSON.parse(localStorage.getItem(pagesKey)||'[]');
     const pageId = Date.now()+1;
@@ -316,10 +316,10 @@ const SyllabusUploader = () => {
       <PageTitle>Syllabus Processed ✓</PageTitle>
       <Card style={{padding:'16px 18px'}}>
         <div style={{fontSize:13,color:C.text,lineHeight:2}}>
-          {createdSummary.course && <div>✅ Created course: <strong>{createdSummary.course.name}</strong></div>}
-          <div>✅ Added {createdSummary.events} class/exam calendar events</div>
-          <div>✅ Added {createdSummary.assignments} assignments/exams to your tracker</div>
-          {createdSummary.notebookPageId && <div>✅ Created a course Notebook page with the syllabus and a suggested study plan</div>}
+          {createdSummary.course && <div>✓ Created course: <strong>{createdSummary.course.name}</strong></div>}
+          <div>✓ Added {createdSummary.events} class/exam calendar events</div>
+          <div>✓ Added {createdSummary.assignments} assignments/exams to your tracker</div>
+          {createdSummary.notebookPageId && <div>✓ Created a course Notebook page with the syllabus and a suggested study plan</div>}
         </div>
         <div style={{display:'flex',gap:8,marginTop:14}}>
           <button onClick={()=>window._navigateTo&&window._navigateTo('university','Courses')} style={{padding:'8px 16px',borderRadius:10,background:C.rose,color:'#fff',border:'none',fontSize:12.5,cursor:'pointer'}}>View Courses</button>
@@ -408,7 +408,7 @@ const SyllabusUploader = () => {
           <button onClick={extract} disabled={!pastedText.trim()||step==='extracting'} style={{padding:'9px 20px',borderRadius:10,background:pastedText.trim()?C.rose:C.textMuted,color:'#fff',border:'none',fontSize:13,fontWeight:500,cursor:pastedText.trim()?'pointer':'not-allowed'}}>
             {step==='extracting'?'Extracting…':'Extract Syllabus Info'}
           </button>
-          <button onClick={()=>fileRef.current?.click()} style={{padding:'9px 16px',borderRadius:10,background:'transparent',border:`0.5px solid ${C.border}`,color:C.text,fontSize:13,cursor:'pointer'}}>📁 Upload .txt file</button>
+          <button onClick={()=>fileRef.current?.click()} style={{padding:'9px 16px',borderRadius:10,background:'transparent',border:`0.5px solid ${C.border}`,color:C.text,fontSize:13,cursor:'pointer'}}>Upload .txt file</button>
           <input ref={fileRef} type="file" accept=".txt,.md" hidden onChange={e=>e.target.files[0]&&handleFile(e.target.files[0])}/>
         </div>
       </Card>
@@ -457,12 +457,12 @@ const UniversityDashboard = () => {
   const daysLeft = latestEnd ? Math.ceil((new Date(latestEnd+'T00:00:00')-new Date())/86400000) : null;
   return (
     <div className="fade-in" style={{ maxWidth:1050 }}>
-      <PageTitle subtitle={daysLeft!=null ? `${daysLeft} days left in the semester` : 'Your semester at a glance'} right={<button onClick={()=>window._navigateTo('university','Upload Syllabus')} style={{ padding:'8px 16px', borderRadius:20, border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, fontSize:13, cursor:'pointer' }}>⬆ Upload syllabus</button>}>University</PageTitle>
+      <PageTitle subtitle={daysLeft!=null ? `${daysLeft} days left in the semester` : 'Your semester at a glance'} right={<button onClick={()=>window._navigateTo('university','Upload Syllabus')} style={{ padding:'8px 16px', borderRadius:20, border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, fontSize:13, cursor:'pointer' }}>↑ Upload syllabus</button>}>University</PageTitle>
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr 1fr':'repeat(4,1fr)', gap:12, marginBottom:14 }}>
-        <StatTile icon="🎓" label="GPA" value={gpa?gpa.toFixed(2):'—'} sub={projectedGpa?`projected ${projectedGpa.toFixed(2)}`:`${totalCredits} credits graded`}/>
-        <StatTile icon="📚" label="Credits" value={`${creditsEarned}/${targetCredits}`} sub={`${Math.min(100,Math.round(creditsEarned/Math.max(1,targetCredits)*100))}% to graduation`} color={C.accent}/>
-        <StatTile icon="📝" label="Due this week" value={thisWeek.length} sub={overdue.length?`${overdue.length} overdue`:'nothing overdue'} color={overdue.length?'#d05a5a':'#c4904a'}/>
-        <StatTile icon="⏱" label="Focus this week" value={`${Math.floor(weekStudy/60)}h ${weekStudy%60}m`} sub="from Focus Mode" color="#4f9d8a"/>
+        <StatTile icon="" label="GPA" value={gpa?gpa.toFixed(2):'—'} sub={projectedGpa?`projected ${projectedGpa.toFixed(2)}`:`${totalCredits} credits graded`}/>
+        <StatTile icon="" label="Credits" value={`${creditsEarned}/${targetCredits}`} sub={`${Math.min(100,Math.round(creditsEarned/Math.max(1,targetCredits)*100))}% to graduation`} color={C.accent}/>
+        <StatTile icon="" label="Due this week" value={thisWeek.length} sub={overdue.length?`${overdue.length} overdue`:'nothing overdue'} color={overdue.length?'#d05a5a':'#c4904a'}/>
+        <StatTile icon="" label="Focus this week" value={`${Math.floor(weekStudy/60)}h ${weekStudy%60}m`} sub="from Focus Mode" color="#4f9d8a"/>
       </div>
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr':'minmax(0,1.3fr) minmax(0,1fr)', gap:14, marginBottom:14 }}>
         <Card>
@@ -470,7 +470,7 @@ const UniversityDashboard = () => {
             <SectionHeading style={{ marginBottom:0 }}>Coming up</SectionHeading>
             <button onClick={()=>window._navigateTo('university','Assignments')} style={{ fontSize:12, color:C.rose, background:'none', border:'none', cursor:'pointer' }}>All assignments →</button>
           </div>
-          {open.length===0 && <div style={{ fontSize:13, color:C.textMuted }}>Nothing due — you're clear. 🎉</div>}
+          {open.length===0 && <div style={{ fontSize:13, color:C.textMuted }}>Nothing due — you're clear. </div>}
           {open.slice(0,7).map(a=>{ const c = findCourse(courses, a.course); const due = dueLabel(a.dueDate); return (
             <div key={a.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 0', borderBottom:`0.5px solid ${C.border}70` }}>
               <Checkbox size={18} checked={false} onChange={()=>toggle(a.id)}/>

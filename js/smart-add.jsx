@@ -33,10 +33,10 @@
 
 const sa_KINDS = [
   { key:'task',  icon:'✓',  label:'Task' },
-  { key:'event', icon:'📅', label:'Event' },
-  { key:'shop',  icon:'🛒', label:'Shop' },
-  { key:'idea',  icon:'💡', label:'Idea' },
-  { key:'note',  icon:'📝', label:'Note' },
+  { key:'event', icon:'', label:'Event' },
+  { key:'shop',  icon:'', label:'Shop' },
+  { key:'idea',  icon:'', label:'Idea' },
+  { key:'note',  icon:'', label:'Note' },
 ];
 // Which pages hold a copy of each list while they are open.
 const sa_VIEWS = {
@@ -121,7 +121,7 @@ const sa_save = (p, putOnToday) => {
     if (!sa_write('nylaos_tasks', [...list, task])) return fail(full);
     const label = date ? (prettyDue(date)?.label || date) : '';
     const repeats = p.repeat ? `, repeats ${String(window.nylaSmartParse?.REPEAT_LABEL?.[p.repeat] || p.repeat).toLowerCase()}` : '';
-    toast((date === toDateKey() ? 'Added to today ☀' : date ? `Task added for ${label}` : 'Task added') + repeats, 'success', p.repeat ? 2000 : 1400);
+    toast((date === toDateKey() ? 'Added to today ☼' : date ? `Task added for ${label}` : 'Task added') + repeats, 'success', p.repeat ? 2000 : 1400);
     try { window.dispatchEvent(new CustomEvent('nyla-tasks-changed')); } catch (e) {}
     sa_announce('nylaos_tasks');
     return { ok:true, stay:true };
@@ -157,7 +157,7 @@ const sa_save = (p, putOnToday) => {
   if (p.kind === 'idea') {
     const list = sa_list('nylaos_ideas'); if (!list) return fail(unreadable);
     if (!sa_write('nylaos_ideas', [{ id:sa_newId(), title:text, content:'', category:'personal', created:nowIso }, ...list])) return fail(full);
-    toast('Idea saved 💡', 'success', 1400);
+    toast('Idea saved ', 'success', 1400);
     sa_announce('nylaos_ideas');
     return { ok:true, stay:false };
   }
@@ -228,7 +228,7 @@ const SaBody = ({ onDone }) => {
   const chips = [];
   if (parsed) {
     const labels = (parsed.understood || []).slice(1);
-    const icons = [parsed.date && '📅', parsed.time && '🕐', parsed.repeat && '↻', parsed.until && '⏳'].filter(Boolean);
+    const icons = [parsed.date && '', parsed.time && '', parsed.repeat && '↻', parsed.until && ''].filter(Boolean);
     labels.forEach((label, i) => chips.push({ icon: icons[i] || '✦', label }));
   }
   const showTitle = !!parsed && parsed.text !== val.trim();
@@ -271,7 +271,7 @@ const SaBody = ({ onDone }) => {
           {(chips.length > 0 || canToday) && (
             <div style={{ display:'flex', flexWrap:'wrap', gap:5, marginBottom:8, minWidth:0 }}>
               {chips.map((c, i) => <SaChip key={i} icon={c.icon}>{c.label}</SaChip>)}
-              {canToday && <SaChip icon="☀" dashed={!onToday} active={onToday} onClick={() => setOnToday(v => !v)}
+              {canToday && <SaChip icon="☼" dashed={!onToday} active={onToday} onClick={() => setOnToday(v => !v)}
                 title={onToday ? 'Tap to leave it without a date' : 'Tap to put it on today'}>{onToday ? 'Today' : 'Put it on today'}</SaChip>}
             </div>
           )}

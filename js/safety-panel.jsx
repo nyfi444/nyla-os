@@ -126,7 +126,7 @@ const SfInner = () => {
                 <div style={{ fontSize:11.5, color:C.textMuted }}>{c.id === 'before-restore' ? 'Saved before you went back' : c.id === 'old-auto-backup' ? 'The last backup of the old kind' : c.id === 'session' ? 'This session' : 'Start of the day'} · {sf_size(c.chars || 0)}</div>
               </div>
               <button style={btn} onClick={() => restoreCopy(c)}>↩ Go back to this</button>
-              <button style={btn} onClick={() => downloadCopy(c)}>⬇ Download</button>
+              <button style={btn} onClick={() => downloadCopy(c)}>↓ Download</button>
             </div>
           ))}
         {copies && copies.length > days.length && <button style={{ ...btn, marginTop:8 }} onClick={() => setShowAll(true)}>Show this session too</button>}

@@ -12,7 +12,7 @@ const GOAL_CAT_COLORS = {
   Financial:'#FFF9C4', Creative:'#FFE0B2', Spiritual:'#E1BEE7', Education:'#B3E5FC',
 };
 const GOAL_CAT_INK = { Personal:'#c4607a', Business:'#7b5ea7', Health:'#4f9d8a', Financial:'#b08a2e', Creative:'#d0843e', Spiritual:'#9a5bb0', Education:'#4a8ec4' };
-const GOAL_CAT_EMOJI = { Personal:'✦', Business:'💼', Health:'🌿', Financial:'💰', Creative:'🎨', Spiritual:'🔮', Education:'📚' };
+const GOAL_CAT_EMOJI = { Personal:'✦', Business:'', Health:'', Financial:'', Creative:'', Spiritual:'', Education:'' };
 
 // Progress comes from milestones if there are any. Otherwise a percentage you
 // set by hand wins (older goals with a saved % count as hand-set); failing that,
@@ -60,7 +60,7 @@ const GoalEditor = ({ initial, onSave, onClose, onDelete }) => {
   return (
     <Modal onClose={onClose} width={600}>
       <div style={{ padding:'20px 24px 8px', display:'flex', gap:10, alignItems:'center' }}>
-        <span style={{ fontSize:22 }}>{GOAL_CAT_EMOJI[form.category]||'🎯'}</span>
+        <span style={{ fontSize:22 }}>{GOAL_CAT_EMOJI[form.category]||''}</span>
         <input autoFocus={!initial?.id} value={form.title} onChange={e=>set('title',e.target.value)} placeholder="What do you want to achieve?"
           style={{ flex:1, border:'none', background:'transparent', fontFamily:"'DM Serif Display',serif", fontSize:23, color:C.rose }}/>
         <button onClick={onClose} style={{ background:'none', border:'none', fontSize:20, color:C.textMuted, cursor:'pointer' }}>✕</button>
@@ -144,12 +144,12 @@ const GoalsPanel = ({ sub }) => {
   const upsert = data => {
     if (data.id) saveGoals(goals.map(g=>g.id===data.id?{...g,...data}:g));
     else saveGoals([...goals, { ...data, id:Date.now(), created:new Date().toISOString() }]);
-    setEditing(null); toast(data.id?'Goal updated':'Goal created 🎯','success',1300);
+    setEditing(null); toast(data.id?'Goal updated':'Goal created ','success',1300);
   };
   const remove = g => { addToTrash('goal', g.title, g, KEY); saveGoals(goals.filter(x=>x.id!==g.id)); setEditing(null); toast('Moved to Recently Deleted','info',1400); };
   const toggleMs = (g, id) => saveGoals(goals.map(x=>x.id===g.id?{ ...x, milestones:x.milestones.map(m=>m.id===id?{...m,done:!m.done}:m) }:x));
   const addMs = g => { if(!msText.trim()) return; saveGoals(goals.map(x=>x.id===g.id?{ ...x, milestones:[...(x.milestones||[]), { id:Date.now(), text:msText.trim(), done:false }] }:x)); setMsText(''); };
-  const addStep = (g, today) => { if(!stepText.trim()) return; saveTasks([...tasks, { id:Date.now(), text:stepText.trim(), done:false, goalId:g.id, calendarDate: today?toDateKey():null, created:new Date().toISOString() }]); setStepText(''); toast(today?'Next step added to today ☀':'Next step added to Tasks','success',1400); };
+  const addStep = (g, today) => { if(!stepText.trim()) return; saveTasks([...tasks, { id:Date.now(), text:stepText.trim(), done:false, goalId:g.id, calendarDate: today?toDateKey():null, created:new Date().toISOString() }]); setStepText(''); toast(today?'Next step added to today ☼':'Next step added to Tasks','success',1400); };
 
   // Called as a function (not <GoalCard/>) so its inputs keep focus while typing.
   const goalCard = (g) => {
@@ -166,7 +166,7 @@ const GoalsPanel = ({ sub }) => {
             <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:4 }}>
               {g.category && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${ink}18`, color:ink, fontWeight:600 }}>{g.category}</span>}
               <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:C.pinkLight, color:C.textLight }}>{goalPeriodLabel(g)}</span>
-              {g.venture && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${C.accent}18`, color:C.textLight }}>💼 {g.venture}</span>}
+              {g.venture && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${C.accent}18`, color:C.textLight }}>{g.venture}</span>}
             </div>
             <div style={{ fontSize:15.5, fontWeight:600, color:C.text, lineHeight:1.35 }}>{g.title}</div>
             {g.description && <div style={{ fontSize:12.5, color:C.textLight, lineHeight:1.55, marginTop:3 }}>{g.description}</div>}
@@ -207,7 +207,7 @@ const GoalsPanel = ({ sub }) => {
           {stepFor===g.id ? (
             <div style={{ display:'flex', gap:6, flexWrap:'wrap' }}>
               <input autoFocus value={stepText} onChange={e=>setStepText(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') addStep(g,false); if(e.key==='Escape') setStepFor(null); }} placeholder="Next step…" style={{ ...socialField, flex:1, minWidth:140, padding:'7px 10px' }}/>
-              <button onClick={()=>addStep(g,true)} style={{ padding:'0 10px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, fontSize:12, cursor:'pointer' }}>☀ Today</button>
+              <button onClick={()=>addStep(g,true)} style={{ padding:'0 10px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.card, color:C.rose, fontSize:12, cursor:'pointer' }}>☼ Today</button>
               <button onClick={()=>addStep(g,false)} style={{ padding:'0 12px', borderRadius:10, background:C.rose, color:'#fff', border:'none', fontSize:12, cursor:'pointer' }}>Add</button>
             </div>
           ) : (
@@ -235,12 +235,12 @@ const GoalsPanel = ({ sub }) => {
     return (
       <div className="fade-in" style={{ maxWidth:1100 }}>
         <PageTitle subtitle="Every goal in one place — personal and business" right={newBtn()}>Goals</PageTitle>
-        {goals.length===0 ? <EmptyState icon="🎯" title="No goals yet" text="Start with one thing you'd love to be true by the end of the year." action={newBtn()}/> : <>
+        {goals.length===0 ? <EmptyState icon="" title="No goals yet" text="Start with one thing you'd love to be true by the end of the year." action={newBtn()}/> : <>
           <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr 1fr':'repeat(4,1fr)', gap:12, marginBottom:16 }}>
-            <StatTile icon="🎯" label="Active" value={active.length}/>
+            <StatTile icon="" label="Active" value={active.length}/>
             <StatTile icon="✓" label="Achieved" value={done.length} color="#4f9d8a"/>
             <StatTile icon="◔" label="Avg progress" value={`${avg}%`} color={C.accent}/>
-            <StatTile icon="⏳" label="Due in 30 days" value={soon.length} color="#c4904a"/>
+            <StatTile icon="" label="Due in 30 days" value={soon.length} color="#c4904a"/>
           </div>
           <Card style={{ marginBottom:16 }}>
             <SectionHeading>Life areas</SectionHeading>
@@ -297,7 +297,7 @@ const GoalsPanel = ({ sub }) => {
         {pt==='quarterly' && [1,2,3,4].map(q=>chip(`Q${q}`, selQ===q, ()=>setSelQ(q)))}
         {pt==='monthly' && MONTHS3.map((mn,i)=>chip(mn, selMonth===i, ()=>setSelMonth(i)))}
       </div>
-      {list.length ? grid(list) : <EmptyState icon="🎯" title={`No goals for ${pt==='yearly'?selYear:pt==='quarterly'?`Q${selQ} ${selYear}`:`${MONTHS[selMonth]} ${selYear}`}`} text="Set one — it will show up on Home and in your Overview." action={newBtn({ periodType:pt, periodValue:periodVal })}/>}
+      {list.length ? grid(list) : <EmptyState icon="" title={`No goals for ${pt==='yearly'?selYear:pt==='quarterly'?`Q${selQ} ${selYear}`:`${MONTHS[selMonth]} ${selYear}`}`} text="Set one — it will show up on Home and in your Overview." action={newBtn({ periodType:pt, periodValue:periodVal })}/>}
       <Card style={{ marginTop:18 }}>
         <SectionHeading>{pt==='yearly'?`${selYear} theme & reflection`:'Reflection & review'}</SectionHeading>
         <ReflectionArea key={reflKey} storageKey={reflKey} placeholder={pt==='yearly'?`What's your word or theme for ${selYear}? What do you want to create, become, or achieve?`:pt==='quarterly'?`Q${selQ} ${selYear} — what did you accomplish? What will you do differently?`:`${MONTHS[selMonth]} ${selYear} — how did this month go? What are you proud of?`} height={110}/>
@@ -311,14 +311,14 @@ const GoalsPanel = ({ sub }) => {
 const DreamLifeBlueprint = () => {
   const BK='nylaos_blueprint';
   const PILLARS=[
-    {name:'Wealth',emoji:'💰',prompt:'Script your financial freedom — income, savings, investments, the lifestyle it funds...'},
-    {name:'Health',emoji:'🌿',prompt:'Script your healthiest self — body, energy, nutrition, movement, how you feel every day...'},
-    {name:'Relationships',emoji:'💕',prompt:'Script your ideal relationships — romantic, family, friendships, community...'},
-    {name:'Career',emoji:'🚀',prompt:'Script your dream career or business empire — impact, income, freedom, legacy...'},
-    {name:'Spirituality',emoji:'✨',prompt:'Script your spiritual life — rituals, beliefs, inner peace, connection to self & universe...'},
-    {name:'Lifestyle',emoji:'🏡',prompt:'Script your dream daily life — where you live, what you wear, how you spend your time...'},
-    {name:'Education',emoji:'📚',prompt:'Script what you\'re learning and mastering — skills, knowledge, personal growth...'},
-    {name:'Creativity',emoji:'🎨',prompt:'Script how creativity flows through your life — art, expression, innovation...'},
+    {name:'Wealth',emoji:'',prompt:'Script your financial freedom — income, savings, investments, the lifestyle it funds...'},
+    {name:'Health',emoji:'',prompt:'Script your healthiest self — body, energy, nutrition, movement, how you feel every day...'},
+    {name:'Relationships',emoji:'♡',prompt:'Script your ideal relationships — romantic, family, friendships, community...'},
+    {name:'Career',emoji:'',prompt:'Script your dream career or business empire — impact, income, freedom, legacy...'},
+    {name:'Spirituality',emoji:'✦',prompt:'Script your spiritual life — rituals, beliefs, inner peace, connection to self & universe...'},
+    {name:'Lifestyle',emoji:'',prompt:'Script your dream daily life — where you live, what you wear, how you spend your time...'},
+    {name:'Education',emoji:'',prompt:'Script what you\'re learning and mastering — skills, knowledge, personal growth...'},
+    {name:'Creativity',emoji:'',prompt:'Script how creativity flows through your life — art, expression, innovation...'},
   ];
   const [data, setData] = useState(()=>{
     const saved=JSON.parse(localStorage.getItem(BK)||'null');

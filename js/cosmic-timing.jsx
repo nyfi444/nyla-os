@@ -250,7 +250,7 @@ const ct_addEvent = ({ skyId, when, allDay, text, notes, color }) => {
   };
   try { localStorage.setItem('nylaos_events', JSON.stringify([...list, event])); }
   catch (e) { toast('Could not save that. Storage may be full.', 'error', 4000); return false; }
-  toast(`On your calendar for ${ct_date(d)} ✨`, 'success', 2200);
+  toast(`On your calendar for ${ct_date(d)} ✦`, 'success', 2200);
   return true;
 };
 const ct_openCalendar = dateKey => { try { window._calendarFocus = dateKey; window._navigateTo('calendar', 'Monthly'); } catch (e) {} };
@@ -318,7 +318,7 @@ const CtLoading = ({ progress, label }) => (
   <div aria-busy="true" aria-live="polite">
     <Card style={{ background: C.gradNight, border: 'none', marginBottom: 14 }}>
       <div style={{ fontSize: 10, color: '#b495d6', fontWeight: 700, letterSpacing: .8, textTransform: 'uppercase', marginBottom: 8 }}>Reading the sky</div>
-      <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 20, color: '#E8D0F5', marginBottom: 6 }}>🔭 Looking at {label || 'the Moon'}…</div>
+      <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 20, color: '#E8D0F5', marginBottom: 6 }}>Looking at {label || 'the Moon'}…</div>
       <div style={{ fontSize: 12.5, color: '#cdb3e3', lineHeight: 1.6, marginBottom: 12 }}>Working out the next 60 days for your chart. This takes a moment, once a day.</div>
       <div style={{ height: 6, borderRadius: 6, background: 'rgba(255,255,255,.12)', overflow: 'hidden' }}>
         <div style={{ width: `${Math.max(6, Math.round((progress || 0) * 100))}%`, height: '100%', borderRadius: 6, background: 'linear-gradient(90deg,#d8a8e8,#f4b8cc)', transition: 'width .25s ease' }} />
@@ -374,7 +374,7 @@ const CtHero = ({ data, now, isMobile, cycles, onPickPurpose }) => {
           </div>
         )}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
-          {retro.length === 0 && <span style={chip}>✨ Every planet is moving forward</span>}
+          {retro.length === 0 && <span style={chip}>✦ Every planet is moving forward</span>}
           {retro.map(r => (
             <span key={r.planet} style={chip}>
               <span style={{ fontWeight: 600 }}>{r.planet} ℞</span>
@@ -391,7 +391,7 @@ const CtHero = ({ data, now, isMobile, cycles, onPickPurpose }) => {
             )}
             {lean && (
               <button onClick={() => onPickPurpose(lean.p.key)} style={{ ...chip, minHeight: 40, cursor: 'pointer', fontFamily: 'inherit', background: 'rgba(244,184,204,.18)' }}>
-                {lean.score > 0 ? <span>Today is kind to {lean.p.emoji} {ct_lower(lean.p.label)}</span> : <span>🫧 Today is a soft one. Be easy on yourself.</span>}
+                {lean.score > 0 ? <span>Today is kind to {lean.p.emoji} {ct_lower(lean.p.label)}</span> : <span>Today is a soft one. Be easy on yourself.</span>}
               </button>
             )}
           </div>
@@ -403,10 +403,10 @@ const CtHero = ({ data, now, isMobile, cycles, onPickPurpose }) => {
 
 const ct_FILTERS = [
   { key: 'all', label: '✦ Everything' },
-  { key: 'moon', label: '🌙 Moon' },
-  { key: 'planets', label: '🪐 Planets' },
-  { key: 'chart', label: '💗 Your chart' },
-  { key: 'hd', label: '🔆 Human Design' },
+  { key: 'moon', label: '☾ Moon' },
+  { key: 'planets', label: 'Planets' },
+  { key: 'chart', label: '♡ Your chart' },
+  { key: 'hd', label: '☼ Human Design' },
 ];
 const ct_inFilter = (ev, key) => {
   if (key === 'moon') return ev.kind === 'moon' || ev.kind === 'eclipse';
@@ -476,11 +476,11 @@ const CtTimeline = ({ data, now, isMobile, added, onAdd }) => {
   const ecl = data.nextEclipse;
   const eclipseInWindow = data.timeline.some(e => e.kind === 'eclipse');
   const emptyWords = {
-    moon: ['🌙', 'No moons to show', 'That is odd. Try reading the sky again.'],
-    planets: ['🪐', 'A steady stretch', 'No planet changes sign or direction in the next 60 days.'],
-    chart: ['💗', 'A quiet stretch for your chart', 'No slow planet makes an exact aspect to your Sun, Moon, rising, Mercury, Venus, Mars or Midheaven in the next 60 days. Enjoy the calm.'],
-    hd: ['🔆', 'No gate changes to show', 'That is odd. Try reading the sky again.'],
-    all: ['✨', 'A quiet sky', 'Nothing to show for the next 60 days.'],
+    moon: ['☾', 'No moons to show', 'That is odd. Try reading the sky again.'],
+    planets: ['', 'A steady stretch', 'No planet changes sign or direction in the next 60 days.'],
+    chart: ['♡', 'A quiet stretch for your chart', 'No slow planet makes an exact aspect to your Sun, Moon, rising, Mercury, Venus, Mars or Midheaven in the next 60 days. Enjoy the calm.'],
+    hd: ['☼', 'No gate changes to show', 'That is odd. Try reading the sky again.'],
+    all: ['✦', 'A quiet sky', 'Nothing to show for the next 60 days.'],
   }[filter];
   return (
     <div>
@@ -503,7 +503,7 @@ const CtTimeline = ({ data, now, isMobile, added, onAdd }) => {
       ))}
       {(filter === 'all' || filter === 'moon') && !eclipseInWindow && ecl && (
         <div style={{ fontSize: 12.5, color: C.textLight, textAlign: 'center', lineHeight: 1.6, padding: '6px 12px 0' }}>
-          🌒 No eclipses in the next {ct_DAYS_AHEAD} days. The next one is a {ct_lower(ecl.title)} on {ct_dateLong(new Date(ecl.when))}.
+          ◔ No eclipses in the next {ct_DAYS_AHEAD} days. The next one is a {ct_lower(ecl.title)} on {ct_dateLong(new Date(ecl.when))}.
         </div>
       )}
     </div>
@@ -540,7 +540,7 @@ const CtDayCard = ({ day, rank, avoid, purpose, now, isMobile, isOn, onAdd, high
     <Card style={{ marginBottom: 10, ...(highlight ? { border: `1px solid ${C.rose}` } : {}), ...(avoid ? { background: C.secondaryBg } : {}) }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div style={{ width: 44, height: 44, borderRadius: 14, display: 'grid', placeItems: 'center', flexShrink: 0, fontFamily: "'DM Serif Display',serif", fontSize: avoid ? 20 : 19,
-          color: avoid ? C.textLight : '#fff', background: avoid ? C.lavLight : `${C.rose}` }}>{avoid ? '☁️' : rank || '✦'}</div>
+          color: avoid ? C.textLight : '#fff', background: avoid ? C.lavLight : `${C.rose}` }}>{avoid ? '' : rank || '✦'}</div>
         <div style={{ flex: '1 1 180px', minWidth: 0 }}>
           <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 17, color: C.text, lineHeight: 1.25 }}>{ct_dateLong(d)}</div>
           <div style={{ fontSize: 12, color: C.textLight, marginTop: 3, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -598,14 +598,14 @@ const CtMonthGrid = ({ ranked, selected, onSelect, now }) => {
                 color: strength > .62 ? '#fff' : C.text, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
               <span style={{ fontSize: 8.5, lineHeight: 1, height: 9, textTransform: 'uppercase', letterSpacing: .4, opacity: .8 }}>{newMonth ? date.toLocaleDateString('en-US', { month: 'short' }) : ''}</span>
               <span style={{ fontSize: 13, fontWeight: isBest ? 700 : 400, lineHeight: 1.1 }}>{date.getDate()}</span>
-              <span style={{ fontSize: 9, lineHeight: 1, height: 10 }}>{isBest ? '✦' : isAvoid ? '☁️' : f.newMoon ? '🌑' : f.fullMoon ? '🌕' : ''}</span>
+              <span style={{ fontSize: 9, lineHeight: 1, height: 10 }}>{isBest ? '✦' : isAvoid ? '' : f.newMoon ? '●' : f.fullMoon ? '○' : ''}</span>
             </button>
           );
         })}
       </div>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 10, fontSize: 11, color: C.textLight, alignItems: 'center' }}>
         <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: `${C.rose}aa`, verticalAlign: 'middle', marginRight: 5 }} />deeper rose is kinder</span>
-        <span>✦ five best</span><span>☁️ two to skip</span><span>🌑 🌕 new and full Moon</span>
+        <span>✦ five best</span><span>two to skip</span><span>● ○ new and full Moon</span>
       </div>
     </div>
   );
@@ -617,7 +617,7 @@ const CtRules = ({ hasCycle }) => {
   return (
     <Card style={{ marginTop: 14, background: `${C.pinkLight}` }}>
       <button onClick={() => setOpen(o => !o)} aria-expanded={open} style={{ width: '100%', minHeight: 40, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left' }}>
-        <span style={{ fontFamily: "'DM Serif Display',serif", fontSize: 16, color: C.rose }}>📖 How the days are scored</span>
+        <span style={{ fontFamily: "'DM Serif Display',serif", fontSize: 16, color: C.rose }}>How the days are scored</span>
         <span style={{ fontSize: 12, color: C.accent, flexShrink: 0 }}>{open ? 'Hide' : 'Show the rules'}</span>
       </button>
       {open && (
@@ -657,8 +657,8 @@ const CtBestDays = ({ data, now, isMobile, added, onAdd, purposeKey, setPurposeK
         </div>
         <div style={{ fontSize: 12, color: C.textLight, marginTop: 12, lineHeight: 1.6 }}>
           {cycles.has
-            ? '🌸 Your cycle is counted in, from your period history.'
-            : <span>🌸 Your cycle is not counted yet. <button onClick={() => { try { window._navigateTo('period', 'Cycle Overview'); } catch (e) {} }} style={{ background: 'none', border: 'none', padding: '10px 0', color: C.rose, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, textDecoration: 'underline' }}>Log a period</button> and it joins the scoring.</span>}
+            ? 'Your cycle is counted in, from your period history.'
+            : <span>Your cycle is not counted yet. <button onClick={() => { try { window._navigateTo('period', 'Cycle Overview'); } catch (e) {} }} style={{ background: 'none', border: 'none', padding: '10px 0', color: C.rose, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12, textDecoration: 'underline' }}>Log a period</button> and it joins the scoring.</span>}
         </div>
       </Card>
 
@@ -756,12 +756,12 @@ const CtPage = () => {
       {state === 'loading' && <CtLoading progress={progress.n} label={progress.label} />}
 
       {state === 'offline' && (
-        <EmptyState icon="🌙" title="The sky map did not load"
+        <EmptyState icon="☾" title="The sky map did not load"
           text="It needs a connection the first time each day. Check your signal, then try again. Your calendar and everything else are fine."
           action={<CtButton solid onClick={reread}>Try again</CtButton>} />
       )}
       {state === 'broken' && (
-        <EmptyState icon="🔭" title="The sums hit a snag"
+        <EmptyState icon="" title="The sums hit a snag"
           text="Something went wrong while working out the sky. Trying again usually clears it."
           action={<CtButton solid onClick={reread}>Try again</CtButton>} />
       )}
@@ -770,8 +770,8 @@ const CtPage = () => {
         <div>
           <CtHero data={data} now={now} isMobile={isMobile} cycles={cycles} onPickPurpose={k => { setPurposeKey(k); setTab('best'); }} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
-            <Pill active={tab === 'ahead'} onClick={() => setTab('ahead')} style={{ minHeight: 42, padding: '8px 18px', fontSize: 13.5 }}>🔭 The sky ahead</Pill>
-            <Pill active={tab === 'best'} onClick={() => setTab('best')} style={{ minHeight: 42, padding: '8px 18px', fontSize: 13.5 }}>💫 Best days for…</Pill>
+            <Pill active={tab === 'ahead'} onClick={() => setTab('ahead')} style={{ minHeight: 42, padding: '8px 18px', fontSize: 13.5 }}>The sky ahead</Pill>
+            <Pill active={tab === 'best'} onClick={() => setTab('best')} style={{ minHeight: 42, padding: '8px 18px', fontSize: 13.5 }}>✦ Best days for…</Pill>
           </div>
           {tab === 'ahead'
             ? <CtTimeline data={data} now={now} isMobile={isMobile} added={added} onAdd={onAdd} />
@@ -783,7 +783,7 @@ const CtPage = () => {
 };
 
 const CosmicTiming = () => (
-  <CtBoundary fallback={<EmptyState icon="🌙" title="Timing is resting" text="This page hit a snag. Everything else is fine. Open it again in a moment." />}>
+  <CtBoundary fallback={<EmptyState icon="☾" title="Timing is resting" text="This page hit a snag. Everything else is fine. Open it again in a moment." />}>
     <CtPage />
   </CtBoundary>
 );

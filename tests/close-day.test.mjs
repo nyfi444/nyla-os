@@ -369,7 +369,7 @@ const loadApp = (w, { mobile = false } = {}) => {
     Pill: ({ children, onClick }) => React.createElement('button', { onClick }, children),
     EmptyState: ({ title, text, action }) => React.createElement('div', null, title, text, action),
     useIsMobile: () => mobile,
-    getMoonForDate: () => ({ idx: 4, emoji: '🌕', label: 'Full Moon' }),
+    getMoonForDate: () => ({ idx: 4, emoji: '○', label: 'Full Moon' }),
     prettyDue: k => ({ label: 'due ' + k }),
     VoiceButton: () => null,
     callClaude: async a => { calls.claude.push(a); return 'One.\nTwo.\nThree.'; },

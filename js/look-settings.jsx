@@ -21,8 +21,8 @@ const LookCloudLine = () => {
 
 const look_PAGE_CHOICES = () => [
   ['home', 'Home mood board'],
-  ...NAV.filter(n => !['home', 'settings'].includes(n.id)).map(n => [n.id, n.label + ' mood board']),
-  ...NAV.filter(n => !['home', 'settings'].includes(n.id)).map(n => ['top:' + n.id, n.label + ' header (moving)']),
+  ...NAV.filter(n => !['home', 'settings'].includes(n.id) && navShown(n.id)).map(n => [n.id, n.label + ' mood board']),
+  ...NAV.filter(n => !['home', 'settings'].includes(n.id) && navShown(n.id)).map(n => ['top:' + n.id, n.label + ' header (moving)']),
   ['hidden', 'Hidden'],
 ];
 
@@ -63,7 +63,7 @@ const LookFolderRow = ({ f, i, look, update, move, remove, count }) => {
         </button>
         <input value={f.label} onChange={e => update({ label: e.target.value })} placeholder="Name" style={{ ...field, width: 150 }} />
         <select value={dest} onChange={e => update(e.target.value === 'link' ? { nav: '', url: f.url || 'https://' } : { nav: e.target.value, url: '' })} style={{ ...field, width: 170 }}>
-          {NAV.filter(n => n.id !== 'home').map(n => <option key={n.id} value={n.id}>Opens {n.label}</option>)}
+          {NAV.filter(n => n.id !== 'home' && navShown(n.id)).map(n => <option key={n.id} value={n.id}>Opens {n.label}</option>)}
           <option value="link">Opens a link</option>
         </select>
         {dest === 'link' && <input value={f.url} onChange={e => update({ url: e.target.value })} placeholder="https://…" style={{ ...field, flex: 1, minWidth: 160 }} />}

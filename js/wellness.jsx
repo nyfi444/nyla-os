@@ -28,7 +28,8 @@ const WEL_RIT_KEY = 'nylaos_rituals';
 const WEL_ENERGY = [[1, 'Depleted'], [2, 'Low'], [3, 'Steady'], [4, 'Good'], [5, 'Radiant']];
 const WEL_MOODS = ['Calm', 'Content', 'Joyful', 'Focused', 'Tired', 'Anxious', 'Irritable', 'Low'];
 // Older entries stored an emoji. Show them as a word; new choices save the word.
-const WEL_MOOD_WORDS = { '🥰': 'Loved', '😊': 'Content', '😌': 'Calm', '😐': 'Neutral', '😔': 'Low', '😤': 'Irritable', '😰': 'Anxious', '🥱': 'Tired' };
+// Older check-ins saved an emoji as the mood; this turns them into words (kept as escapes: never shown).
+const WEL_MOOD_WORDS = { '\u{1F970}': 'Loved', '\u{1F60A}': 'Content', '\u{1F60C}': 'Calm', '\u{1F610}': 'Neutral', '\u{1F614}': 'Low', '\u{1F624}': 'Irritable', '\u{1F630}': 'Anxious', '\u{1F971}': 'Tired' };
 const wel_moodWord = m => (m == null || m === '' ? null : WEL_MOOD_WORDS[m] || String(m));
 const wel_energyWord = n => (WEL_ENERGY.find(e => e[0] === n) || [])[1] || '';
 const WEL_MOVES = ['Walk', 'Pilates', 'Yoga', 'Strength', 'Dance', 'Run', 'Stretch', 'Other'];

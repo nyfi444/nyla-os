@@ -108,10 +108,10 @@ WRITING STANDARD (this reply becomes a page in Nyla's Notebook, folder "Agent Re
 - Aim for 800 to 2,000 words unless the topic is genuinely small.`;
 
 const AGENT_HUB_TABS = [
-  { key:'chat',        label:'Chat',        icon:'💬' },
-  { key:'workstation', label:'Workstation', icon:'🛠️' },
-  { key:'prompt',      label:'Prompt',      icon:'📜' },
-  { key:'settings',    label:'Settings',    icon:'⚙️' },
+  { key:'chat',        label:'Chat',        icon:'' },
+  { key:'workstation', label:'Workstation', icon:'' },
+  { key:'prompt',      label:'Prompt',      icon:'' },
+  { key:'settings',    label:'Settings',    icon:'' },
 ];
 const AGENT_HUB_FOLDER = 'Agent Reports';
 const AGENT_HUB_COLORS = ['#F2C4CE', '#E8E0F5', '#D4EED8', '#CBE8F5', '#FFF9C4', '#FFE0B2'];
@@ -292,7 +292,7 @@ const agentHub_reportsFolder = () => {
   const folders = typeof agentEditLoadFolders === 'function' ? agentEditLoadFolders() : agentHub_readList('nylaos_nb_folders');
   let folder = folders.find(f => f && f.name === AGENT_HUB_FOLDER);
   if (!folder) {
-    folder = { id:Date.now(), name:AGENT_HUB_FOLDER, icon:'🤖', parentId:null };
+    folder = { id:Date.now(), name:AGENT_HUB_FOLDER, icon:'', parentId:null };
     localStorage.setItem('nylaos_nb_folders', JSON.stringify([...folders, folder]));
   }
   return folder;
@@ -379,7 +379,7 @@ const agentHub_send = (agent, text, att) => {
       saveChatSession(entry.sessionId, agent.name, 'agent', agentHub_forHistory(updated));
     } catch (e) {
       if (entry.gen !== gen) return;
-      agentHub_patch(entry, { errorState:true, msgs:[...entry.msgs, { role:'assistant', text:`⚠️ ${(e && e.message) || 'Something went wrong'}` }] });
+      agentHub_patch(entry, { errorState:true, msgs:[...entry.msgs, { role:'assistant', text:`${(e && e.message) || 'Something went wrong'}` }] });
     } finally {
       if (entry.gen === gen) agentHub_patch(entry, { loading:false });
     }
@@ -395,8 +395,8 @@ const agentHub_approve = (agent, approvedSteps, allSteps) => {
   const done = results.filter(r => r.execStatus === 'done');
   const failed = results.filter(r => r.execStatus !== 'done');
   const skipped = all.filter(s => s.status !== 'ready'); // shown as can't-run in the preview
-  let summary = done.length ? `✅ Done:\n${done.map(r => '· ' + r.previewLine).join('\n')}` : '';
-  if (failed.length) summary += `${summary ? '\n\n' : ''}⚠️ Needs attention:\n${failed.map(r => '· ' + r.previewLine + ' — ' + r.reason).join('\n')}`;
+  let summary = done.length ? `✓ Done:\n${done.map(r => '· ' + r.previewLine).join('\n')}` : '';
+  if (failed.length) summary += `${summary ? '\n\n' : ''}Needs attention:\n${failed.map(r => '· ' + r.previewLine + ' — ' + r.reason).join('\n')}`;
   if (skipped.length) summary += `${summary ? '\n\n' : ''}Skipped:\n${skipped.map(s => '· ' + s.previewLine + (s.note ? ' — ' + s.note : '')).join('\n')}`;
   const msgs = [...entry.msgs, { role:'assistant', text:summary || 'Nothing to do.', batchResults:done.length ? results : null }];
   if (failed.length && !done.length) { agentHub_patch(entry, { msgs, pendingPlan:null, errorState:true }); return; }
@@ -446,7 +446,7 @@ const AgentHubAvatar = ({ agent, size = 36, status }) => {
     <div style={{ position:'relative', flexShrink:0 }}>
       <div className={status === 'thinking' || status === 'working' ? 'agent-pulse' : ''}
         style={{ '--pulse-color':meta ? `${meta.color}80` : 'transparent', width:size, height:size, borderRadius:Math.round(size * 0.3), background:agent.color || C.lavender,
-          display:'flex', alignItems:'center', justifyContent:'center', fontSize:Math.round(size * 0.5) }}>{agent.emoji || '🤖'}</div>
+          display:'flex', alignItems:'center', justifyContent:'center', fontSize:Math.round(size * 0.5) }}>{agent.emoji || ''}</div>
       {meta && <div title={meta.label} style={{ position:'absolute', bottom:-2, right:-2, width:Math.max(10, size * 0.3), height:Math.max(10, size * 0.3), borderRadius:'50%', background:meta.color, border:`2px solid ${C.card}` }}/>}
     </div>
   );
@@ -537,7 +537,7 @@ const AgentChatPanel = ({ agent, embedded = false, onClose, phone = false }) => 
       : { flex:1, minHeight:0, display:'flex', flexDirection:'column' }}>
       {full && header(() => setFull(false))}
       <div style={{ display:'flex', alignItems:'center', gap:6, padding:'8px 14px', borderBottom:`0.5px solid ${C.border}`, background:C.card, flexShrink:0, flexWrap:'wrap' }}>
-        <button onClick={() => setShowPast(s => !s)} aria-expanded={showPast} style={{ ...small, background:showPast ? `${C.accent}20` : 'transparent', color:showPast ? C.accent : C.textLight }}>🕘 Past chats</button>
+        <button onClick={() => setShowPast(s => !s)} aria-expanded={showPast} style={{ ...small, background:showPast ? `${C.accent}20` : 'transparent', color:showPast ? C.accent : C.textLight }}>Past chats</button>
         <button onClick={() => { agentHub_newChat(agent); setShowPast(false); }} disabled={entry.loading} style={{ ...small, opacity:entry.loading ? .5 : 1 }}>＋ New chat</button>
         <span style={{ flex:1 }}/>
         {!isMobile && <span style={{ fontSize:11, color:C.textMuted }}>Nothing runs until you approve it</span>}
@@ -578,11 +578,11 @@ const AgentChatPanel = ({ agent, embedded = false, onClose, phone = false }) => 
 };
 
 /* ── The agent form: New agent, and the Settings tab ── */
-const agentHub_blankForm = () => ({ name:'', role:'', emoji:'🤖', color:'#E8E0F5', systemPrompt:'', businessAssignment:'', folderAccess:[], autoApprove:false, permissions:{ canCreate:true, canEdit:true, canDelete:true } });
+const agentHub_blankForm = () => ({ name:'', role:'', emoji:'', color:'#E8E0F5', systemPrompt:'', businessAssignment:'', folderAccess:[], autoApprove:false, permissions:{ canCreate:true, canEdit:true, canDelete:true } });
 const agentHub_formFrom = a => {
   const blank = agentHub_blankForm();
   if (!a) return blank;
-  return { ...blank, name:a.name || '', role:a.role || '', emoji:a.emoji || '🤖', color:a.color || blank.color, systemPrompt:a.systemPrompt || '',
+  return { ...blank, name:a.name || '', role:a.role || '', emoji:a.emoji || '', color:a.color || blank.color, systemPrompt:a.systemPrompt || '',
     businessAssignment:a.businessAssignment || '', folderAccess:Array.isArray(a.folderAccess) ? a.folderAccess : [], autoApprove:!!a.autoApprove,
     permissions:a.permissions || blank.permissions };
 };
@@ -612,7 +612,7 @@ const AgentSettingsForm = ({ initial, showPrompt = false, submitLabel = 'Save', 
           <button key={col} type="button" onClick={() => setForm(f => ({ ...f, color:col }))} aria-label={`Color ${col}`} style={{ width:26, height:26, borderRadius:'50%', background:col, border:`2.5px solid ${form.color === col ? C.rose : 'transparent'}`, cursor:'pointer' }}/>
         ))}
         <span style={{ display:'flex', alignItems:'center', gap:6, marginLeft:6 }}>
-          <span style={{ width:30, height:30, borderRadius:9, background:form.color, display:'grid', placeItems:'center', fontSize:15 }}>{form.emoji || '🤖'}</span>
+          <span style={{ width:30, height:30, borderRadius:9, background:form.color, display:'grid', placeItems:'center', fontSize:15 }}>{form.emoji || ''}</span>
           <span style={{ fontSize:11, color:C.textMuted }}>preview</span>
         </span>
       </div>
@@ -728,7 +728,7 @@ const AgentHubWorkstation = ({ agent }) => {
         </button>
         {job && (
           <div style={{ marginTop:14 }} aria-live="polite">
-            <div style={{ fontSize:12.5, color:C.text, marginBottom:7 }}>✍️ {agent.name} is writing “{job.topic}” · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</div>
+            <div style={{ fontSize:12.5, color:C.text, marginBottom:7 }}>{agent.name} is writing “{job.topic}” · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</div>
             <div style={{ height:6, borderRadius:4, background:`${C.rose}18`, overflow:'hidden' }}>
               <div style={{ width:'40%', height:'100%', borderRadius:4, background:`${C.rose}`, animation:'agentHubSlide 1.4s ease-in-out infinite' }}/>
             </div>
@@ -743,9 +743,9 @@ const AgentHubWorkstation = ({ agent }) => {
           };
           return (
             <div role="alert" style={{ marginTop:14, padding:'12px 14px', borderRadius:14, background:C.card, border:`0.5px solid #d05a5a60` }}>
-              <div style={{ fontSize:12.5, color:C.text, lineHeight:1.5, marginBottom:10 }}>⚠️ “{u.topic}” was written but couldn't be saved to your Notebook (storage may be full). Download it so it isn't lost.</div>
+              <div style={{ fontSize:12.5, color:C.text, lineHeight:1.5, marginBottom:10 }}>“{u.topic}” was written but couldn't be saved to your Notebook (storage may be full). Download it so it isn't lost.</div>
               <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
-                <button onClick={() => downloadTextFile(`${sanitize(u.topic) || 'report'}.md`, `# ${u.topic}\n\n${u.text}`, 'text/markdown')} style={agentHub_btn(true, { padding:'7px 14px' })}>⬇ Download .md</button>
+                <button onClick={() => downloadTextFile(`${sanitize(u.topic) || 'report'}.md`, `# ${u.topic}\n\n${u.text}`, 'text/markdown')} style={agentHub_btn(true, { padding:'7px 14px' })}>↓ Download .md</button>
                 <button onClick={retry} style={agentHub_btn(false, { padding:'7px 14px' })}>Try saving again</button>
                 <button onClick={() => { if (window.confirm('Throw this report away? It is not saved anywhere.')) agentHub_patch(entry, { unsavedReport:null }); }} style={agentHub_btn(false, { padding:'7px 14px', background:'transparent' })}>Dismiss</button>
               </div>
@@ -755,7 +755,7 @@ const AgentHubWorkstation = ({ agent }) => {
       </div>
 
       <div style={agentHub_label()}>{agent.name}'s documents{docs.length ? ` · ${docs.length}` : ''}</div>
-      {docs.length === 0 && <EmptyState icon="📄" title="No reports yet" text={`Reports ${agent.name} writes show up here and in your Notebook under “${AGENT_HUB_FOLDER}”.`}/>}
+      {docs.length === 0 && <EmptyState icon="" title="No reports yet" text={`Reports ${agent.name} writes show up here and in your Notebook under “${AGENT_HUB_FOLDER}”.`}/>}
       <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
         {docs.map(p => {
           const when = p.created ? new Date(p.created).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) : '';
@@ -764,14 +764,14 @@ const AgentHubWorkstation = ({ agent }) => {
             <div key={p.id} style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 12px', borderRadius:14, background:C.card, border:`0.5px solid ${C.border}` }}>
               <button onClick={() => agentHub_openPage(p)} title="Open in the Notebook"
                 style={{ flex:1, minWidth:0, display:'flex', alignItems:'center', gap:10, background:'none', border:'none', padding:0, cursor:'pointer', textAlign:'left', fontFamily:'inherit' }}>
-                <span style={{ width:34, height:34, borderRadius:10, background:agent.color, display:'grid', placeItems:'center', fontSize:16, flexShrink:0 }}>📄</span>
+                <span style={{ width:34, height:34, borderRadius:10, background:agent.color, display:'grid', placeItems:'center', fontSize:16, flexShrink:0 }}></span>
                 <span style={{ minWidth:0 }}>
                   <span style={{ display:'block', fontSize:13, fontWeight:500, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{p.name || 'Untitled report'}</span>
                   <span style={{ display:'block', fontSize:11, color:C.textMuted }}>{when}{words ? ` · ${words.toLocaleString()} words` : ''} · Open →</span>
                 </span>
               </button>
-              <button onClick={() => downloadAsMarkdown(p.name || 'Report', p.content || '')} title="Download as Markdown" style={small}>⬇ .md</button>
-              <button onClick={() => printAsPdf(p.name || 'Report', p.content || '', `${p.agentName || agent.name}${when ? ' · ' + when : ''}`)} title="Download as a PDF" style={small}>📄 PDF</button>
+              <button onClick={() => downloadAsMarkdown(p.name || 'Report', p.content || '')} title="Download as Markdown" style={small}>↓ .md</button>
+              <button onClick={() => printAsPdf(p.name || 'Report', p.content || '', `${p.agentName || agent.name}${when ? ' · ' + when : ''}`)} title="Download as a PDF" style={small}>PDF</button>
             </div>
           );
         })}
@@ -932,7 +932,7 @@ const AgentHubWorkspace = ({ agent, tab, setTab, onSave, onDelete, onBack, isMob
           <div style={{ fontSize:12, color:C.textLight, marginTop:2, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:isMobile ? 'nowrap' : 'normal' }}>{agent.role}</div>
           <div style={{ display:'flex', alignItems:'center', gap:6, marginTop:5, flexWrap:'wrap' }}>
             {meta && <span style={{ fontSize:10, color:meta.color, fontWeight:600 }}>{meta.icon} {meta.label}</span>}
-            {agent.businessAssignment && <span style={{ fontSize:9.5, padding:'1px 7px', borderRadius:8, background:`${C.accent}18`, color:C.accent }}>💼 {agent.businessAssignment}</span>}
+            {agent.businessAssignment && <span style={{ fontSize:9.5, padding:'1px 7px', borderRadius:8, background:`${C.accent}18`, color:C.accent }}>{agent.businessAssignment}</span>}
             {edited && <AgentHubBadge title="Its prompt is different from the original">edited</AgentHubBadge>}
           </div>
           {recent && !isMobile && recent.actions && recent.actions[0] && (
@@ -1040,7 +1040,7 @@ const AgentHub = ({ agents, onSave }) => {
       </div>
       {idea && (
         <div style={{ marginTop:10, padding:'10px 12px', borderRadius:14, background:`${C.accent}16`, border:`0.5px solid ${C.accent}55`, fontSize:12, color:C.text, lineHeight:1.5 }}>
-          💡 “{idea.title}” from your Idea Bank is waiting. Pick an agent to hand it to.
+          “{idea.title}” from your Idea Bank is waiting. Pick an agent to hand it to.
           <div style={{ display:'flex', gap:6, marginTop:7, flexWrap:'wrap' }}>
             {selected && !isMobile && <button onClick={() => pick(selected)} style={{ padding:'4px 10px', minHeight:30, borderRadius:9, border:'none', background:C.rose, color:'#fff', fontSize:11.5, cursor:'pointer', fontFamily:'inherit' }}>Give it to {selected.name}</button>}
             <button onClick={() => { try { localStorage.removeItem('nylaos_agent_pending_context'); } catch (e) {} setIdea(null); }} style={{ padding:'4px 10px', minHeight:30, borderRadius:9, border:`0.5px solid ${C.border}`, background:'transparent', color:C.textMuted, fontSize:11.5, cursor:'pointer', fontFamily:'inherit' }}>Dismiss</button>
@@ -1054,7 +1054,7 @@ const AgentHub = ({ agents, onSave }) => {
           <>
             <button onClick={() => setShowBiz(v => !v)} aria-expanded={bizOpen} disabled={!!needle}
               style={{ width:'100%', textAlign:'left', fontSize:12.5, color:C.textLight, background:'none', border:`0.5px dashed ${C.border}`, borderRadius:20, padding:'8px 14px', minHeight:36, cursor:needle ? 'default' : 'pointer', margin:'14px 0 4px', fontFamily:'inherit' }}>
-              {bizOpen ? '▾' : '▸'} 💼 Business desks ({deskCount})
+              {bizOpen ? '▾' : '▸'} Business desks ({deskCount})
             </button>
             {bizOpen && deskNames.map(g => (
               <React.Fragment key={g}>
@@ -1087,7 +1087,7 @@ const AgentHub = ({ agents, onSave }) => {
   const workspace = creating ? createPane
     : selected ? <AgentHubWorkspace agent={selected} tab={tab} setTab={setTab} onSave={saveAgent} onDelete={deleteAgent} isMobile={isMobile}
         onBack={isMobile ? () => setMobileOpen(false) : null}/>
-    : <div style={{ padding:24 }}><EmptyState icon="🤖" title="No agents yet" text="Create one to get started." action={<button onClick={startCreate} style={agentHub_btn(true)}>+ New agent</button>}/></div>;
+    : <div style={{ padding:24 }}><EmptyState icon="" title="No agents yet" text="Create one to get started." action={<button onClick={startCreate} style={agentHub_btn(true)}>+ New agent</button>}/></div>;
 
   const composerCss = <style>{`.agent-hub-composer > div { border-top: none !important; padding-top: 6px !important; }`}</style>;
   // One outer box in both layouts, so the width watcher never loses its element.

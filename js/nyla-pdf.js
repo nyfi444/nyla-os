@@ -147,7 +147,7 @@
     return out;
   };
   // Tidy runs: trim the ends, drop empty ones, and turn a leading
-  // "[ ]", "[x]", "☐" or "☑" into a drawn checkbox.
+  // "[ ]", "[x]", "☐" or "✓" into a drawn checkbox.
   const tidy = runs => {
     const r = runs.filter(x => x.box !== undefined || x.t);
     while (r.length && r[0].t && !r[0].t.trim()) r.shift();
@@ -157,7 +157,7 @@
     let box;
     if (r.length && r[0].box !== undefined) { box = r[0].box; r.shift(); if (r[0]?.t) r[0] = { ...r[0], t: r[0].t.replace(/^\s+/, '') }; }
     else if (r.length && r[0].t) {
-      const m = /^(\[( |x|X)\]|☐|☑|✓|✔)\s*/.exec(r[0].t);
+      const m = /^(\[( |x|X)\]|☐|✓|✓|✔)\s*/.exec(r[0].t);
       if (m) { box = !/^\[ \]|☐/.test(m[0]); r[0] = { ...r[0], t: r[0].t.slice(m[0].length) }; }
     }
     return { runs: r.filter(x => x.box !== undefined || x.t), box };

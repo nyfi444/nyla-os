@@ -25,7 +25,7 @@ const MoneySkyPage = () => {
   const vars = { '--msk-ink': C.text, '--msk-muted': C.textLight, '--msk-line': C.border, '--msk-card': C.card, '--msk-soft': C.secondaryBg, '--msk-accent': C.rose };
   return (
     <div>
-      <PageTitle subtitle="Money timing from your own chart · astrology, numerology, Matrix of Destiny and Human Design">💸 Financial Astrology</PageTitle>
+      <PageTitle subtitle="Money timing from your own chart · astrology, numerology, Matrix of Destiny and Human Design">Financial Astrology</PageTitle>
       <div ref={ref} style={vars} />
     </div>
   );

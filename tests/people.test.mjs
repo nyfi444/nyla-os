@@ -250,7 +250,7 @@ test('add to calendar writes one event in the calendar editor\'s shape, once', (
   let ev = JSON.parse(store.get('nylaos_events'));
   assert.equal(ev.length, 2);
   assert.deepEqual(Object.keys(ev[1]), ['id', 'date', 'text', 'time', 'endTime', 'location', 'color', 'notes']);
-  assert.equal(ev[1].date, '2026-10-11'); assert.equal(ev[1].text, '🎂 Maya\'s birthday'); assert.equal(ev[1].time, null); assert.equal(ev[1].color, 'rose');
+  assert.equal(ev[1].date, '2026-10-11'); assert.equal(ev[1].text, 'Maya\'s birthday'); assert.equal(ev[1].time, null); assert.equal(ev[1].color, 'rose');
   assert.equal(ev[1].notes, 'Turning 28.'); assert.equal(typeof ev[1].id, 'number'); assert.notEqual(ev[1].id, 1);
   assert.equal(ev[1].repeat, undefined, 'events have no yearly repeat, so none is claimed');
   assert.equal(P.ppl_onCalendar(ev, maya, next), true);
@@ -270,8 +270,8 @@ test('search gives one item per person, shaped like the app\'s other items', () 
   const items = P.people_searchItems();
   assert.equal(items.length, 2);
   assert.deepEqual(Object.keys(items[0]), ['kind', 'icon', 'title', 'sub', 'body', 'go']);
-  assert.equal(items[0].kind, 'Person'); assert.equal(items[0].icon, '💞'); assert.equal(items[0].title, 'Maya Lopez');
-  assert.match(items[0].sub, /^Friends · 🎂 Oct 11/);
+  assert.equal(items[0].kind, 'Person'); assert.equal(items[0].icon, '♡'); assert.equal(items[0].title, 'Maya Lopez');
+  assert.match(items[0].sub, /^Friends · Oct 11/);
   for (const word of ['oat flat white', 'film camera', 'new job news']) assert.ok(items[0].body.includes(word));
   assert.equal(items[1].sub, 'Other'); assert.equal(items[1].body, '');
   items[0].go();

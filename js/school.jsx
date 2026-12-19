@@ -15,7 +15,7 @@
      nylaos_assignments  [{ id, title, course (code or name), dueDate, priority,
                           status 'pending'|'completed', completedDate }]
                           Exams are marked by kind:'exam' (imports) or a title
-                          starting with 📝 (the syllabus reader's convention).
+                          starting with (the syllabus reader's convention).
      nylaos_gpa_entries  [{ id, course, credits, grade, points }] (GPA page)
      nylaos_school_shq   { lastImport, counts:{ classes, assignments, exams } }
 
@@ -35,8 +35,8 @@ const SCH_SHQ_KEY = 'nylaos_school_shq';
 const SCH_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const sch_list = key => { const v = hub_read(key, []); return Array.isArray(v) ? v : null; };
-const sch_isExam = a => !!a && (a.kind === 'exam' || /^📝/.test(String(a.title || '')));
-const sch_cleanTitle = t => String(t || '').replace(/^📝\s*/, '');
+const sch_isExam = a => !!a && (a.kind === 'exam' || /^/.test(String(a.title || '')));
+const sch_cleanTitle = t => String(t || '').replace(/^\s*/, '');
 const sch_open = () => (sch_list('nylaos_assignments') || []).filter(a => a && a.status !== 'completed' && hub_isKey(a.dueDate));
 
 // The next n days of open work, soonest first. Overdue ones are included.
@@ -109,7 +109,7 @@ const sch_merge = (read, storedCourses, storedAssigns, today) => {
     const exam = a.type === 'exam';
     const done = a.status === 'done' || a.status === 'submitted';
     const fields = {
-      title: `${exam ? '📝 ' : ''}${String(a.title).slice(0, 200)}`, course: a.courseId != null ? (courseLabel[a.courseId] || '') : '',
+      title: `${exam ? '' : ''}${String(a.title).slice(0, 200)}`, course: a.courseId != null ? (courseLabel[a.courseId] || '') : '',
       dueDate: hub_isKey(a.dueDate) ? a.dueDate : '', priority: exam ? 'high' : 'medium', kind: exam ? 'exam' : 'assignment',
       source: 'shq', shqId: String(a.id),
     };

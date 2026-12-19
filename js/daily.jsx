@@ -47,7 +47,7 @@ const DailyTop3 = ({ dateKey }) => {
   const save = next => { setItems(next); daily_write(key, next); };
   return (
     <Card>
-      <SectionHeading>✨ Top 3</SectionHeading>
+      <SectionHeading>✦ Top 3</SectionHeading>
       {items.map((it, i) => (
         <div key={i} style={{ display:'flex', alignItems:'center', gap:10, padding:'7px 0', borderBottom: i < 2 ? `0.5px solid ${C.border}` : 'none' }}>
           <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:C.accent, width:16, textAlign:'center' }}>{i + 1}</span>
@@ -93,7 +93,7 @@ const DailyTodos = ({ dateKey, data }) => {
   return (
     <Card>
       <div style={{ display:'flex', alignItems:'baseline', gap:10 }}>
-        <SectionHeading style={{ marginBottom:10 }}>☑️ To do</SectionHeading>
+        <SectionHeading style={{ marginBottom:10 }}>✓ To do</SectionHeading>
         <span style={{ marginLeft:'auto', fontSize:11.5, color:C.textMuted }}>{total ? `${done.length} of ${total} done` : ''}</span>
       </div>
       {total > 0 && <div style={{ height:5, borderRadius:5, background:`${C.pink}60`, marginBottom:10, overflow:'hidden' }}><div style={{ width:`${pct}%`, height:'100%', background:`${C.rose}`, transition:'width .3s' }}/></div>}
@@ -136,7 +136,7 @@ const DailyHabits = ({ dateKey }) => {
   return (
     <Card>
       <div style={{ display:'flex', alignItems:'baseline' }}>
-        <SectionHeading style={{ marginBottom:10 }}>🌿 Habits</SectionHeading>
+        <SectionHeading style={{ marginBottom:10 }}>Habits</SectionHeading>
         <span style={{ marginLeft:'auto', fontSize:11.5, color:C.textMuted }}>{due.length ? `${hit}/${due.length}` : ''}</span>
       </div>
       {!due.length && <div style={{ fontSize:12.5, color:C.textMuted, fontStyle:'italic' }}>No habits due this day.</div>}
@@ -145,7 +145,7 @@ const DailyHabits = ({ dateKey }) => {
           <button key={h.id} onClick={() => toggle(h)} style={{ padding:'7px 13px', borderRadius:20, cursor:'pointer', fontSize:12.5, fontFamily:'inherit',
             border:`0.5px solid ${on ? col : C.border}`, background: on ? `${col}22` : 'transparent', color:C.text, display:'flex', alignItems:'center', gap:6 }}>
             <span style={{ width:14, height:14, borderRadius:'50%', border:`1.5px solid ${col}`, background: on ? col : 'transparent', display:'grid', placeItems:'center', color:'#fff', fontSize:9 }}>{on ? '✓' : ''}</span>
-            {h.name}
+            {noEmoji(h.name)}
           </button>
         ); })}
       </div>
@@ -174,7 +174,7 @@ const DailySchedule = ({ dateKey, data, onOpen, onAdd, tall }) => {
   return (
     <Card style={{ padding:0, overflow:'hidden', display:'flex', flexDirection:'column' }}>
       <div style={{ padding:'16px 16px 10px', borderBottom:`0.5px solid ${C.border}` }}>
-        <SectionHeading style={{ marginBottom: (untimed.length || early.length) ? 10 : 0 }}>🗓 Schedule</SectionHeading>
+        <SectionHeading style={{ marginBottom: (untimed.length || early.length) ? 10 : 0 }}>Schedule</SectionHeading>
         {[...untimed, ...early].map(it => <CalItemChip key={it.kind + it.id} item={it} onOpen={onOpen} onToggle={data.toggle}/>)}
       </div>
       <div ref={scroller} style={{ position:'relative', overflowY:'auto', maxHeight: tall ? '72vh' : 520 }}>
@@ -214,15 +214,15 @@ const DailyPlanner = ({ dateKey, data, onOpen, onAdd }) => {
   const schedule = <DailySchedule dateKey={dateKey} data={data} onOpen={onOpen} onAdd={onAdd} tall={wide}/>;
   const intention = (
     <Card>
-      <SectionHeading>🌙 Intention</SectionHeading>
+      <SectionHeading>☾ Intention</SectionHeading>
       <DailyField storageKey={'nylaos_intention_' + dayStr} placeholder="What are you calling in today?" rows={2} big/>
     </Card>
   );
   const notes = (
     <Card>
-      <SectionHeading>📝 Notes</SectionHeading>
+      <SectionHeading>Notes</SectionHeading>
       <DailyField storageKey={'nylaos_daynote_' + dateKey} placeholder="Anything for today: ideas, reminders, how it went…" rows={5}/>
-      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:14, color:C.rose, margin:'16px 0 8px' }}>🙏 Gratitude</div>
+      <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:14, color:C.rose, margin:'16px 0 8px' }}>Gratitude</div>
       <DailyField storageKey={'nylaos_gratitude_' + dayStr} placeholder="Three things I’m grateful for…" rows={3}/>
     </Card>
   );
@@ -231,8 +231,8 @@ const DailyPlanner = ({ dateKey, data, onOpen, onAdd }) => {
       <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:16 }}>
         {chip(`${moon.emoji} ${moon.label}`)}
         {cycle && chip(<><span style={{ color:cycle.color }}>●</span> {cycle.name} · day {cycle.day}</>, `${cycle.color}22`)}
-        {chip(`🗓 ${events} on the schedule`, `${C.pink}60`)}
-        {chip(`☑️ ${todos.filter(t => t.done).length}/${todos.length} to-dos`, `${C.pink}60`)}
+        {chip(`${events} on the schedule`, `${C.pink}60`)}
+        {chip(`✓ ${todos.filter(t => t.done).length}/${todos.length} to-dos`, `${C.pink}60`)}
       </div>
       {wide ? (
         <div style={{ display:'grid', gridTemplateColumns:'minmax(300px, 360px) minmax(0,1fr)', gap:16, alignItems:'start' }}>

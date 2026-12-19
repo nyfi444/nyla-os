@@ -97,10 +97,10 @@
 
   // ── Moons ────────────────────────────────────────────────────────────
   var QUARTERS = [
-    { key: 'new', name: 'New Moon', emoji: '🌑' },
-    { key: 'first', name: 'First Quarter Moon', emoji: '🌓' },
-    { key: 'full', name: 'Full Moon', emoji: '🌕' },
-    { key: 'last', name: 'Last Quarter Moon', emoji: '🌗' }
+    { key: 'new', name: 'New Moon', emoji: '●' },
+    { key: 'first', name: 'First Quarter Moon', emoji: '◑' },
+    { key: 'full', name: 'Full Moon', emoji: '○' },
+    { key: 'last', name: 'Last Quarter Moon', emoji: '◐' }
   ];
   function moonEvents(A, start, days) {
     var t0 = ms(start), t1 = t0 + days * DAY, out = [];
@@ -121,13 +121,13 @@
   function lunarEclipseEvent(A, e) {
     var t = e.peak.date.getTime(), mLon = lon(A, 'Moon', t);
     var word = e.kind === 'total' ? 'Total' : e.kind === 'partial' ? 'Partial' : 'Penumbral';
-    return { id: 'eclipse-lunar', kind: 'eclipse', of: 'lunar', type: e.kind, when: iso(t), emoji: '🌖',
+    return { id: 'eclipse-lunar', kind: 'eclipse', of: 'lunar', type: e.kind, when: iso(t), emoji: '◕',
       title: word + ' Lunar Eclipse in ' + signName(mLon), sign: signName(mLon), signIndex: signIndex(mLon), lon: mLon };
   }
   function solarEclipseEvent(A, e) {
     var t = e.peak.date.getTime(), sLon = lon(A, 'Sun', t);
     var word = e.kind === 'total' ? 'Total' : e.kind === 'annular' ? 'Annular' : 'Partial';
-    return { id: 'eclipse-solar', kind: 'eclipse', of: 'solar', type: e.kind, when: iso(t), emoji: '🌒',
+    return { id: 'eclipse-solar', kind: 'eclipse', of: 'solar', type: e.kind, when: iso(t), emoji: '◔',
       title: word + ' Solar Eclipse in ' + signName(sLon), sign: signName(sLon), signIndex: signIndex(sLon), lon: sLon };
   }
   function eclipses(A, start, days) {
@@ -151,7 +151,7 @@
     var l = lon(A, body, t);
     return {
       id: 'station-' + body + '-' + (turnsRetro ? 'retrograde' : 'direct'), kind: 'station', planet: body,
-      turns: turnsRetro ? 'retrograde' : 'direct', when: iso(t), emoji: turnsRetro ? '🔄' : '➡️',
+      turns: turnsRetro ? 'retrograde' : 'direct', when: iso(t), emoji: turnsRetro ? '↻' : '→',
       title: body + ' turns ' + (turnsRetro ? 'retrograde' : 'direct') + ' in ' + signName(l), sign: signName(l), signIndex: signIndex(l)
     };
   }
@@ -190,7 +190,7 @@
   }
 
   // ── Ingresses: a planet crossing into a new sign ─────────────────────
-  var INGRESS_EMOJI = { Sun: '☀️', Mercury: '💬', Venus: '💗', Mars: '🔥' };
+  var INGRESS_EMOJI = { Sun: '☼', Mercury: '', Venus: '♡', Mars: '' };
   function ingressesFor(A, start, days, body) {
     var t0 = ms(start), t1 = t0 + days * DAY, out = [];
     var sign = function (t) { return signIndex(lon(A, body, t)); };
@@ -201,7 +201,7 @@
         var from = prev, at = bisectFlip(function (x) { return sign(x) === from; }, prevT, t, MINUTE);
         var backwards = ((cur - from + 12) % 12) === 11;
         if (at <= t1) out.push({
-          id: 'ingress-' + body + '-' + SIGNS[cur], kind: 'ingress', planet: body, when: iso(at), emoji: INGRESS_EMOJI[body] || '✨',
+          id: 'ingress-' + body + '-' + SIGNS[cur], kind: 'ingress', planet: body, when: iso(at), emoji: INGRESS_EMOJI[body] || '✦',
           title: (body === 'Sun' ? 'The Sun' : body) + (backwards ? ' slips back into ' : ' enters ') + SIGNS[cur],
           sign: SIGNS[cur], signIndex: cur, from: SIGNS[from], backwards: backwards
         });
@@ -217,7 +217,7 @@
   }
 
   // ── Transits to her chart, with the moment each is exact ─────────────
-  var TRANSIT_EMOJI = { Mars: '🔥', Jupiter: '🍀', Saturn: '🪐', Uranus: '⚡', Neptune: '🌊', Pluto: '🦋' };
+  var TRANSIT_EMOJI = { Mars: '', Jupiter: '', Saturn: '', Uranus: '↯', Neptune: '', Pluto: '' };
   function transitsFor(A, start, days, natal, body) {
     var t0 = ms(start), n = Math.ceil(days), t1 = t0 + days * DAY, L = [], out = [], i;
     if (!natal) return out;
@@ -238,7 +238,7 @@
             var rx = speed(A, body, at) < 0;
             out.push({
               id: 'transit-' + body + '-' + asp.name + '-' + point, kind: 'transit', planet: body, point: point, aspect: asp.name,
-              tone: asp.tone, retrograde: rx, when: iso(at), emoji: TRANSIT_EMOJI[body] || '✨',
+              tone: asp.tone, retrograde: rx, when: iso(at), emoji: TRANSIT_EMOJI[body] || '✦',
               title: body + ' ' + ASPECT_WORD[asp.name] + ' your ' + POINT_LABEL[point], sign: signName(lon(A, body, at))
             });
           }
@@ -262,7 +262,7 @@
       var cur = idx(t);
       if (cur !== prev) {
         var from = prev, at = bisectFlip(function (x) { return idx(x) === from; }, prevT, t, MINUTE);
-        if (at <= t1) out.push({ id: 'gate-Sun-' + GATE_WHEEL[cur], kind: 'gate', planet: 'Sun', gate: GATE_WHEEL[cur], when: iso(at), emoji: '🔆',
+        if (at <= t1) out.push({ id: 'gate-Sun-' + GATE_WHEEL[cur], kind: 'gate', planet: 'Sun', gate: GATE_WHEEL[cur], when: iso(at), emoji: '☼',
           title: 'The Sun enters Gate ' + GATE_WHEEL[cur] });
       }
       prevT = t; prev = cur;
@@ -315,7 +315,7 @@
     return 'waning2';
   }
   var BAND_NAME = { 'new': 'New Moon', waxing1: 'Waxing Crescent', waxing2: 'Waxing Gibbous', full: 'Full Moon', waning1: 'Waning Gibbous', waning2: 'Waning Crescent', dark: 'Dark Moon' };
-  var BAND_EMOJI = { 'new': '🌑', waxing1: '🌒', waxing2: '🌔', full: '🌕', waning1: '🌖', waning2: '🌘', dark: '🌑' };
+  var BAND_EMOJI = { 'new': '●', waxing1: '◔', waxing2: '◕', full: '○', waning1: '◕', waning2: '◔', dark: '●' };
 
   /* dayStart and dayEnd are the two ends of her local day. natal is a plain
      object of longitudes: { Sun, Moon, ASC, Mercury, Venus, Mars, MC }. */
@@ -337,7 +337,7 @@
     f.waxing = pm < 180;
     f.band = phaseBand(f);
     f.phaseName = f.firstQuarter ? 'First Quarter' : f.lastQuarter ? 'Last Quarter' : BAND_NAME[f.band];
-    f.phaseEmoji = f.firstQuarter ? '🌓' : f.lastQuarter ? '🌗' : BAND_EMOJI[f.band];
+    f.phaseEmoji = f.firstQuarter ? '◑' : f.lastQuarter ? '◐' : BAND_EMOJI[f.band];
     var m0 = speed(A, 'Mercury', s), m1 = speed(A, 'Mercury', e), mm = speed(A, 'Mercury', mid);
     f.mercuryStation = (m0 < 0) !== (m1 < 0);
     f.mercuryRx = mm < 0 || f.mercuryStation;
@@ -357,14 +357,14 @@
 
   // ── The scorer: rules she can read ───────────────────────────────────
   var PURPOSES = [
-    { key: 'launch', label: 'Launch something', emoji: '🚀' },
-    { key: 'talk', label: 'A hard conversation', emoji: '💬' },
-    { key: 'rest', label: 'Rest and reset', emoji: '🛁' },
-    { key: 'creative', label: 'Creative work', emoji: '🎨' },
-    { key: 'money', label: 'Money moves', emoji: '💸' },
-    { key: 'beauty', label: 'Beauty and self-care', emoji: '💅' },
-    { key: 'travel', label: 'Travel', emoji: '✈️' },
-    { key: 'sign', label: 'Signing something', emoji: '🖋️' }
+    { key: 'launch', label: 'Launch something', emoji: '' },
+    { key: 'talk', label: 'A hard conversation', emoji: '' },
+    { key: 'rest', label: 'Rest and reset', emoji: '' },
+    { key: 'creative', label: 'Creative work', emoji: '' },
+    { key: 'money', label: 'Money moves', emoji: '' },
+    { key: 'beauty', label: 'Beauty and self-care', emoji: '' },
+    { key: 'travel', label: 'Travel', emoji: '' },
+    { key: 'sign', label: 'Signing something', emoji: '' }
   ];
   var PHASE_POINTS = {
     launch:   { 'new': 1,   waxing1: 2,   waxing2: 1.5, full: 0.5,  waning1: -1,  waning2: -1.5, dark: -2 },
@@ -424,15 +424,15 @@
   var ASPECT_CAP = 4;
 
   var RULES = [
-    { emoji: '🌙', title: 'The Moon’s phase', text: 'A growing Moon lifts beginnings: launching, signing, money, creative work and travel. A shrinking Moon lifts letting go and honest talks. The dark Moon, the last two days before a new Moon, is for rest.' },
-    { emoji: '♉️', title: 'The Moon’s sign', text: 'Fire signs lift launches and travel. Earth signs lift money, signing and anything meant to last. Air signs lift conversations. Water signs lift rest and creative work. Taurus and Libra, the Venus signs, add a little for beauty and money.' },
-    { emoji: '💗', title: 'Your own signs', text: 'When the Moon is in your Sun sign, Moon sign or rising sign, every kind of day gets a lift. You feel like yourself.' },
-    { emoji: '🔄', title: 'Mercury retrograde', text: 'Counts against launching, signing and travel. It counts the most against signing.' },
-    { emoji: '🌹', title: 'Venus retrograde', text: 'Counts against beauty changes and money moves.' },
-    { emoji: '🍀', title: 'Venus and Jupiter', text: 'When either one makes a conjunction, sextile or trine to your natal Sun, Venus or Midheaven, money, beauty and launches get a lift.' },
-    { emoji: '🔥', title: 'Mars and Saturn', text: 'When either one squares or opposes your natal Sun, Moon or Mercury, it counts against hard conversations.' },
-    { emoji: '🌸', title: 'Your cycle', text: 'Only when you have period history. Follicular and ovulation days lift launches, conversations and creative work. Menstrual days lift rest.' },
-    { emoji: '🌒', title: 'Eclipses', text: 'An eclipse day counts against launching and signing, and adds a little for rest.' }
+    { emoji: '☾', title: 'The Moon’s phase', text: 'A growing Moon lifts beginnings: launching, signing, money, creative work and travel. A shrinking Moon lifts letting go and honest talks. The dark Moon, the last two days before a new Moon, is for rest.' },
+    { emoji: '♉', title: 'The Moon’s sign', text: 'Fire signs lift launches and travel. Earth signs lift money, signing and anything meant to last. Air signs lift conversations. Water signs lift rest and creative work. Taurus and Libra, the Venus signs, add a little for beauty and money.' },
+    { emoji: '♡', title: 'Your own signs', text: 'When the Moon is in your Sun sign, Moon sign or rising sign, every kind of day gets a lift. You feel like yourself.' },
+    { emoji: '↻', title: 'Mercury retrograde', text: 'Counts against launching, signing and travel. It counts the most against signing.' },
+    { emoji: '', title: 'Venus retrograde', text: 'Counts against beauty changes and money moves.' },
+    { emoji: '', title: 'Venus and Jupiter', text: 'When either one makes a conjunction, sextile or trine to your natal Sun, Venus or Midheaven, money, beauty and launches get a lift.' },
+    { emoji: '', title: 'Mars and Saturn', text: 'When either one squares or opposes your natal Sun, Moon or Mercury, it counts against hard conversations.' },
+    { emoji: '', title: 'Your cycle', text: 'Only when you have period history. Follicular and ovulation days lift launches, conversations and creative work. Menstrual days lift rest.' },
+    { emoji: '◔', title: 'Eclipses', text: 'An eclipse day counts against launching and signing, and adds a little for rest.' }
   ];
 
   function purposeKey(p) { return (p && p.key) || p; }

@@ -99,7 +99,9 @@ const wr_mins = m => {
 
 // ── Reflection records ─────────────────────────────────────────────────
 const WR_REVIEWS_KEY = 'nylaos_weekly_reviews';
-const WR_MOODS = [['😔', 'Heavy'], ['😕', 'Bumpy'], ['😌', 'Steady'], ['😊', 'Good'], ['🥰', 'Glowing']];
+// The first item is the value saved in a review (an emoji, from before Dec 19 2026). Keep it so
+// old reviews still read; it is never shown. The screen shows the word and a dot.
+const WR_MOODS = [['\u{1F614}', 'Heavy'], ['\u{1F615}', 'Bumpy'], ['\u{1F60C}', 'Steady'], ['\u{1F60A}', 'Good'], ['\u{1F970}', 'Glowing']];
 const wr_blankReview = () => ({ wins: '', hard: '', learned: '', mood: '', next: ['', '', ''], ai: '' });
 const wr_str = v => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
 // Whatever is stored, hand back the shape the page expects.
@@ -274,23 +276,23 @@ const wr_tiles = data => {
   const t = data.totals, now = data.isCurrent;
   const pct = t.habitsDue ? Math.round(t.habitsHit / t.habitsDue * 100) : 0;
   return [
-    { id: 'tasks', icon: '✅', label: 'Tasks finished', value: t.done ? String(t.done) : '',
+    { id: 'tasks', icon: '✓', label: 'Tasks finished', value: t.done ? String(t.done) : '',
       sub: data.bestDay ? `Most on ${wr_fmt(data.bestDay.key, { weekday: 'long' })}` : '',
       empty: now ? 'Nothing checked off yet. The week is still yours.' : 'No tasks were checked off this week.' },
-    { id: 'habits', icon: '🌿', label: 'Habits kept', value: t.habitsDue ? `${t.habitsHit} of ${t.habitsDue}` : '',
+    { id: 'habits', icon: '', label: 'Habits kept', value: t.habitsDue ? `${t.habitsHit} of ${t.habitsDue}` : '',
       sub: t.habitsDue ? `${pct}% of the times they were due` : '',
       empty: data.habitCount ? 'No habits were due on these days.' : 'No habits set up yet.' },
-    { id: 'focus', icon: '⏱', label: 'Focus time', value: t.focus ? wr_mins(t.focus) : '',
+    { id: 'focus', icon: '', label: 'Focus time', value: t.focus ? wr_mins(t.focus) : '',
       sub: t.sessions ? wr_plural(t.sessions, 'session') : '',
       empty: now ? 'No focus sessions yet this week.' : 'No focus sessions this week.' },
-    { id: 'events', icon: '🗓', label: 'Events', value: t.events ? String(t.events) : '',
+    { id: 'events', icon: '', label: 'Events', value: t.events ? String(t.events) : '',
       sub: t.events ? 'on your calendar' : '', empty: 'A clear calendar. Room to breathe.' },
-    { id: 'notes', icon: '📝', label: 'Notes', value: (t.notesNew + t.notesEdited) ? String(t.notesNew + t.notesEdited) : '',
+    { id: 'notes', icon: '', label: 'Notes', value: (t.notesNew + t.notesEdited) ? String(t.notesNew + t.notesEdited) : '',
       sub: [t.notesNew ? `${t.notesNew} written` : '', t.notesEdited ? `${t.notesEdited} edited` : ''].filter(Boolean).join(', '),
       empty: 'No pages written or edited.' },
-    { id: 'ideas', icon: '💡', label: 'Ideas captured', value: t.ideas ? String(t.ideas) : '',
+    { id: 'ideas', icon: '', label: 'Ideas captured', value: t.ideas ? String(t.ideas) : '',
       sub: t.ideas ? 'saved to your Idea Bank' : '', empty: now ? 'No new ideas yet. They will come.' : 'No new ideas this week.' },
-    { id: 'top3', icon: '✨', label: 'Top 3 kept', value: t.top3Set ? `${t.top3Done} of ${t.top3Set}` : '',
+    { id: 'top3', icon: '✦', label: 'Top 3 kept', value: t.top3Set ? `${t.top3Done} of ${t.top3Set}` : '',
       sub: t.top3Set ? 'of the ones you set' : '', empty: 'No Top 3 was set this week.' },
   ];
 };
@@ -422,12 +424,12 @@ const wr_pdfHtml = (data, rec) => {
 // The small facts under a day: what shows as chips on the page and as one line in the PDF.
 const wr_dayBits = d => {
   const bits = [];
-  if (d.habitsDue) bits.push({ icon: '🌿', plain: `Habits ${d.habitsHit} of ${d.habitsDue}`, text: `${d.habitsHit}/${d.habitsDue} habits` });
-  if (d.focus) bits.push({ icon: '⏱', plain: `Focus ${wr_mins(d.focus)}`, text: wr_mins(d.focus) });
-  if (d.events.length) bits.push({ icon: '🗓', plain: wr_plural(d.events.length, 'event'), text: wr_plural(d.events.length, 'event'), title: d.events.map(e => e.text).join(', ') });
-  if (d.notesNew + d.notesEdited) bits.push({ icon: '📝', plain: wr_plural(d.notesNew + d.notesEdited, 'note'), text: wr_plural(d.notesNew + d.notesEdited, 'note') });
-  if (d.ideas) bits.push({ icon: '💡', plain: wr_plural(d.ideas, 'idea'), text: wr_plural(d.ideas, 'idea') });
-  if (d.top3Set) bits.push({ icon: '✨', plain: `Top 3: ${d.top3Done} of ${d.top3Set}`, text: `Top 3 ${d.top3Done}/${d.top3Set}` });
+  if (d.habitsDue) bits.push({ icon: '', plain: `Habits ${d.habitsHit} of ${d.habitsDue}`, text: `${d.habitsHit}/${d.habitsDue} habits` });
+  if (d.focus) bits.push({ icon: '', plain: `Focus ${wr_mins(d.focus)}`, text: wr_mins(d.focus) });
+  if (d.events.length) bits.push({ icon: '', plain: wr_plural(d.events.length, 'event'), text: wr_plural(d.events.length, 'event'), title: d.events.map(e => e.text).join(', ') });
+  if (d.notesNew + d.notesEdited) bits.push({ icon: '', plain: wr_plural(d.notesNew + d.notesEdited, 'note'), text: wr_plural(d.notesNew + d.notesEdited, 'note') });
+  if (d.ideas) bits.push({ icon: '', plain: wr_plural(d.ideas, 'idea'), text: wr_plural(d.ideas, 'idea') });
+  if (d.top3Set) bits.push({ icon: '✦', plain: `Top 3: ${d.top3Done} of ${d.top3Set}`, text: `Top 3 ${d.top3Done}/${d.top3Set}` });
   return bits;
 };
 
@@ -555,7 +557,7 @@ const WrCarryOver = ({ data, target, mobile, onChanged }) => {
   return (
     <Card>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
-        <SectionHeading style={{ marginBottom: 0 }}>🧺 Carry over</SectionHeading>
+        <SectionHeading style={{ marginBottom: 0 }}>Carry over</SectionHeading>
         {data.carry.length > 1 && (
           <button onClick={() => move(data.carry.map(t => t.id), target, n => `Moved ${n} to ${mondayLabel}`)} style={{ ...wr_btn(mobile, true), marginLeft: 'auto' }}>
             Move all {data.carry.length} to Monday
@@ -574,7 +576,7 @@ const WrCarryOver = ({ data, target, mobile, onChanged }) => {
         </div>
       )}
       {!data.carry.length && (
-        <div style={{ fontSize: 13, color: C.textLight, fontStyle: 'italic', padding: '4px 0 2px' }}>Nothing left hanging. Everything that was due is done or already moved ✨</div>
+        <div style={{ fontSize: 13, color: C.textLight, fontStyle: 'italic', padding: '4px 0 2px' }}>Nothing left hanging. Everything that was due is done or already moved ✦</div>
       )}
       {items.map((t, i) => (
         <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '9px 0', borderTop: i ? `0.5px solid ${C.border}` : 'none' }}>
@@ -671,7 +673,7 @@ const WrReflection = ({ monday, data, target, mobile, onSaved }) => {
     const had = wr_top3Existing(target);
     if (!force && had.some(x => !texts.includes(x.text))) { setConfirmTop3(true); return; }
     setConfirmTop3(false);
-    if (wr_top3Write(target, texts)) wr_say(`Set as your Top 3 for ${mondayLabel} ✨`, 'success', 2600);
+    if (wr_top3Write(target, texts)) wr_say(`Set as your Top 3 for ${mondayLabel} ✦`, 'success', 2600);
   };
 
   const write = async () => {
@@ -712,11 +714,11 @@ const WrReflection = ({ monday, data, target, mobile, onSaved }) => {
   return (
     <Card>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-        <SectionHeading>🌙 Reflection</SectionHeading>
+        <SectionHeading>☾ Reflection</SectionHeading>
         <span aria-live="polite" style={{ marginLeft: 'auto', fontSize: 11.5, color: C.textMuted, minHeight: 14 }}>{saved ? 'Saved ✓' : ''}</span>
       </div>
 
-      <WrArea label="Wins ✨" value={rec.wins} mobile={mobile} placeholder="Big or tiny. What are you proud of?"
+      <WrArea label="Wins ✦" value={rec.wins} mobile={mobile} placeholder="Big or tiny. What are you proud of?"
         onChange={v => change({ wins: v })} onBlur={flush}/>
       <WrArea label="What was hard" value={rec.hard} mobile={mobile} placeholder="What drained you, or did not go the way you hoped?"
         onChange={v => change({ hard: v })} onBlur={flush}/>
@@ -726,7 +728,7 @@ const WrReflection = ({ monday, data, target, mobile, onSaved }) => {
       <div style={{ marginBottom: 18 }}>
         <div style={wr_labelStyle()}>How the week felt</div>
         <div role="radiogroup" aria-label="How the week felt" style={{ display: 'flex', gap: mobile ? 6 : 8, flexWrap: 'wrap' }}>
-          {WR_MOODS.map(([emoji, name]) => {
+          {WR_MOODS.map(([emoji, name], i) => {
             const on = rec.mood === emoji;
             return (
               <button key={emoji} role="radio" aria-checked={on} aria-label={name} title={name}
@@ -734,7 +736,7 @@ const WrReflection = ({ monday, data, target, mobile, onSaved }) => {
                 style={{ flex: mobile ? '1 1 0' : '0 0 auto', minWidth: mobile ? 0 : 64, padding: mobile ? '8px 2px 6px' : '8px 6px 6px', borderRadius: 14, cursor: 'pointer', fontFamily: 'inherit',
                   border: `0.5px solid ${on ? C.rose : C.border}`, background: on ? `${C.rose}18` : 'transparent', transition: 'all .15s',
                   display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                <span style={{ fontSize: 22, lineHeight: 1.1, filter: on || !rec.mood ? 'none' : 'grayscale(.6)', opacity: on || !rec.mood ? 1 : .6 }}>{emoji}</span>
+                <span aria-hidden="true" style={{ height: 24, display: 'grid', placeItems: 'center' }}><span style={{ width: 10 + i * 3, height: 10 + i * 3, borderRadius: '50%', background: C.rose, opacity: on ? 1 : !rec.mood ? .25 + i * .15 : .2 }}/></span>
                 <span style={{ fontSize: 10.5, color: on ? C.rose : C.textMuted }}>{name}</span>
               </button>
             );
@@ -803,7 +805,7 @@ const WrPastReviews = ({ rows, current, mobile, onOpen }) => {
   const shown = showAll ? rows : rows.slice(0, LIMIT);
   return (
     <Card>
-      <SectionHeading>📚 Past reviews</SectionHeading>
+      <SectionHeading>Past reviews</SectionHeading>
       {!rows.length && (
         <div style={{ fontSize: 13, color: C.textLight, fontStyle: 'italic', lineHeight: 1.6 }}>
           Your reviews will collect here, one for each week you write something. This is the first page of the book.
@@ -897,7 +899,7 @@ const WrPage = () => {
             {arrow('Previous week', '‹', () => open(wr_addDays(monday, -7)), false)}
             <Pill active={isCurrent} onClick={() => open(thisMonday)} style={isMobile ? { minHeight: 38 } : {}}>This week</Pill>
             {arrow(isCurrent ? 'Next week has not happened yet' : 'Next week', '›', () => open(wr_addDays(monday, 7)), isCurrent)}
-            <button onClick={pdf} style={wr_btn(isMobile)}>📄 Download PDF</button>
+            <button onClick={pdf} style={wr_btn(isMobile)}>Download PDF</button>
           </div>
         }>{wr_weekTitle(monday)}</PageTitle>
 

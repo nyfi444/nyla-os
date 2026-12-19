@@ -71,25 +71,25 @@ const cd_monthsBack = (k, n) => {
 
 // ── Words ──────────────────────────────────────────────────────────────
 const CD_MOODS = [
-  { v: 1, face: '😔', label: 'Heavy',   tint: '#8e9fd6' },
-  { v: 2, face: '😕', label: 'Off',     tint: '#b4a2e2' },
-  { v: 3, face: '😌', label: 'Okay',    tint: '#e6c79c' },
-  { v: 4, face: '🙂', label: 'Good',    tint: '#f0a0b8' },
-  { v: 5, face: '🥰', label: 'Glowing', tint: '#d65f86' },
+  { v: 1, face: '', label: 'Heavy',   tint: '#8e9fd6' },
+  { v: 2, face: '', label: 'Off',     tint: '#b4a2e2' },
+  { v: 3, face: '', label: 'Okay',    tint: '#e6c79c' },
+  { v: 4, face: '', label: 'Good',    tint: '#f0a0b8' },
+  { v: 5, face: '', label: 'Glowing', tint: '#d65f86' },
 ];
 const CD_ENERGY = [
-  { v: 1, icon: '🕯', label: 'Low' },
-  { v: 2, icon: '🌤', label: 'Steady' },
-  { v: 3, icon: '⚡', label: 'Bright' },
+  { v: 1, icon: '○', label: 'Low' },
+  { v: 2, icon: '◐', label: 'Steady' },
+  { v: 3, icon: '●', label: 'Bright' },
 ];
 const cd_mood = v => CD_MOODS.find(m => m.v === v) || null;
 const cd_energy = v => CD_ENERGY.find(m => m.v === v) || null;
 const CD_STEPS = [
-  { moon: '🌑', name: 'What got done' },
-  { moon: '🌒', name: 'What is left' },
-  { moon: '🌓', name: 'How it felt' },
-  { moon: '🌔', name: 'Gratitude' },
-  { moon: '🌕', name: 'Top 3' },
+  { moon: '●', name: 'What got done' },
+  { moon: '◔', name: 'What is left' },
+  { moon: '◑', name: 'How it felt' },
+  { moon: '◕', name: 'Gratitude' },
+  { moon: '○', name: 'Top 3' },
 ];
 const CD_STARTERS = ['Today was the day that ', 'The part I want to keep is ', 'Today taught me ', 'I am proud that ', 'Tonight I feel '];
 const CD_GRAT_HINTS = ['Something small that went right', 'Someone who made today softer', 'Something about you'];
@@ -274,6 +274,11 @@ const cd_offerLines = text => String(text || '').split(/\r?\n/)
 const CD_LINE_SYSTEM = 'You help a woman write a one-line journal entry about her day. You are given what she finished, and how she felt. Offer exactly three different first-person sentences she could use, each under 22 words, plain and warm, specific to what she did, never preachy. No dashes, no emoji, no quote marks, no numbering. One sentence per line and nothing else.';
 
 // ── cd:components ── (everything below uses JSX and app globals inside function bodies)
+// No emoji (Dec 19 2026): a mood shows as a dot in its tint, bigger for a brighter day.
+const CdMoodDot = ({ m, size = 1, dim = false }) => (
+  <span aria-hidden="true" style={{ display: 'inline-block', width: (10 + m.v * 3) * size, height: (10 + m.v * 3) * size, borderRadius: '50%',
+    background: `radial-gradient(circle at 35% 30%, #fff8, transparent 60%), ${m.tint}`, opacity: dim ? .45 : 1, transition: 'all .15s', verticalAlign: 'middle' }}/>
+);
 
 class CdBoundary extends React.Component {
   constructor(props) { super(props); this.state = { failed: false }; }
@@ -350,7 +355,7 @@ const CdStepDone = ({ day, dayWord }) => {
           <div style={{ position: 'relative', textAlign: 'center', padding: '18px 0 20px' }}>
             <CdSparkles/>
             <div className="cd-pop" style={cd_serif(46, { lineHeight: 1 })}>{done.length}</div>
-            <div style={{ fontSize: 13, color: C.textLight, marginTop: 6 }}>{done.length === 1 ? 'thing finished ✨' : 'things finished ✨'}</div>
+            <div style={{ fontSize: 13, color: C.textLight, marginTop: 6 }}>{done.length === 1 ? 'thing finished ✦' : 'things finished ✦'}</div>
           </div>
           <div style={{ borderRadius: 16, border: `0.5px solid ${C.border}`, background: C.card, padding: '4px 14px' }}>
             {shown.map((t, i) => (
@@ -363,16 +368,16 @@ const CdStepDone = ({ day, dayWord }) => {
           {done.length > shown.length && <button className="cd-tap" onClick={() => setAll(true)} style={cd_quiet({ marginTop: 6 })}>Show all {done.length}</button>}
         </div>
       ) : (
-        <CdSoftNote icon="🕊">Nothing was ticked off {dayWord}, and that is allowed. Rest counts. Thinking counts. Getting through it counts.</CdSoftNote>
+        <CdSoftNote icon="">Nothing was ticked off {dayWord}, and that is allowed. Rest counts. Thinking counts. Getting through it counts.</CdSoftNote>
       )}
       {due.length > 0 && (
         <div style={{ marginTop: 18 }}>
           <div style={{ fontSize: 13.5, color: C.text, marginBottom: 10 }}>
-            🌿 {kept.length === due.length ? `All ${cd_plural(due.length, 'habit', 'habits')} kept. Look at you.` : kept.length ? `${kept.length} of ${cd_plural(due.length, 'habit', 'habits')} kept` : 'No habits ticked, and tomorrow is a fresh row.'}
+            {kept.length === due.length ? `All ${cd_plural(due.length, 'habit', 'habits')} kept. Look at you.` : kept.length ? `${kept.length} of ${cd_plural(due.length, 'habit', 'habits')} kept` : 'No habits ticked, and tomorrow is a fresh row.'}
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {due.map(h => { const on = kept.includes(h); const col = h.color || C.rose; return (
-              <span key={h.id} style={{ padding: '6px 12px', borderRadius: 20, fontSize: 12.5, border: `0.5px solid ${on ? col : C.border}`, background: on ? `${col}22` : 'transparent', color: on ? C.text : C.textMuted, maxWidth: '100%', overflowWrap: 'anywhere' }}>{on ? '✓ ' : ''}{h.name}</span>
+              <span key={h.id} style={{ padding: '6px 12px', borderRadius: 20, fontSize: 12.5, border: `0.5px solid ${on ? col : C.border}`, background: on ? `${col}22` : 'transparent', color: on ? C.text : C.textMuted, maxWidth: '100%', overflowWrap: 'anywhere' }}>{on ? '✓ ' : ''}{noEmoji(h.name)}</span>
             ); })}
           </div>
         </div>
@@ -393,7 +398,7 @@ const CdStepLeft = ({ day, next, nextWord, ids, resolved, onAct, onUndo, onMoveR
   return (
     <div>
       <CdStepHead title="What is left" sub={rows.length ? 'Nothing here is a failure. Give each one a home, then put it down.' : null}/>
-      {!rows.length && <CdSoftNote icon="🌸">Nothing is left hanging. A clean slate tonight.</CdSoftNote>}
+      {!rows.length && <CdSoftNote icon="">Nothing is left hanging. A clean slate tonight.</CdSoftNote>}
       {shown.map(t => {
         const r = resolved[t.id];
         return (
@@ -411,11 +416,11 @@ const CdStepLeft = ({ day, next, nextWord, ids, resolved, onAct, onUndo, onMoveR
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
                 <button className="cd-tap" onClick={() => onAct(t, 'next', next)} style={cd_soft({ textTransform: 'none' })}>→ {nextWord.charAt(0).toUpperCase() + nextWord.slice(1)}</button>
                 <label className="cd-tap" style={cd_soft({ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 5 })}>
-                  📅 Pick a date
+                  Pick a date
                   <input type="date" aria-label={`Pick a date for ${t.text}`} onChange={e => { if (cd_isKey(e.target.value)) onAct(t, 'date', e.target.value); }}
                     style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}/>
                 </label>
-                <button className="cd-tap" onClick={() => onAct(t, 'letgo', null)} style={cd_soft({ background: 'transparent', color: C.textLight })}>🍃 Let it go</button>
+                <button className="cd-tap" onClick={() => onAct(t, 'letgo', null)} style={cd_soft({ background: 'transparent', color: C.textLight })}>Let it go</button>
                 <button className="cd-tap" onClick={() => onAct(t, 'done')} style={cd_soft({ background: 'transparent' })}>✓ Done after all</button>
               </div>
             )}
@@ -463,7 +468,7 @@ const CdStepFelt = ({ day, dayWord, mood, setMood, energy, setEnergy, sentence, 
         {CD_MOODS.map(m => { const on = mood === m.v; return (
           <button key={m.v} role="radio" aria-checked={on} aria-label={m.label} className="cd-tap" onClick={() => setMood(on ? null : m.v)}
             style={{ minHeight: 72, padding: '8px 2px', borderRadius: 18, cursor: 'pointer', fontFamily: 'inherit', border: `1.5px solid ${on ? m.tint : C.border}`, background: on ? `${m.tint}38` : C.card, boxShadow: on ? `0 6px 16px ${m.tint}50` : 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, minWidth: 0 }}>
-            <span style={{ fontSize: on ? 30 : 26, lineHeight: 1, transition: 'font-size .15s', filter: mood && !on ? 'grayscale(.6)' : 'none', opacity: mood && !on ? .6 : 1 }}>{m.face}</span>
+            <span style={{ height: 30, display: 'grid', placeItems: 'center' }}><CdMoodDot m={m} size={on ? 1.15 : 1} dim={!!mood && !on}/></span>
             <span style={{ fontSize: 11, color: on ? C.text : C.textLight }}>{m.label}</span>
           </button>
         ); })}
@@ -490,7 +495,7 @@ const CdStepFelt = ({ day, dayWord, mood, setMood, energy, setEnergy, sentence, 
           <div style={{ fontSize: 12, color: C.textLight, marginBottom: 8 }}>Need a way in?</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {CD_STARTERS.map(s => <button key={s} className="cd-tap" onClick={() => startWith(s)} style={cd_soft({ fontSize: 12.5, background: `${C.lavender}50`, color: C.text })}>{s.trim()}…</button>)}
-            <button className="cd-tap" onClick={offer} disabled={busy} title="Sends the titles of what you finished, and your mood, to Claude" style={cd_soft({ fontSize: 12.5, opacity: busy ? .6 : 1 })}>{busy ? 'Thinking…' : '✨ Offer me a line'}</button>
+            <button className="cd-tap" onClick={offer} disabled={busy} title="Sends the titles of what you finished, and your mood, to Claude" style={cd_soft({ fontSize: 12.5, opacity: busy ? .6 : 1 })}>{busy ? 'Thinking…' : '✦ Offer me a line'}</button>
           </div>
         </div>
       )}
@@ -516,7 +521,7 @@ const CdStepGratitude = ({ lines, hadWords, onChange }) => (
           onChange={e => onChange(i, e.target.value)} style={cd_field({ flex: 1, minHeight: 46 })}/>
       </div>
     ))}
-    <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4, lineHeight: 1.55 }}>🙏 Even on a hard day, one is enough.</div>
+    <div style={{ fontSize: 12, color: C.textMuted, marginTop: 4, lineHeight: 1.55 }}>Even on a hard day, one is enough.</div>
   </div>
 );
 
@@ -532,7 +537,7 @@ const CdStepTop3 = ({ next, nextWord, items, onChange, onPick }) => {
       <CdStepHead title={title} sub="Decide now, so the morning does not have to. They will be waiting in your Daily planner."/>
       {events.length > 0 && first && (
         <div style={{ fontSize: 12.5, color: C.textLight, padding: '9px 13px', borderRadius: 14, background: `${C.lavender}40`, marginBottom: 14, lineHeight: 1.5, overflowWrap: 'anywhere' }}>
-          🗓 {cd_plural(events.length, 'thing', 'things')} on the schedule{first.time ? `, starting with ${cd_clip(first.text, 50)} at ${cd_clock(first.time)}` : `, including ${cd_clip(first.text, 50)}`}.
+          {cd_plural(events.length, 'thing', 'things')} on the schedule{first.time ? `, starting with ${cd_clip(first.text, 50)} at ${cd_clock(first.time)}` : `, including ${cd_clip(first.text, 50)}`}.
         </div>
       )}
       {[0, 1, 2].map(i => (
@@ -560,7 +565,7 @@ const CdStepTop3 = ({ next, nextWord, items, onChange, onPick }) => {
 
 // ── The ending ─────────────────────────────────────────────────────────
 const CdEnding = ({ day, mood, sentence, streak, onDone }) => {
-  let moon = { idx: 0, emoji: '🌙', label: 'Tonight’s moon' };
+  let moon = { idx: 0, emoji: '☾', label: 'Tonight’s moon' };
   try { const m = getMoonForDate(new Date()); if (m && m.emoji) moon = m; } catch (e) {}
   const line = CD_MOON_LINES[moon.idx] || CD_MOON_LINES[0];
   return (
@@ -572,7 +577,7 @@ const CdEnding = ({ day, mood, sentence, streak, onDone }) => {
       <div style={{ fontSize: 14.5, lineHeight: 1.7, color: '#d9c2ec', maxWidth: 360 }}>{line}</div>
       {mood && CD_MOOD_LINES[mood] && <div style={{ fontSize: 13.5, lineHeight: 1.7, color: '#cdb3e3', maxWidth: 360, marginTop: 6 }}>{CD_MOOD_LINES[mood]}</div>}
       {sentence && <div style={{ fontFamily: "'DM Serif Display',serif", fontStyle: 'italic', fontSize: 16, lineHeight: 1.55, color: '#f6e6ff', maxWidth: 380, marginTop: 22, padding: '14px 18px', borderRadius: 18, background: 'rgba(255,255,255,.07)', border: '0.5px solid rgba(255,255,255,.14)', overflowWrap: 'anywhere' }}>“{sentence}”</div>}
-      {streak > 1 && <div style={{ fontSize: 12.5, color: '#b495d6', marginTop: 18 }}>🌙 {streak} nights in a row</div>}
+      {streak > 1 && <div style={{ fontSize: 12.5, color: '#b495d6', marginTop: 18 }}>☾ {streak} nights in a row</div>}
       {streak === 1 && <div style={{ fontSize: 12.5, color: '#b495d6', marginTop: 18 }}>Night one. A lovely place to start.</div>}
       <button className="cd-tap" onClick={onDone} style={{ marginTop: 28, minHeight: 46, padding: '0 34px', borderRadius: 24, border: '0.5px solid rgba(255,255,255,.3)', background: 'rgba(255,255,255,.14)', color: '#fff', fontFamily: 'inherit', fontSize: 14.5, cursor: 'pointer' }}>Done. Sleep well</button>
     </div>
@@ -755,7 +760,7 @@ const CdRitual = ({ day, onClose, startStep = 0 }) => {
             {step < 4 && <button className="cd-tap" onClick={() => go(step + 1)} style={cd_quiet({ minHeight: 44 })}>Skip</button>}
             {step < 4
               ? <button className="cd-tap" onClick={() => go(step + 1)} style={cd_primary()}>Next</button>
-              : <button className="cd-tap" onClick={finish} style={cd_primary()}>Close the day 🌙</button>}
+              : <button className="cd-tap" onClick={finish} style={cd_primary()}>Close the day ☾</button>}
           </div>
         </React.Fragment>
       )}
@@ -810,14 +815,14 @@ const CdCardBody = () => {
     const done = cd_doneOn(tasks, day).length, left = cd_leftOn(tasks, day).length;
     const streak = cd_streak(closes, day);
     const bits = [done ? `${cd_plural(done, 'thing', 'things')} finished` : '', left ? `${left} to put down` : '', streak ? `${cd_plural(streak, 'night', 'nights')} in a row so far` : ''].filter(Boolean);
-    let moon = '🌙'; try { moon = getMoonForDate(now).emoji || moon; } catch (e) {}
+    let moon = '☾'; try { moon = getMoonForDate(now).emoji || moon; } catch (e) {}
     body = (
       <Card style={{ position: 'relative', overflow: 'hidden', marginBottom: 16, background: C.gradNight, border: 'none', padding: isMobile ? '18px 16px' : '22px 24px' }}>
         <CdStars count={isMobile ? 6 : 9}/>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: isMobile ? 12 : 18, flexWrap: 'wrap' }}>
           <div className="cd-moon" aria-hidden="true" style={{ fontSize: isMobile ? 34 : 42, lineHeight: 1 }}>{moon}</div>
           <div style={{ flex: '1 1 200px', minWidth: 0 }}>
-            <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: isMobile ? 19 : 22, color: '#f6e6ff', lineHeight: 1.25 }}>Ready to close the day? 🌙</div>
+            <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: isMobile ? 19 : 22, color: '#f6e6ff', lineHeight: 1.25 }}>Ready to close the day? ☾</div>
             <div style={{ fontSize: 12.5, color: '#cdb3e3', marginTop: 5, lineHeight: 1.55 }}>
               {late ? `It is past midnight. Put ${cd_weekday(day)} to bed in a few gentle minutes.` : 'A few gentle minutes to put today down and set up tomorrow.'}
             </div>
@@ -825,7 +830,7 @@ const CdCardBody = () => {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <button className="cd-tap" onClick={() => setOpenDay(day)} style={{ minHeight: 44, padding: '0 24px', borderRadius: 22, border: '0.5px solid rgba(255,255,255,.3)', background: 'rgba(255,255,255,.16)', color: '#fff', fontFamily: 'inherit', fontSize: 14, fontWeight: 500, cursor: 'pointer' }}>{cd_draft(day) ? 'Pick it back up' : 'Begin'}</button>
-            <button className="cd-tap" onClick={() => { cd_write('nyla_closeday_skip', day); cd_emit('nyla-closeday-changed'); toast('No close tonight. Rest well 🌙', 'success', 2200); }}
+            <button className="cd-tap" onClick={() => { cd_write('nyla_closeday_skip', day); cd_emit('nyla-closeday-changed'); toast('No close tonight. Rest well ☾', 'success', 2200); }}
               style={{ minHeight: 44, padding: '0 12px', borderRadius: 22, border: 'none', background: 'transparent', color: '#b495d6', fontFamily: 'inherit', fontSize: 12.5, cursor: 'pointer' }}>Not tonight</button>
           </div>
         </div>
@@ -850,7 +855,7 @@ const CdTonight = ({ day, now, entry, onStart }) => {
   const tasks = cd_tasks();
   const done = cd_doneOn(tasks, day).length, left = cd_leftOn(tasks, day).length;
   const { due, kept } = cd_habits(day);
-  let moon = { emoji: '🌙', label: '' }; try { moon = getMoonForDate(now) || moon; } catch (e) {}
+  let moon = { emoji: '☾', label: '' }; try { moon = getMoonForDate(now) || moon; } catch (e) {}
   const early = !entry && !cd_isEvening(now);
   const m = entry && cd_mood(entry.mood), en = entry && cd_energy(entry.energy);
   const top3 = cd_top3Read(cd_shift(day, 1)).filter(x => x.text.trim());
@@ -863,19 +868,19 @@ const CdTonight = ({ day, now, entry, onStart }) => {
         {chip(`${moon.emoji} ${moon.label}`, 'moon')}
         {chip(done ? `✓ ${done} finished` : 'Nothing ticked yet', 'done')}
         {left > 0 && chip(`${left} still open`, 'left')}
-        {due.length > 0 && chip(`🌿 ${kept.length}/${due.length} habits`, 'habits')}
+        {due.length > 0 && chip(`${kept.length}/${due.length} habits`, 'habits')}
       </div>
       {entry ? (
         <div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', padding: '14px 16px', borderRadius: 16, background: C.card, border: `0.5px solid ${C.border}` }}>
-            {m && <div style={{ textAlign: 'center', flexShrink: 0 }}><div style={{ fontSize: 30, lineHeight: 1 }}>{m.face}</div><div style={{ fontSize: 10.5, color: C.textLight, marginTop: 4 }}>{m.label}</div></div>}
+            {m && <div style={{ textAlign: 'center', flexShrink: 0 }}><CdMoodDot m={m} size={1.3}/><div style={{ fontSize: 10.5, color: C.textLight, marginTop: 4 }}>{m.label}</div></div>}
             <div style={{ flex: '1 1 200px', minWidth: 0 }}>
               <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 17, color: C.text, lineHeight: 1.5, overflowWrap: 'anywhere', fontStyle: entry.sentence ? 'normal' : 'italic', opacity: entry.sentence ? 1 : .6 }}>{entry.sentence ? `“${entry.sentence}”` : 'Closed without a line. You can still add one.'}</div>
               <div style={{ fontSize: 12, color: C.textLight, marginTop: 6, lineHeight: 1.6 }}>
                 {[en && `${en.icon} ${en.label} energy`, entry.doneCount ? `${entry.doneCount} done` : '', entry.movedCount ? `${entry.movedCount} moved on` : ''].filter(Boolean).join(' · ')}
               </div>
-              {entry.gratitude.length > 0 && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 6, lineHeight: 1.6, overflowWrap: 'anywhere' }}>🙏 {entry.gratitude.join(' · ')}</div>}
-              {top3.length > 0 && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 4, lineHeight: 1.6, overflowWrap: 'anywhere' }}>✨ Next up: {top3.map(x => x.text.trim()).join(' · ')}</div>}
+              {entry.gratitude.length > 0 && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 6, lineHeight: 1.6, overflowWrap: 'anywhere' }}>{entry.gratitude.join(' · ')}</div>}
+              {top3.length > 0 && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 4, lineHeight: 1.6, overflowWrap: 'anywhere' }}>✦ Next up: {top3.map(x => x.text.trim()).join(' · ')}</div>}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
@@ -886,7 +891,7 @@ const CdTonight = ({ day, now, entry, onStart }) => {
         </div>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <button className="cd-tap" onClick={() => onStart(0)} style={cd_primary({ minHeight: 46, padding: '0 28px' })}>{cd_draft(day) ? 'Pick it back up 🌙' : 'Start tonight’s close 🌙'}</button>
+          <button className="cd-tap" onClick={() => onStart(0)} style={cd_primary({ minHeight: 46, padding: '0 28px' })}>{cd_draft(day) ? 'Pick it back up ☾' : 'Start tonight’s close ☾'}</button>
           <span style={{ flex: '1 1 180px', minWidth: 0, fontSize: 12.5, color: C.textLight, lineHeight: 1.55 }}>
             {early ? 'It is still early. You can close whenever the day feels finished.' : 'Five gentle steps, each one skippable. About three minutes.'}
           </span>
@@ -908,7 +913,7 @@ const CdStrip = ({ day, closes }) => {
   return (
     <Card>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-        <SectionHeading style={{ marginBottom: 0 }}>🌙 The last 8 weeks</SectionHeading>
+        <SectionHeading style={{ marginBottom: 0 }}>☾ The last 8 weeks</SectionHeading>
         <span style={{ fontSize: 11.5, color: C.textMuted }}>Tap a night to read it</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: isMobile ? 5 : 6 }}>
@@ -935,11 +940,11 @@ const CdStrip = ({ day, closes }) => {
       </div>
       {picked && (
         <div className="cd-step" style={{ marginTop: 14, padding: '12px 14px', borderRadius: 14, background: `${C.lavender}35`, border: `0.5px solid ${C.border}` }}>
-          <div style={{ fontSize: 11.5, color: C.textLight, marginBottom: 4 }}>{cd_longDate(picked)}{pm ? ` · ${pm.face} ${pm.label}` : ''}</div>
+          <div style={{ fontSize: 11.5, color: C.textLight, marginBottom: 4 }}>{cd_longDate(picked)}{pm ? ` · ${pm.label}` : ''}</div>
           {pick
             ? <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 15.5, color: C.text, lineHeight: 1.5, overflowWrap: 'anywhere', fontStyle: pick.sentence ? 'normal' : 'italic', opacity: pick.sentence ? 1 : .6 }}>{pick.sentence || 'Closed without a line.'}</div>
             : <div style={{ fontSize: 13, color: C.textLight, lineHeight: 1.55 }}>{picked === day ? 'Tonight is still open.' : 'No close this night. Some nights are just for sleeping.'}</div>}
-          {pick && pick.gratitude.length > 0 && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 6, lineHeight: 1.6, overflowWrap: 'anywhere' }}>🙏 {pick.gratitude.join(' · ')}</div>}
+          {pick && pick.gratitude.length > 0 && <div style={{ fontSize: 12.5, color: C.textLight, marginTop: 6, lineHeight: 1.6, overflowWrap: 'anywhere' }}>{pick.gratitude.join(' · ')}</div>}
         </div>
       )}
     </Card>
@@ -972,7 +977,7 @@ const CdJournalRow = ({ e, last }) => {
           <div>
             <div style={{ fontFamily: "'DM Serif Display',serif", fontSize: 16, color: C.text, lineHeight: 1.5, overflowWrap: 'anywhere', fontStyle: e.sentence ? 'normal' : 'italic', opacity: e.sentence ? 1 : .55 }}>{e.sentence || 'A quiet night, no line.'}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
-              <span style={{ fontSize: 11.5, color: C.textMuted, overflowWrap: 'anywhere', minWidth: 0 }}>{[m && `${m.face} ${m.label}`, e.gratitude.length ? `🙏 ${e.gratitude.join(' · ')}` : ''].filter(Boolean).join('  ·  ')}</span>
+              <span style={{ fontSize: 11.5, color: C.textMuted, overflowWrap: 'anywhere', minWidth: 0 }}>{[m && m.label, e.gratitude.length ? `${e.gratitude.join(' · ')}` : ''].filter(Boolean).join('  ·  ')}</span>
               <button className="cd-tap" onClick={() => { setText(e.sentence); setEditing(true); }} aria-label={`${e.sentence ? 'Edit' : 'Add'} the line for ${cd_longDate(e.day)}`} style={cd_quiet({ fontSize: 12, color: C.rose, marginLeft: 'auto' })}>{e.sentence ? 'Edit' : 'Add a line'}</button>
             </div>
           </div>
@@ -999,15 +1004,15 @@ const CdJournal = ({ entries, onStart }) => {
     } catch (e) { toast('The PDF could not be made just now. Try again in a moment.', 'error', 3500); }
   };
   if (!entries.length) {
-    return <EmptyState icon="🌙" title="Your line-a-day journal starts tonight" text="Each night you close the day, one sentence lands here. A year from now you can read the whole year in a few minutes."
+    return <EmptyState icon="☾" title="Your line-a-day journal starts tonight" text="Each night you close the day, one sentence lands here. A year from now you can read the whole year in a few minutes."
       action={<button className="cd-tap" onClick={() => onStart(0)} style={cd_primary()}>Write the first line</button>}/>;
   }
   return (
     <Card>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-        <SectionHeading style={{ marginBottom: 0 }}>📖 A line a day</SectionHeading>
+        <SectionHeading style={{ marginBottom: 0 }}>A line a day</SectionHeading>
         <span style={{ flex: 1 }}/>
-        <button className="cd-tap" onClick={pdf} style={cd_soft()}>⬇ Download PDF</button>
+        <button className="cd-tap" onClick={pdf} style={cd_soft()}>↓ Download PDF</button>
       </div>
       {months.length > 1 && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
@@ -1049,7 +1054,7 @@ const CdPageBody = () => {
         {entries.length > 0 && (
           <Card>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 14 }}>
-              <span aria-hidden="true" style={{ fontSize: 24 }}>{streak > 1 ? '🔥' : '🌙'}</span>
+              <span aria-hidden="true" style={{ fontSize: 24 }}>{streak > 1 ? '' : '☾'}</span>
               <div style={cd_serif(streak > 1 ? 22 : 17, { flex: '1 1 200px', minWidth: 0 })}>{streakLine}</div>
             </div>
             <div style={{ display: 'flex', gap: isMobile ? 8 : 12 }}>
@@ -1061,7 +1066,7 @@ const CdPageBody = () => {
         )}
         {before.length > 0 && (
           <Card style={{ background: `${C.pinkLight}` }}>
-            <SectionHeading>🕰 This night, before</SectionHeading>
+            <SectionHeading>This night, before</SectionHeading>
             {before.map((b, i) => { const m = cd_mood(b.mood); return (
               <div key={b.day} style={{ padding: '10px 0', borderTop: i ? `0.5px solid ${C.border}` : 'none' }}>
                 <div style={{ fontSize: 11.5, color: C.textLight, marginBottom: 3 }}>{b.label} · {cd_date(b.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}{m ? ` · ${m.face}` : ''}</div>

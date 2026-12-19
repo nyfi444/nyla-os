@@ -167,7 +167,7 @@ const LookFolderArt = ({ coverRef, look, size = 100 }) => (
 const LookFolders = () => {
   const look = useLook();
   const isMobile = useIsMobile();
-  const { folders } = look.prefs;
+  const folders = look.prefs.folders.filter(f => !f.nav || navShown(f.nav));
   const folderIds = look.ids('folder');
   if (!folders.length) return null;
   const open = f => { if (f.url) window.open(f.url, '_blank', 'noopener'); else if (f.nav) look_go(f.nav, f.sub || undefined); };

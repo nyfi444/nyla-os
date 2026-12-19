@@ -107,7 +107,7 @@ const BookCover = ({ book, width=120 }) => {
 const useBooks = () => {
   const [books, setBooks] = useState(()=>JSON.parse(localStorage.getItem(BOOKS_KEY)||'[]'));
   const save = list => { setBooks(list); localStorage.setItem(BOOKS_KEY, JSON.stringify(list)); };
-  const add = data => { save([{ id:Date.now(), created:new Date().toISOString(), updated:new Date().toISOString(), ...(data.status==='finished'?{finishedDate:toDateKey()}:{}), ...data }, ...books]); toast('Book added 📚','success',1300); };
+  const add = data => { save([{ id:Date.now(), created:new Date().toISOString(), updated:new Date().toISOString(), ...(data.status==='finished'?{finishedDate:toDateKey()}:{}), ...data }, ...books]); toast('Book added ','success',1300); };
   const update = (id, fields) => save(books.map(b=>{ if (b.id!==id) return b; const next = { ...b, ...fields, updated:new Date().toISOString() };
     if (fields.status==='finished' && b.status!=='finished') { next.finishedDate = toDateKey(); if (next.pages) next.currentPage = next.pages; }
     if (fields.status==='reading' && !b.startedDate) next.startedDate = toDateKey();
@@ -132,7 +132,7 @@ const BookLibrary = () => {
       <div style={{ display:'flex', gap:6, marginBottom:18, flexWrap:'wrap' }}>
         {['all',...BOOK_STATUSES.map(s=>s.key)].map(k=><Pill key={k} active={filter===k} onClick={()=>setFilter(k)}>{k==='all'?`All (${books.length})`:`${BOOK_STATUSES.find(s=>s.key===k).label} (${books.filter(b=>b.status===k).length})`}</Pill>)}
       </div>
-      {filtered.length===0 && <EmptyState icon="📚" title={books.length?'Nothing matches':'Your shelf is empty'} text="Add books you're reading, finished, or want to read." action={<button onClick={()=>setForm({})} style={{ padding:'8px 18px', borderRadius:20, background:C.rose, color:'#fff', border:'none', cursor:'pointer' }}>Add a book</button>}/>}
+      {filtered.length===0 && <EmptyState icon="" title={books.length?'Nothing matches':'Your shelf is empty'} text="Add books you're reading, finished, or want to read." action={<button onClick={()=>setForm({})} style={{ padding:'8px 18px', borderRadius:20, background:C.rose, color:'#fff', border:'none', cursor:'pointer' }}>Add a book</button>}/>}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(150px, 1fr))', gap:'26px 18px' }}>
         {filtered.map(b=>{ const st = BOOK_STATUSES.find(s=>s.key===b.status)||BOOK_STATUSES[0]; const pct = b.pages ? Math.min(100, Math.round((b.currentPage||0)/b.pages*100)) : null; return (
           <div key={b.id} className="book-tile" onClick={()=>setDetailId(b.id)} style={{ cursor:'pointer' }}>
@@ -176,7 +176,7 @@ const BooksOverview = () => {
           <div>
             <div style={{ fontSize:10.5, letterSpacing:1, textTransform:'uppercase', color:C.textMuted }}>{year} reading goal</div>
             <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:30, color:C.rose, lineHeight:1.1 }}>{finished.length} <span style={{ fontSize:17, color:C.textLight }}>of</span> <input inputMode="numeric" value={goal} onChange={e=>{ const v=parseInt(e.target.value.replace(/[^0-9]/g,''))||0; setGoal(v); localStorage.setItem(`nylaos_reading_goal_${year}`, String(v)); }} style={{ width:52, border:'none', borderBottom:`1px dashed ${C.border}`, background:'transparent', fontFamily:"'DM Serif Display',serif", fontSize:26, color:C.rose, textAlign:'center' }}/></div>
-            <div style={{ fontSize:12, color:C.textLight }}>{finished.length>=expected ? 'Right on track ✨' : `${expected-finished.length} behind pace`} · {pagesRead.toLocaleString()} pages</div>
+            <div style={{ fontSize:12, color:C.textLight }}>{finished.length>=expected ? 'Right on track ✦' : `${expected-finished.length} behind pace`} · {pagesRead.toLocaleString()} pages</div>
           </div>
         </Card>
         <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:12 }}>

@@ -63,7 +63,7 @@
   }
   function speed(A, body, when) { var t = ms(when), h = DAY / 8; return norm180(lon(A, body, t + h) - lon(A, body, t - h)) / 0.25; }
   function moonPhase(A, when) { return A.MoonPhase(A.MakeTime(new Date(ms(when)))); }
-  var PHASES = [[12, 'New Moon', '🌑'], [80, 'Waxing Crescent', '🌒'], [100, 'First Quarter', '🌓'], [168, 'Waxing Gibbous', '🌔'], [192, 'Full Moon', '🌕'], [260, 'Waning Gibbous', '🌖'], [280, 'Last Quarter', '🌗'], [336, 'Waning Crescent', '🌘'], [361, 'Dark Moon', '🌑']];
+  var PHASES = [[12, 'New Moon', '●'], [80, 'Waxing Crescent', '◔'], [100, 'First Quarter', '◑'], [168, 'Waxing Gibbous', '◕'], [192, 'Full Moon', '○'], [260, 'Waning Gibbous', '◕'], [280, 'Last Quarter', '◐'], [336, 'Waning Crescent', '◔'], [361, 'Dark Moon', '●']];
   function phaseInfo(angle) { for (var i = 0; i < PHASES.length; i++) if (angle < PHASES[i][0]) return { name: PHASES[i][1], emoji: PHASES[i][2], angle: round1(angle), illumination: Math.round((1 - Math.cos(angle * Math.PI / 180)) / 2 * 100), waxing: angle < 180 }; }
 
   // ── Words ────────────────────────────────────────────────────────────
@@ -322,9 +322,9 @@
   function eclipses(A, start, days, P) {
     P = P || PROFILE; var t0 = ms(start), t1 = t0 + days * DAY, out = [], g = 0;
     var le = A.SearchLunarEclipse(A.MakeTime(new Date(t0)));
-    while (le && le.peak.date.getTime() <= t1 && g++ < 20) { var t = le.peak.date.getTime(), l = lon(A, 'Moon', t); out.push({ at: t, of: 'lunar', type: le.kind, lon: l, sign: signName(l), house: houseOf(l, P.cusps), emoji: '🌖' }); le = A.NextLunarEclipse(le.peak); }
+    while (le && le.peak.date.getTime() <= t1 && g++ < 20) { var t = le.peak.date.getTime(), l = lon(A, 'Moon', t); out.push({ at: t, of: 'lunar', type: le.kind, lon: l, sign: signName(l), house: houseOf(l, P.cusps), emoji: '◕' }); le = A.NextLunarEclipse(le.peak); }
     var se = A.SearchGlobalSolarEclipse(A.MakeTime(new Date(t0))); g = 0;
-    while (se && se.peak.date.getTime() <= t1 && g++ < 20) { var t2 = se.peak.date.getTime(), l2 = lon(A, 'Sun', t2); out.push({ at: t2, of: 'solar', type: se.kind, lon: l2, sign: signName(l2), house: houseOf(l2, P.cusps), emoji: '🌒' }); se = A.NextGlobalSolarEclipse(se.peak); }
+    while (se && se.peak.date.getTime() <= t1 && g++ < 20) { var t2 = se.peak.date.getTime(), l2 = lon(A, 'Sun', t2); out.push({ at: t2, of: 'solar', type: se.kind, lon: l2, sign: signName(l2), house: houseOf(l2, P.cusps), emoji: '◔' }); se = A.NextGlobalSolarEclipse(se.peak); }
     return out.sort(function (a, b) { return a.at - b.at; });
   }
   function lunations(A, start, days, P) {
@@ -359,7 +359,7 @@
       if (r.end != null && r.end <= t1) out.push({ at: r.end, kind: 'direct', emoji: '→', title: r.planet + ' turns direct', text: 'Forward motion returns for ' + PLANET_MOVE[r.planet] + '. Give it a few days before big moves.', money: r.planet === 'Mercury' || r.planet === 'Venus' });
     });
     eclipses(A, t0, days, P).forEach(function (e) { out.push({ at: e.at, kind: 'eclipse', emoji: e.emoji, title: (e.type.charAt(0).toUpperCase() + e.type.slice(1)) + ' ' + e.of + ' eclipse in ' + e.sign, text: 'Lands in your ' + ordinal(e.house) + ' house (' + HOUSE_NAME[e.house] + '): ' + HOUSE_THEME[e.house] + '. Avoid signing or launching within a day of it; let news settle.', money: true }); });
-    lunations(A, t0, days, P).forEach(function (l) { out.push({ at: l.at, kind: l.kind, emoji: l.kind === 'new' ? '🌑' : '🌕', title: (l.kind === 'new' ? 'New Moon' : 'Full Moon') + ' in ' + l.sign, text: (l.kind === 'new' ? 'Set money intentions for ' : 'Harvest and review ') + HOUSE_THEME[l.house] + ' (your ' + ordinal(l.house) + ' house).', money: l.money }); });
+    lunations(A, t0, days, P).forEach(function (l) { out.push({ at: l.at, kind: l.kind, emoji: l.kind === 'new' ? '●' : '○', title: (l.kind === 'new' ? 'New Moon' : 'Full Moon') + ' in ' + l.sign, text: (l.kind === 'new' ? 'Set money intentions for ' : 'Harvest and review ') + HOUSE_THEME[l.house] + ' (your ' + ordinal(l.house) + ' house).', money: l.money }); });
     ['Sun', 'Venus', 'Mars', 'Jupiter', 'Saturn'].forEach(function (b) {
       houseChanges(A, P, b, t0, t1).forEach(function (c) {
         if (!c.money && b !== 'Jupiter' && b !== 'Saturn') return;
@@ -402,11 +402,11 @@
 
   // ── Scoring days for money moves ─────────────────────────────────────
   var PURPOSES = [
-    { key: 'launch', label: 'Launch or announce', emoji: '🚀', hint: 'a new offer, a campaign, a price change' },
-    { key: 'ask', label: 'Sell and ask', emoji: '💬', hint: 'sales calls, pitches, asking for money, invoices' },
-    { key: 'sign', label: 'Sign a deal', emoji: '🖋️', hint: 'contracts, partnerships, agreements' },
-    { key: 'spend', label: 'Spend or invest', emoji: '🛒', hint: 'big purchases, hiring, new tools' },
-    { key: 'review', label: 'Books and cuts', emoji: '📒', hint: 'budget, cancel what drains, collect, taxes' }
+    { key: 'launch', label: 'Launch or announce', emoji: '', hint: 'a new offer, a campaign, a price change' },
+    { key: 'ask', label: 'Sell and ask', emoji: '', hint: 'sales calls, pitches, asking for money, invoices' },
+    { key: 'sign', label: 'Sign a deal', emoji: '', hint: 'contracts, partnerships, agreements' },
+    { key: 'spend', label: 'Spend or invest', emoji: '', hint: 'big purchases, hiring, new tools' },
+    { key: 'review', label: 'Books and cuts', emoji: '', hint: 'budget, cancel what drains, collect, taxes' }
   ];
   var PHASE_PTS = {
     launch: { 'new': 1.5, wax1: 2, wax2: 1.5, full: 0, wane1: -1, wane2: -1.5, dark: -2 },
@@ -507,15 +507,15 @@
   }
 
   var RULES = [
-    { emoji: '🌙', title: 'The Moon’s phase', text: 'A growing Moon lifts launches, deals and asks; a waning Moon lifts the books, cutting costs and collecting. The dark Moon before a new one is for planning, not starting.' },
+    { emoji: '☾', title: 'The Moon’s phase', text: 'A growing Moon lifts launches, deals and asks; a waning Moon lifts the books, cutting costs and collecting. The dark Moon before a new one is for planning, not starting.' },
     { emoji: '♉︎', title: 'The Moon’s sign', text: 'Earth signs (Taurus, Virgo, Capricorn) lift money, deals and anything meant to last. Fire lifts launches; air lifts selling and talking.' },
-    { emoji: '⏸', title: 'Void-of-course Moon', text: 'From the Moon’s last major aspect until it changes sign. Things started then tend to go nowhere, so it counts against signing and launching during 9 to 5.' },
+    { emoji: '❚❚', title: 'Void-of-course Moon', text: 'From the Moon’s last major aspect until it changes sign. Things started then tend to go nowhere, so it counts against signing and launching during 9 to 5.' },
     { emoji: '↺', title: 'Retrogrades', text: 'Mercury retrograde counts hard against signing and launching, and lifts reviewing. Venus retrograde counts against big spending and price changes.' },
-    { emoji: '🍀', title: 'Venus and Jupiter', text: 'A conjunction, sextile or trine to your Sun, Moon, Venus, Jupiter, Midheaven, Part of Fortune or your 2nd or 8th house cusp lifts asks, launches and deals.' },
-    { emoji: '🪐', title: 'Saturn, Mars and Pluto', text: 'Hard angles to those same points count against spending, launching and signing.' },
-    { emoji: '🌒', title: 'Eclipses', text: 'Within a day of an eclipse counts against signing and launching.' },
+    { emoji: '', title: 'Venus and Jupiter', text: 'A conjunction, sextile or trine to your Sun, Moon, Venus, Jupiter, Midheaven, Part of Fortune or your 2nd or 8th house cusp lifts asks, launches and deals.' },
+    { emoji: '', title: 'Saturn, Mars and Pluto', text: 'Hard angles to those same points count against spending, launching and signing.' },
+    { emoji: '◔', title: 'Eclipses', text: 'Within a day of an eclipse counts against signing and launching.' },
     { emoji: '8', title: 'Your personal day', text: 'Numerology: an 8 day is a money day (ask, sign), a 1 day starts things, a 4 day is for the books, a 9 day clears out.' },
-    { emoji: '📅', title: 'Weekday rulers', text: 'Thursday is Jupiter’s day, Friday is Venus’s, Wednesday is Mercury’s, Saturday is Saturn’s.' }
+    { emoji: '', title: 'Weekday rulers', text: 'Thursday is Jupiter’s day, Friday is Venus’s, Wednesday is Mercury’s, Saturday is Saturn’s.' }
   ];
 
   // ── Business charts ──────────────────────────────────────────────────

@@ -89,7 +89,7 @@ const SyncButton = () => {
                 style={{width:'100%',padding:'10px',borderRadius:9,background:C.rose,color:'#fff',
                   border:'none',cursor:'pointer',fontSize:13,fontWeight:500}}>Sign in with Google</button>
               {!FB_CONFIG.apiKey&&<div style={{fontSize:11,color:'#e57373',marginTop:10,lineHeight:1.5}}>
-                ⚠ Firebase config not filled in yet.
+                Firebase config not filled in yet.
               </div>}
             </>
           )}
@@ -103,15 +103,15 @@ const SyncButton = () => {
 const searchIndex = () => {
   const L = k => { try { return JSON.parse(localStorage.getItem(k)||'[]'); } catch(e) { return []; } };
   const out = [];
-  NAV.forEach(n => { out.push({ kind:'Section', icon:'↗', title:n.label, go:()=>window._navigateTo(n.id) });
+  NAV.filter(n => navShown(n.id)).forEach(n => { out.push({ kind:'Section', icon:'↗', title:n.label, go:()=>window._navigateTo(n.id) });
     n.sub.filter(x=>x!=='Recently Deleted').forEach(sub => out.push({ kind:'Section', icon:'↗', title:`${n.label} › ${sub}`, go:()=>window._navigateTo(n.id, sub) })); });
   L('nylaos_tasks').filter(t=>t.source!=='calendar').forEach(t => out.push({ kind:'Task', icon:t.done?'✓':'○', title:t.text, sub:[t.calendarDate&&prettyDue(t.calendarDate)?.label, t.done&&'done', t.notes].filter(Boolean).join(' · '), body:t.notes, go:()=>window._navigateTo('tasks', t.done?'Completed':t.calendarDate&&t.calendarDate<=toDateKey()?'Today':t.calendarDate?'Upcoming':'All Tasks') }));
-  L('nylaos_events').forEach(e => out.push({ kind:'Event', icon:'📅', title:e.text, sub:[e.date, e.time&&fmtTime(e.time), e.location].filter(Boolean).join(' · '), go:()=>{ window._calendarFocus = e.date; window._navigateTo('calendar','Monthly'); } }));
-  L('nylaos_tasks').filter(t=>t.source==='calendar').forEach(e => out.push({ kind:'Event', icon:'📅', title:e.text, sub:e.calendarDate, go:()=>{ window._calendarFocus = e.calendarDate; window._navigateTo('calendar','Monthly'); } }));
-  L('nylaos_goals').forEach(g => out.push({ kind:'Goal', icon:'🎯', title:g.title, sub:`${g.progress||0}%${g.venture?` · ${g.venture}`:''}`, body:g.description, go:()=>window._navigateTo('goals', g.periodType==='quarterly'?'Quarterly':g.periodType==='monthly'?'Monthly':'Yearly') }));
-  L('nylaos_ideas').forEach(i => out.push({ kind:'Idea', icon:'💡', title:i.title||i.text||'Idea', body:_htmlToText(i.content||i.description||''), go:()=>{ localStorage.setItem('nylaos_idea_open_request', String(i.id)); window._navigateTo('ideas'); } }));
-  L('nylaos_nb_pages').forEach(pg => out.push({ kind:'Note', icon:'📝', title:pg.name||'Untitled page', body:_htmlToText(pg.content||''), go:()=>{ localStorage.setItem('nylaos_nb_open_request', String(pg.id)); window._navigateTo('notebook'); } }));
-  L('nylaos_shopping_list').forEach(i => out.push({ kind:'Shopping', icon:'🛒', title:i.text, go:()=>window._navigateTo('lists','Shopping List') }));
+  L('nylaos_events').forEach(e => out.push({ kind:'Event', icon:'', title:e.text, sub:[e.date, e.time&&fmtTime(e.time), e.location].filter(Boolean).join(' · '), go:()=>{ window._calendarFocus = e.date; window._navigateTo('calendar','Monthly'); } }));
+  L('nylaos_tasks').filter(t=>t.source==='calendar').forEach(e => out.push({ kind:'Event', icon:'', title:e.text, sub:e.calendarDate, go:()=>{ window._calendarFocus = e.calendarDate; window._navigateTo('calendar','Monthly'); } }));
+  L('nylaos_goals').forEach(g => out.push({ kind:'Goal', icon:'', title:g.title, sub:`${g.progress||0}%${g.venture?` · ${g.venture}`:''}`, body:g.description, go:()=>window._navigateTo('goals', g.periodType==='quarterly'?'Quarterly':g.periodType==='monthly'?'Monthly':'Yearly') }));
+  L('nylaos_ideas').forEach(i => out.push({ kind:'Idea', icon:'', title:i.title||i.text||'Idea', body:_htmlToText(i.content||i.description||''), go:()=>{ localStorage.setItem('nylaos_idea_open_request', String(i.id)); window._navigateTo('ideas'); } }));
+  L('nylaos_nb_pages').forEach(pg => out.push({ kind:'Note', icon:'', title:pg.name||'Untitled page', body:_htmlToText(pg.content||''), go:()=>{ localStorage.setItem('nylaos_nb_open_request', String(pg.id)); window._navigateTo('notebook'); } }));
+  L('nylaos_shopping_list').forEach(i => out.push({ kind:'Shopping', icon:'', title:i.text, go:()=>window._navigateTo('lists','Shopping List') }));
   return out;
 };
 
@@ -179,9 +179,9 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
       const ap=JSON.parse(localStorage.getItem('nylaos_appearance')||'{}');
       ap.darkMode=!ap.darkMode;
       localStorage.setItem('nylaos_appearance',JSON.stringify(ap));
-      toast(ap.darkMode?'Dark mode on 🌙':'Light mode on ☀️','info',1800);
+      toast(ap.darkMode?'Dark mode on ☾':'Light mode on ☼','info',1800);
       setTimeout(()=>location.reload(),400);
-    }} title={_dk?'Light mode':'Dark mode'} aria-label={_dk?'Light mode':'Dark mode'} style={iconBtn}>{_dk?'☀️':'🌙'}</button>
+    }} title={_dk?'Light mode':'Dark mode'} aria-label={_dk?'Light mode':'Dark mode'} style={iconBtn}>{_dk?'☼':'☾'}</button>
   );
   const bar = {
     flexShrink:0, zIndex:20, transition:'background .2s, border-color .2s',
@@ -232,7 +232,13 @@ const TopBar = ({ activeNav, activeSub, scrolled }) => {
 // (inside School, js/university.jsx) are back as of Nov 30, 2026.
 // Nov 30, 2026: Coach leads the sidebar (js/coach-*.jsx). People came back as People & Network, and
 // Social Media came back inside Content Studio, alongside six new hubs (see js/hubs-core.js).
-const NAV_GROUPS = [['coach'], ['home','plan','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['people','radar','studio','money','brand'], ['school','learning'], ['wellness','period','cosmic'], ['agents','dev']];
+// Dec 19, 2026: Nyla hid Brand Vault, Content Studio, People & Network, School and
+// Learning Library ("items im not really using"). Their data and components stay;
+// take an id out of NAV_HIDDEN to bring a page back.
+const NAV_HIDDEN = ['brand','studio','people','school','learning'];
+const navShown = id => !NAV_HIDDEN.includes(id);
+const NAV_GROUPS = [['coach'], ['home','plan','calendar','tasks','lists'], ['notebook','vault','ideas','goals'], ['people','radar','studio','money','brand'], ['school','learning'], ['wellness','period','cosmic'], ['agents','dev']]
+  .map(g => g.filter(navShown)).filter(g => g.length);
 
 // Little counts beside sub-pages, so you can see what's waiting without clicking.
 const navBadge = (navId, sub) => {

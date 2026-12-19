@@ -1228,11 +1228,11 @@ const C = {
 
 /* ── Task Tag Colors ────────────────────────────────────────────── */
 const TAG_COLORS = {
-  school:   { bg:'#4285f4', label:'🎓 School',   light:'#4285f420' },
-  business: { bg:'#34a853', label:'💼 Business',  light:'#34a85320' },
+  school:   { bg:'#4285f4', label:'School',   light:'#4285f420' },
+  business: { bg:'#34a853', label:'Business',  light:'#34a85320' },
   personal: { bg:'#c4607a', label:'✦ Personal',   light:'#c4607a20' },
-  health:   { bg:'#ea4335', label:'💪 Health',     light:'#ea433520' },
-  creative: { bg:'#9080d8', label:'🎨 Creative',   light:'#9080d820' },
+  health:   { bg:'#ea4335', label:'Health',     light:'#ea433520' },
+  creative: { bg:'#9080d8', label:'Creative',   light:'#9080d820' },
 };
 
 /* ── Nav ────────────────────────────────────────────────────────── */
@@ -1271,7 +1271,7 @@ const MONTHS  = ['January','February','March','April','May','June','July','Augus
 const MONTHS3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS    = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DAYS3   = ['S','M','T','W','T','F','S'];
-const moonEmoji = ['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+const moonEmoji = ['●','◔','◑','◕','○','◕','◐','◔'];
 const moonLabel = ['New Moon','Waxing Crescent','First Quarter','Waxing Gibbous','Full Moon','Waning Gibbous','Last Quarter','Waning Crescent'];
 const KNOWN_NEW_MOON = new Date(2025, 0, 29); // Jan 29 2025
 
@@ -1281,6 +1281,9 @@ const GRADE_POINTS = {
 };
 
 /* ── Utilities ──────────────────────────────────────────────────── */
+// No emoji anywhere in the app (Dec 19 2026). Her own saved names (habits made from the
+// old defaults, an emoji then "Water") are shown without them; the saved data is untouched.
+const noEmoji = s => String(s==null?'':s).replace(/(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}]\uFE0F?(?:\u200D[\p{Extended_Pictographic}]\uFE0F?)*)/gu,'').replace(/\uFE0F/g,'').replace(/\s{2,}/g,' ').trim();
 const fmtDateKey = d => {
   const dt = new Date(d);
   return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
@@ -1410,19 +1413,19 @@ const printAsPdf = (title, content, meta='', eyebrow='nyla os') =>
 const ExportMenu = ({ title, content, meta='', csvData=null, onSaveToNotebook=null }) => {
   const [open, setOpen] = useState(false);
   const items = [
-    ['📄 Download TXT',      () => downloadAsTxt(title, content)],
-    ['📝 Download Markdown', () => downloadAsMarkdown(title, content)],
-    ['📃 Download DOCX',     () => downloadAsDocx(title, content)],
-    ...(csvData ? [['📊 Download CSV', () => downloadAsCsv(title, csvData)]] : []),
-    ['📄 Download PDF',       () => printAsPdf(title, content, meta)],
-    ['📝 Save to Google Docs', () => window._exportSingleToGoogleDoc(title, content)],
-    ...(onSaveToNotebook ? [['📓 Save to Notebook', onSaveToNotebook]] : []),
-    ['🔗 Copy link',          () => { navigator.clipboard.writeText(window.location.href); if(typeof toast==='function') toast('Link copied','success',1500); }],
+    ['Download TXT',      () => downloadAsTxt(title, content)],
+    ['Download Markdown', () => downloadAsMarkdown(title, content)],
+    ['Download DOCX',     () => downloadAsDocx(title, content)],
+    ...(csvData ? [['Download CSV', () => downloadAsCsv(title, csvData)]] : []),
+    ['Download PDF',       () => printAsPdf(title, content, meta)],
+    ['Save to Google Docs', () => window._exportSingleToGoogleDoc(title, content)],
+    ...(onSaveToNotebook ? [['Save to Notebook', onSaveToNotebook]] : []),
+    ['↗ Copy link',          () => { navigator.clipboard.writeText(window.location.href); if(typeof toast==='function') toast('Link copied','success',1500); }],
   ];
   return (
     <div style={{position:'relative'}} onClick={e=>e.stopPropagation()}>
       <button onClick={()=>setOpen(o=>!o)} title="Export"
-        style={{padding:'4px 10px',borderRadius:8,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:10.5,cursor:'pointer'}}>⬇ Export</button>
+        style={{padding:'4px 10px',borderRadius:8,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:10.5,cursor:'pointer'}}>↓ Export</button>
       {open && (
         <div style={{position:'absolute',top:'110%',right:0,zIndex:200,background:C.card,border:`0.5px solid ${C.border}`,
           borderRadius:12,boxShadow:'0 6px 24px rgba(0,0,0,0.15)',padding:6,minWidth:190,display:'flex',flexDirection:'column',gap:1}}>
@@ -1863,7 +1866,7 @@ const HomeOverview = () => {
             {(() => { // what's next on today's calendar
               const n = new Date(); const nowKey = `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
               const next = events.find(e => !e.done && schedHM(e.time) && schedKey(e.time) >= nowKey);
-              return next ? <span className="glass-chip" onClick={()=>go('calendar','Daily')} style={{ cursor:'pointer' }}>⏰ Next: {next.text} · {schedTime(next.time)}</span> : null;
+              return next ? <span className="glass-chip" onClick={()=>go('calendar','Daily')} style={{ cursor:'pointer' }}>Next: {next.text} · {schedTime(next.time)}</span> : null;
             })()}
           </div>
         </div>
@@ -1885,7 +1888,7 @@ const HomeOverview = () => {
               <div style={{ width:43, height:43, borderRadius:'50%', background:C.card, display:'grid', placeItems:'center', fontSize:12, fontWeight:600, color:C.rose }}>{taskPct}%</div>
             </div>
             <div style={{ fontSize:13, color:C.textLight, lineHeight:1.5 }}>
-              {taskTotal===0 ? 'Your slate is clear — today is yours to design.' : taskPct===100 ? 'Everything due today is done. ✨' : `${dueNow.length} left${dueNow.some(t=>t.calendarDate<today)?' (some carried over)':''}`}
+              {taskTotal===0 ? 'Your slate is clear — today is yours to design.' : taskPct===100 ? 'Everything due today is done. ✦' : `${dueNow.length} left${dueNow.some(t=>t.calendarDate<today)?' (some carried over)':''}`}
             </div>
           </div>
           <div style={{ display:'flex', gap:8, marginBottom:12, padding:'4px 4px 4px 12px', borderRadius:14, background:C.pinkLight, border:`0.5px solid ${C.border}` }}>
@@ -1902,7 +1905,7 @@ const HomeOverview = () => {
                   <Checkbox size={18} checked={t.done} onChange={()=>toggleTask(t.id)}/>
                   <span style={{ flex:1, fontSize:13.5, color:t.done?C.textMuted:C.text, textDecoration:t.done?'line-through':'none', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{t.text}</span>
                   {due && due.tone==='overdue' && !t.done && <span style={{ fontSize:10, color:'#d05a5a' }}>{due.label}</span>}
-                  {t.venture && <span style={{ fontSize:10, color:C.textMuted }}>💼</span>}
+                  {t.venture && <span style={{ fontSize:10, color:C.textMuted }}></span>}
                 </div>
               );
             })}
@@ -1912,7 +1915,7 @@ const HomeOverview = () => {
                 {anytime.map(t=>(
                   <div key={t.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'6px 4px' }}>
                     <span style={{ flex:1, fontSize:13, color:C.textLight }}>{t.text}</span>
-                    <button onClick={()=>saveTasks(tasks.map(x=>x.id===t.id?{...x,calendarDate:today}:x))} style={{ fontSize:11, padding:'3px 10px', borderRadius:20, border:`0.5px solid ${C.border}`, background:'transparent', color:C.rose, cursor:'pointer' }}>☀ Today</button>
+                    <button onClick={()=>saveTasks(tasks.map(x=>x.id===t.id?{...x,calendarDate:today}:x))} style={{ fontSize:11, padding:'3px 10px', borderRadius:20, border:`0.5px solid ${C.border}`, background:'transparent', color:C.rose, cursor:'pointer' }}>☼ Today</button>
                   </div>
                 ))}
               </>
@@ -1927,7 +1930,7 @@ const HomeOverview = () => {
           <div style={{ display:'flex', flexWrap:'wrap', gap:7 }}>
             {habits.map(hb=>{
               const on = !!habitLog[`${hb.id}_${today}`];
-              return <button key={hb.id} onClick={()=>toggleHabit(hb.id)} style={{ padding:'7px 12px', borderRadius:20, fontSize:12.5, cursor:'pointer', fontFamily:'inherit', border:`0.5px solid ${on?C.rose:C.border}`, background:on?`${C.rose}`:'transparent', color:on?'#fff':C.text, transition:'all .15s' }}>{on?'✓ ':''}{hb.name}</button>;
+              return <button key={hb.id} onClick={()=>toggleHabit(hb.id)} style={{ padding:'7px 12px', borderRadius:20, fontSize:12.5, cursor:'pointer', fontFamily:'inherit', border:`0.5px solid ${on?C.rose:C.border}`, background:on?`${C.rose}`:'transparent', color:on?'#fff':C.text, transition:'all .15s' }}>{on?'✓ ':''}{noEmoji(hb.name)}</button>;
             })}
           </div>
         </Card>
@@ -1947,7 +1950,7 @@ const HomeOverview = () => {
                 <div style={{ height:7, borderRadius:4, background:`${C.pink}70`, overflow:'hidden' }}>
                   <div style={{ height:'100%', width:`${g.progress||0}%`, borderRadius:4, background:`${C.rose}`, transition:'width .4s' }}/>
                 </div>
-                <div style={{ fontSize:10.5, color:C.textMuted, marginTop:4 }}>{g.venture?`💼 ${g.venture}`:g.category||''}{g.targetDate?` · by ${new Date(g.targetDate+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}</div>
+                <div style={{ fontSize:10.5, color:C.textMuted, marginTop:4 }}>{g.venture?`${g.venture}`:g.category||''}{g.targetDate?` · by ${new Date(g.targetDate+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}</div>
               </div>
             ))}
           </div>
@@ -2049,8 +2052,8 @@ const FocusMode = () => {
       const nextRound = round+1; setRound(nextRound);
       const next = nextRound % 4 === 0 ? 'long' : 'break';
       setMode(next); setRemaining(minutesFor(next)*60);
-      toast(`Focus session done ✨ ${next==='long'?'Take a long break':'Take a short break'}`,'success',3000);
-      try { if (Notification?.permission==='granted') new Notification('Focus session done ✨', { body:'Time for a break.' }); } catch(e) {}
+      toast(`Focus session done ✦ ${next==='long'?'Take a long break':'Take a short break'}`,'success',3000);
+      try { if (Notification?.permission==='granted') new Notification('Focus session done ✦', { body:'Time for a break.' }); } catch(e) {}
     } else {
       setMode('focus'); setRemaining(preset.focus*60);
       toast('Break’s over — ready when you are','info',2500);
@@ -2088,7 +2091,7 @@ const FocusMode = () => {
           <div style={{ display:'flex', gap:10, justifyContent:'center', marginTop:18 }}>
             <button onClick={running?pause:start} style={{ padding:'13px 40px', borderRadius:30, border:'none', fontSize:15, fontWeight:600, cursor:'pointer', color:'#fff', background:`${modeColor}`, boxShadow:`0 10px 26px ${modeColor}40` }}>{running?'Pause':remaining<total?'Resume':'Start'}</button>
             <button onClick={reset} style={{ padding:'13px 20px', borderRadius:30, border:`0.5px solid ${C.border}`, background:C.card, color:C.text, fontSize:14, cursor:'pointer' }}>Reset</button>
-            <button onClick={finish} title="Skip to the next session" style={{ padding:'13px 16px', borderRadius:30, border:`0.5px solid ${C.border}`, background:C.card, color:C.textMuted, fontSize:14, cursor:'pointer' }}>⏭</button>
+            <button onClick={finish} title="Skip to the next session" style={{ padding:'13px 16px', borderRadius:30, border:`0.5px solid ${C.border}`, background:C.card, color:C.textMuted, fontSize:14, cursor:'pointer' }}>⇥</button>
           </div>
           <label style={{ display:'inline-flex', alignItems:'center', gap:6, marginTop:14, fontSize:12, color:C.textMuted, cursor:'pointer' }}><input type="checkbox" checked={sound} onChange={e=>setSound(e.target.checked)} style={{ accentColor:C.rose }}/> Chime when time's up</label>
         </Card>
@@ -2441,8 +2444,8 @@ const CalendarPanel = ({ sub }) => {
     return (
       <div className="fade-in" style={{ maxWidth:760 }}>
         <PageTitle subtitle="Everything on your calendar for the next 45 days" right={<button onClick={()=>addAt({ date:todayKey })} style={{ padding:'8px 16px', borderRadius:20, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>+ Event</button>}>Agenda</PageTitle>
-        {overdueTasks.length>0 && <Card style={{ marginBottom:14, borderLeft:'3px solid #d05a5a' }}><div style={{ fontSize:13, color:C.text }}>⚠ {overdueTasks.length} overdue task{overdueTasks.length===1?'':'s'} — <button onClick={()=>window._navigateTo('tasks','Today')} style={{ color:C.rose, background:'none', border:'none', cursor:'pointer', fontSize:13, padding:0 }}>review in Tasks</button></div></Card>}
-        {days.length===0 && <EmptyState icon="🗓" title="Nothing coming up" text="Add an event, or give tasks a date, and they'll show here."/>}
+        {overdueTasks.length>0 && <Card style={{ marginBottom:14, borderLeft:'3px solid #d05a5a' }}><div style={{ fontSize:13, color:C.text }}>{overdueTasks.length} overdue task{overdueTasks.length===1?'':'s'} — <button onClick={()=>window._navigateTo('tasks','Today')} style={{ color:C.rose, background:'none', border:'none', cursor:'pointer', fontSize:13, padding:0 }}>review in Tasks</button></div></Card>}
+        {days.length===0 && <EmptyState icon="" title="Nothing coming up" text="Add an event, or give tasks a date, and they'll show here."/>}
         {days.map(k=>{ const d = keyToDate(k); return (
           <div key={k} style={{ display:'grid', gridTemplateColumns:'72px 1fr', gap:14, marginBottom:14 }}>
             <div style={{ textAlign:'center', paddingTop:6 }}>
@@ -2654,7 +2657,7 @@ const ToDoBoard = () => {
    Log stays `${habitId}_${YYYY-MM-DD}` in nylaos_habit_log. A habit can
    be scheduled for certain weekdays; days it isn't due never break a
    streak. */
-const DEFAULT_HABITS = ['💧 Water','🏋️ Exercise','📖 Read','🧘 Meditate','📝 Journal'];
+const DEFAULT_HABITS = ['Water','Exercise','Read','Meditate','Journal'];
 const HABIT_COLORS = ['#c4607a','#9080d8','#5b8ed6','#4f9d8a','#c4904a','#a8467a'];
 const habitDue = (h, d) => !h.days || !h.days.length || h.days.includes(d.getDay());
 const habitStats = (h, log) => {
@@ -2684,7 +2687,9 @@ const HabitTracker = () => {
   const doneToday = dueToday.filter(h=>log[`${h.id}_${todayKey}`]).length;
   const pct = dueToday.length ? Math.round(doneToday/dueToday.length*100) : 0;
   const week = Array.from({length:7},(_,i)=>{ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-6+i); return d; });
-  const split = h => { const m = h.name.match(/^(\p{Extended_Pictographic}️?|\S{1,2}(?=\s))\s+(.*)$/u); return m ? [m[1], m[2]] : ['✦', h.name]; };
+  // No emoji in the app (Dec 19 2026): an emoji at the start of a habit's name is left off,
+  // and the habit's first letter stands in its icon box.
+  const split = h => { const name = String(h.name||'').replace(/^\s*(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+/u,'').trim() || 'Habit'; return [name.charAt(0).toUpperCase(), name]; };
 
   return (
     <div className="fade-in" style={{ maxWidth:980 }}>
@@ -2695,7 +2700,7 @@ const HabitTracker = () => {
         <Card style={{ display:'flex', alignItems:'center', gap:18, marginBottom:16, background:C.gradA, border:'none', padding:'18px 22px' }}>
           <ProgressRing pct={pct} size={66} stroke={6}/>
           <div style={{ flex:1 }}>
-            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:21, color:C.rose }}>{pct===100 && dueToday.length ? 'Every habit done today ✨' : pct>=50 ? 'Over halfway there' : 'Small steps, every day'}</div>
+            <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:21, color:C.rose }}>{pct===100 && dueToday.length ? 'Every habit done today ✦' : pct>=50 ? 'Over halfway there' : 'Small steps, every day'}</div>
             <div style={{ display:'flex', gap:6, marginTop:8 }}>
               {week.map(d=>{ const due = habits.filter(h=>habitDue(h,d)); const n = due.filter(h=>log[`${h.id}_${toDateKey(d)}`]).length; const p = due.length ? n/due.length : 0; const isT = toDateKey(d)===todayKey; return (
                 <div key={toDateKey(d)} title={`${d.toLocaleDateString('en-US',{weekday:'long'})}: ${n}/${due.length}`} style={{ textAlign:'center' }}>
@@ -2737,7 +2742,7 @@ const HabitTracker = () => {
             );
           })}
           <Card style={{ padding:'14px 16px', borderStyle:'dashed', display:'flex', alignItems:'center', gap:8 }}>
-            <input value={newHabit} onChange={e=>setNewHabit(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addHabit()} placeholder="🌸 New habit — emoji first looks best"
+            <input value={newHabit} onChange={e=>setNewHabit(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addHabit()} placeholder="New habit, like Morning walk"
               style={{ flex:1, minWidth:0, border:'none', background:'transparent', color:C.text, fontSize:13.5, fontFamily:'inherit' }}/>
             <button onClick={addHabit} style={{ padding:'7px 14px', borderRadius:10, background:C.rose, color:'#fff', border:'none', fontSize:12.5, cursor:'pointer' }}>Add</button>
           </Card>
@@ -2800,10 +2805,10 @@ const HabitTracker = () => {
 
 /* ── Bucket List ───────────────────────────────────────────────── */
 const BUCKET_LEVELS = [
-  {key:'free',label:'Free & Easy',emoji:'🌿',color:'#34a853',desc:'Costs nothing, do it this week'},
-  {key:'money',label:'Costs Money',emoji:'💸',color:'#4285f4',desc:'Save up or treat yourself'},
-  {key:'big',label:'Life-Changing',emoji:'🌍',color:'#9080d8',desc:'Big moves, major milestones'},
-  {key:'absurd',label:'Absurd',emoji:'🦈',color:'#ea4335',desc:'Wildly ambitious, why not'},
+  {key:'free',label:'Free & Easy',emoji:'',color:'#34a853',desc:'Costs nothing, do it this week'},
+  {key:'money',label:'Costs Money',emoji:'',color:'#4285f4',desc:'Save up or treat yourself'},
+  {key:'big',label:'Life-Changing',emoji:'',color:'#9080d8',desc:'Big moves, major milestones'},
+  {key:'absurd',label:'Absurd',emoji:'',color:'#ea4335',desc:'Wildly ambitious, why not'},
 ];
 const BucketList = () => {
   const BK='nylaos_bucket_list';
@@ -2817,7 +2822,7 @@ const BucketList = () => {
     const item=items.find(i=>i.id===id);
     const nowDone=!item?.done;
     save(items.map(i=>i.id===id?{...i,done:nowDone,completedDate:nowDone?new Date().toISOString():null}:i));
-    if(nowDone) toast('Bucket list item checked off! 🎉','success');
+    if(nowDone) toast('Bucket list item checked off! ','success');
   };
   const remove = id => {
     const it = items.find(x=>x.id===id);
@@ -2883,7 +2888,7 @@ const EventPlanner = () => {
   const [newName, setNewName] = useState('');
   const [newType, setNewType] = useState('party');
   const save = e => { setEvents(e); localStorage.setItem(EK,JSON.stringify(e)); };
-  const TYPES = [{key:'party',emoji:'🎉'},{key:'launch',emoji:'🚀'},{key:'trip',emoji:'✈️'},{key:'move',emoji:'📦'},{key:'meeting',emoji:'💼'},{key:'other',emoji:'📋'}];
+  const TYPES = [{key:'party',emoji:''},{key:'launch',emoji:''},{key:'trip',emoji:''},{key:'move',emoji:''},{key:'meeting',emoji:''},{key:'other',emoji:''}];
   const SECTIONS = ['Timeline','Budget','Guest List','Supplies','Notes'];
   const addEvent = () => {
     if(!newName.trim()) return;
@@ -2920,7 +2925,7 @@ const EventPlanner = () => {
           {events.map(ev=>(
             <button key={ev.id} onClick={()=>setActiveId(ev.id)} style={{width:'100%',padding:'8px 10px',borderRadius:8,textAlign:'left',marginBottom:4,
               background:activeId===ev.id?`${C.pink}80`:'transparent',border:`0.5px solid ${activeId===ev.id?C.border:'transparent'}`,color:C.text,fontSize:12,cursor:'pointer',display:'flex',alignItems:'center',gap:6}}>
-              <span>{TYPES.find(t=>t.key===ev.type)?.emoji||'📋'}</span><span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{ev.name}</span>
+              <span>{TYPES.find(t=>t.key===ev.type)?.emoji||''}</span><span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{ev.name}</span>
             </button>
           ))}
           {events.length===0&&!showNew&&<div style={{fontSize:11,color:C.textMuted,fontStyle:'italic',padding:8}}>No events planned yet</div>}
@@ -2932,7 +2937,7 @@ const EventPlanner = () => {
             <Card style={{padding:'20px 24px'}}>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:14}}>
                 <div style={{fontFamily:"'DM Serif Display',serif",fontSize:18,color:C.rose}}>{TYPES.find(t=>t.key===active.type)?.emoji} {active.name}</div>
-                <button onClick={()=>removeEvent(active.id)} style={{background:'none',border:'none',color:C.textMuted,cursor:'pointer',fontSize:13}}>🗑</button>
+                <button onClick={()=>removeEvent(active.id)} style={{background:'none',border:'none',color:C.textMuted,cursor:'pointer',fontSize:13}}></button>
               </div>
               <div style={{marginBottom:16}}>
                 <span style={{fontSize:11,color:C.textMuted}}>Date: </span>
@@ -2993,7 +2998,7 @@ const ProsConsMaker = () => {
           {decisions.map(d=>(
             <Card key={d.id} className="card-hover" onClick={()=>setActiveId(d.id)} style={{padding:'12px 16px',cursor:'pointer',opacity:d.resolved?0.7:1}}>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
-                <span style={{fontSize:16}}>{d.resolved?'✅':'🤔'}</span>
+                <span style={{fontSize:16}}>{d.resolved?'✓':''}</span>
                 <div style={{flex:1}}>
                   <div style={{fontSize:13.5,color:C.text,fontWeight:500}}>{d.question}</div>
                   <div style={{fontSize:11,color:C.textMuted,marginTop:2}}>{d.pros.length} pros · {d.cons.length} cons{d.resolved?` · Verdict: ${d.verdict}`:''}</div>
@@ -3085,10 +3090,10 @@ const EisenhowerMatrix = ({ storageKey='nylaos_tasks' }) => {
   const addTask = () => { if(!input.trim()) return; save([...tasks,{id:Date.now(),text:input.trim(),done:false,quadrant:addQ,created:new Date().toISOString()}]); setInput(''); toast('Task added','success',1200); };
   const complete = id => { save(tasks.map(t=>t.id===id?{...t,done:true,completedDate:toDateKey()}:t)); toast('Done ✓','success',1200); };
   const quads = [
-    { key:'ui', label:'Do First', sub:'Urgent & Important', color:'#ea4335', bg:'#ea433512', icon:'🔥' },
-    { key:'ni', label:'Schedule', sub:'Not Urgent & Important', color:'#34a853', bg:'#34a85312', icon:'📅' },
-    { key:'un', label:'Delegate', sub:'Urgent & Not Important', color:'#fbbc04', bg:'#fbbc0412', icon:'📤' },
-    { key:'nn', label:'Eliminate', sub:'Not Urgent & Not Important', color:C.textMuted, bg:`${C.pink}20`, icon:'🗑' },
+    { key:'ui', label:'Do First', sub:'Urgent & Important', color:'#ea4335', bg:'#ea433512', icon:'' },
+    { key:'ni', label:'Schedule', sub:'Not Urgent & Important', color:'#34a853', bg:'#34a85312', icon:'' },
+    { key:'un', label:'Delegate', sub:'Urgent & Not Important', color:'#fbbc04', bg:'#fbbc0412', icon:'' },
+    { key:'nn', label:'Eliminate', sub:'Not Urgent & Not Important', color:C.textMuted, bg:`${C.pink}20`, icon:'' },
   ];
   return (
     <div className="fade-in">
@@ -3149,7 +3154,7 @@ const BoredBucket = () => {
     const interval=setInterval(()=>{
       setPicked(items[Math.floor(Math.random()*items.length)]);
       count++;
-      if(count>15){ clearInterval(interval); setSpinning(false); toast('Do this one! 🎯','info',3000); }
+      if(count>15){ clearInterval(interval); setSpinning(false); toast('Do this one! ','info',3000); }
     },100);
   };
   return (
@@ -3159,7 +3164,7 @@ const BoredBucket = () => {
         <InlineInput value={input} onChange={e=>setInput(e.target.value)} placeholder="Add something fun..." onKeyDown={e=>e.key==='Enter'&&add()} style={{flex:1}}/>
         <button onClick={add} style={{padding:'9px 18px',borderRadius:12,background:C.rose,color:'#fff',border:'none',fontSize:13,cursor:'pointer'}}>Add</button>
         <button onClick={spin} disabled={spinning||items.length===0} style={{padding:'9px 18px',borderRadius:12,background:C.accent,color:'#fff',border:'none',fontSize:13,cursor:'pointer',opacity:spinning?0.6:1}}>
-          {spinning?'🎰 Picking...':'🎲 Pick for me'}
+          {spinning?'Picking...':'Pick for me'}
         </button>
       </div>
       {picked&&!spinning&&(
@@ -3253,7 +3258,7 @@ const VoiceNotes = () => {
           boxShadow:recording?'0 0 0 8px #ea433530':`0 4px 18px ${C.rose}50`,
           transition:'all 0.2s',animation:recording?'checkPop 1s ease infinite':'none',
           display:'flex',alignItems:'center',justifyContent:'center',margin:'0 auto 16px',
-        }}>{recording?'⏹':'🎙'}</button>
+        }}>{recording?'■':''}</button>
         <div style={{fontSize:13,color:recording?'#ea4335':C.textMuted,fontWeight:500,marginBottom:16}}>
           {recording?'Recording... tap to stop':'Tap to start recording'}
         </div>
@@ -3277,11 +3282,11 @@ const VoiceNotes = () => {
    calendar events, ideas, notes and a shopping list. Everything is shown
    for review (with per-item toggles) before anything is actually saved. */
 const BRAIN_DUMP_CATS = [
-  { key:'tasks',    label:'Tasks',            emoji:'✅', color:'#4285f4', storeKey:'nylaos_tasks' },
-  { key:'events',   label:'Calendar Events',  emoji:'📅', color:'#9080d8', storeKey:'nylaos_events' },
-  { key:'ideas',    label:'Ideas',            emoji:'💡', color:'#F4A261', storeKey:'nylaos_ideas' },
-  { key:'notes',    label:'Notes',            emoji:'📝', color:'#5a8a6e', storeKey:'nylaos_nb_pages' },
-  { key:'shopping', label:'Shopping List',    emoji:'🛒', color:'#c4607a', storeKey:'nylaos_shopping_list' },
+  { key:'tasks',    label:'Tasks',            emoji:'✓', color:'#4285f4', storeKey:'nylaos_tasks' },
+  { key:'events',   label:'Calendar Events',  emoji:'', color:'#9080d8', storeKey:'nylaos_events' },
+  { key:'ideas',    label:'Ideas',            emoji:'', color:'#F4A261', storeKey:'nylaos_ideas' },
+  { key:'notes',    label:'Notes',            emoji:'', color:'#5a8a6e', storeKey:'nylaos_nb_pages' },
+  { key:'shopping', label:'Shopping List',    emoji:'', color:'#c4607a', storeKey:'nylaos_shopping_list' },
 ];
 
 const BrainDump = () => {
@@ -3349,26 +3354,26 @@ Today's date is ${toDateKey()}. Resolve relative dates ("next Tuesday", "tomorro
     const summaryLines = [];
 
     const tasks = JSON.parse(localStorage.getItem('nylaos_tasks')||'[]');
-    (result.tasks||[]).forEach((t,i)=>{ if(checked[`tasks_${i}`]){ tasks.push({id:Date.now()+Math.random(),text:t.text,done:false,calendarDate:/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')?t.date:null,created:new Date().toISOString()}); added++; summaryLines.push(`<li>✅ ${t.text}${t.date?` — ${t.date}`:''}</li>`); }});
+    (result.tasks||[]).forEach((t,i)=>{ if(checked[`tasks_${i}`]){ tasks.push({id:Date.now()+Math.random(),text:t.text,done:false,calendarDate:/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')?t.date:null,created:new Date().toISOString()}); added++; summaryLines.push(`<li>✓ ${t.text}${t.date?` — ${t.date}`:''}</li>`); }});
     localStorage.setItem('nylaos_tasks', JSON.stringify(tasks));
 
     const events = JSON.parse(localStorage.getItem('nylaos_events')||'[]');
-    (result.events||[]).forEach((e,i)=>{ if(checked[`events_${i}`]){ const txt=e.text; events.push({id:Date.now()+Math.random(),date:e.date||toDateKey(),text:txt,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:null,location:e.location||''}); added++; summaryLines.push(`<li>📅 ${txt} — ${e.date||toDateKey()}</li>`); }});
+    (result.events||[]).forEach((e,i)=>{ if(checked[`events_${i}`]){ const txt=e.text; events.push({id:Date.now()+Math.random(),date:e.date||toDateKey(),text:txt,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:null,location:e.location||''}); added++; summaryLines.push(`<li>${txt} — ${e.date||toDateKey()}</li>`); }});
     localStorage.setItem('nylaos_events', JSON.stringify(events));
 
     const ideas = JSON.parse(localStorage.getItem('nylaos_ideas')||'[]');
-    (result.ideas||[]).forEach((idea,i)=>{ if(checked[`ideas_${i}`]){ ideas.push({id:Date.now()+Math.random(),title:idea.title,content:idea.content||'',category:'personal',created:new Date().toISOString()}); added++; summaryLines.push(`<li>💡 ${idea.title}</li>`); }});
+    (result.ideas||[]).forEach((idea,i)=>{ if(checked[`ideas_${i}`]){ ideas.push({id:Date.now()+Math.random(),title:idea.title,content:idea.content||'',category:'personal',created:new Date().toISOString()}); added++; summaryLines.push(`<li>${idea.title}</li>`); }});
     localStorage.setItem('nylaos_ideas', JSON.stringify(ideas));
 
     const shopping = JSON.parse(localStorage.getItem('nylaos_shopping_list')||'[]');
-    (result.shopping||[]).forEach((s,i)=>{ if(checked[`shopping_${i}`]){ shopping.push({id:Date.now()+Math.random(),text:s.text,done:false,created:new Date().toISOString()}); added++; summaryLines.push(`<li>🛒 ${s.text}</li>`); }});
+    (result.shopping||[]).forEach((s,i)=>{ if(checked[`shopping_${i}`]){ shopping.push({id:Date.now()+Math.random(),text:s.text,done:false,created:new Date().toISOString()}); added++; summaryLines.push(`<li>${s.text}</li>`); }});
     localStorage.setItem('nylaos_shopping_list', JSON.stringify(shopping));
 
     const pages = JSON.parse(localStorage.getItem('nylaos_nb_pages')||'[]');
     (result.notes||[]).forEach((n,i)=>{ if(checked[`notes_${i}`]){
       const name = n.title || ('Brain Dump · '+new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}));
       pages.push({id:Date.now()+Math.random(),name,folderId:1,content:agentTextToHtml(n.content||''),created:new Date().toISOString(),updated:new Date().toISOString()}); // model text, escaped (the editor sets innerHTML)
-      added++; summaryLines.push(`<li>📝 ${name}</li>`);
+      added++; summaryLines.push(`<li>${name}</li>`);
     }});
     localStorage.setItem('nylaos_nb_pages', JSON.stringify(pages));
 
@@ -3426,7 +3431,7 @@ Today's date is ${toDateKey()}. Resolve relative dates ("next Tuesday", "tomorro
             style={{ width:52, height:52, borderRadius:'50%', border:'none', cursor:'pointer', flexShrink:0,
               background:recording?'#ea4335':C.rose, color:'#fff', fontSize:20,
               boxShadow:recording?'0 0 0 6px #ea433530':`0 4px 14px ${C.rose}50`, animation:recording?'checkPop 1s ease infinite':'none' }}>
-            {recording?'⏹':'🎙'}
+            {recording?'■':''}
           </button>
         </div>
         <div style={{ display:'flex', gap:8 }}>
@@ -3480,14 +3485,14 @@ const ProjectsPanel = () => {
         <input value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&add()} placeholder="Start a new project…" style={{ flex:1, border:'none', background:'transparent', fontSize:15, color:C.text, fontFamily:'inherit' }}/>
         <button onClick={add} style={{ padding:'8px 18px', borderRadius:12, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>Create</button>
       </Card>
-      {shown.length===0 && <EmptyState icon="📁" title={projects.length?'Nothing here':'No projects yet'} text="Projects hold the steps for bigger things — a launch, a move, a trip. Convert an idea from the Idea Bank or start one above."/>}
+      {shown.length===0 && <EmptyState icon="" title={projects.length?'Nothing here':'No projects yet'} text="Projects hold the steps for bigger things — a launch, a move, a trip. Convert an idea from the Idea Bank or start one above."/>}
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr':'repeat(auto-fill,minmax(300px,1fr))', gap:14 }}>
         {shown.map(p=>{ const st = PROJECT_STATUSES.find(s=>s.key===p.status)||PROJECT_STATUSES[1]; const { list, done, pct } = stats(p); const next = list.filter(t=>!t.done).sort((a,b)=>(a.calendarDate||'9999').localeCompare(b.calendarDate||'9999'))[0]; return (
           <Card key={p.id} onClick={()=>{ setOpenId(p.id); setStepText(''); }} className="card-hover" style={{ cursor:'pointer', borderTop:`4px solid ${st.color}` }}>
             <div style={{ display:'flex', gap:6, alignItems:'center', marginBottom:6 }}>
               <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${st.color}1f`, color:st.color, fontWeight:600 }}>{st.label}</span>
               {p.dueDate && <span style={{ fontSize:11, color: dayDiff(toDateKey(), p.dueDate)<0 && p.status!=='done' ? '#d05a5a' : C.textMuted }}>due {keyToDate(p.dueDate).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>}
-              {p.sourceIdeaId && <span style={{ fontSize:11, color:C.textMuted }}>· 💡 from an idea</span>}
+              {p.sourceIdeaId && <span style={{ fontSize:11, color:C.textMuted }}>· from an idea</span>}
             </div>
             <div style={{ fontSize:16, fontWeight:600, color:C.text, marginBottom:4 }}>{p.title}</div>
             {p.description && <div style={{ fontSize:12.5, color:C.textLight, lineHeight:1.5, marginBottom:8, display:'-webkit-box', WebkitLineClamp:2, WebkitBoxOrient:'vertical', overflow:'hidden' }}>{p.description}</div>}
@@ -3516,7 +3521,7 @@ const ProjectsPanel = () => {
                   <Checkbox size={17} checked={t.done} onChange={()=>saveTasks(toggleTaskIn(tasks, t.id).list)}/>
                   <span style={{ flex:1, fontSize:13.5, color:t.done?C.textMuted:C.text, textDecoration:t.done?'line-through':'none' }}>{t.text}</span>
                   {t.calendarDate && <span style={{ fontSize:11, color:C.textMuted }}>{prettyDue(t.calendarDate)?.label}</span>}
-                  <button onClick={()=>saveTasks(tasks.map(x=>x.id===t.id?{...x,calendarDate:x.calendarDate===toDateKey()?null:toDateKey()}:x))} title="Do it today" style={{ border:'none', background:'none', color: t.calendarDate===toDateKey()?C.rose:C.textMuted, cursor:'pointer' }}>☀</button>
+                  <button onClick={()=>saveTasks(tasks.map(x=>x.id===t.id?{...x,calendarDate:x.calendarDate===toDateKey()?null:toDateKey()}:x))} title="Do it today" style={{ border:'none', background:'none', color: t.calendarDate===toDateKey()?C.rose:C.textMuted, cursor:'pointer' }}>☼</button>
                 </div>
               ))}
             </div>
@@ -3570,10 +3575,10 @@ const WhenPicker = ({ value, onChange, compact=false }) => {
     border:`0.5px solid ${active?C.rose:C.border}`, background: active?C.rose:'transparent', color: active?'#fff':C.textLight, transition:'all .15s', whiteSpace:'nowrap' });
   return (
     <div style={{ display:'flex', gap:6, alignItems:'center', flexWrap:'wrap' }}>
-      <button type="button" onClick={()=>onChange(today)} style={chip(mode==='today')}>☀ Today</button>
+      <button type="button" onClick={()=>onChange(today)} style={chip(mode==='today')}>☼ Today</button>
       <button type="button" onClick={()=>onChange(addDaysKey(1))} style={chip(value===addDaysKey(1))}>Tomorrow</button>
       <label style={{ ...chip(mode==='date' && value!==addDaysKey(1)), position:'relative', display:'inline-flex', alignItems:'center', gap:5 }}>
-        📅 {mode==='date' && value!==addDaysKey(1) ? prettyDue(value).label : 'Pick date'}
+        {mode==='date' && value!==addDaysKey(1) ? prettyDue(value).label : 'Pick date'}
         <input type="date" value={value||''} onChange={e=>onChange(e.target.value||null)}
           style={{ position:'absolute', inset:0, opacity:0, cursor:'pointer', width:'100%' }}/>
       </label>
@@ -3655,15 +3660,15 @@ const TaskRow = ({ t, goals, onToggle, onUpdate, onRemove, onStatus, hideStatus=
               ); })()}
               {due && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:tones[due.tone].bg, color:tones[due.tone].fg, fontWeight:500 }}>{due.label}</span>}
               {t.repeat && <span style={{ fontSize:10.5, color:C.accent }}>↻ {REPEAT_OPTS.find(r=>r[0]===t.repeat)?.[1]}</span>}
-              {linkedGoal && <span style={{ fontSize:10.5, color:C.textLight }}>🎯 {linkedGoal.title}</span>}
-              {t.venture && <span style={{ fontSize:10.5, color:C.textLight }}>💼 {t.venture}</span>}
+              {linkedGoal && <span style={{ fontSize:10.5, color:C.textLight }}>{linkedGoal.title}</span>}
+              {t.venture && <span style={{ fontSize:10.5, color:C.textLight }}>{t.venture}</span>}
               {t.notes && <span style={{ fontSize:10.5, color:C.textMuted }}>✎ note</span>}
             </div>
           )}
         </div>
         {!t.done && (
           <button onClick={()=>onUpdate({ calendarDate: t.calendarDate===toDateKey()?null:toDateKey() })} title={t.calendarDate===toDateKey()?'Remove from today':'Do it today'}
-            className={`row-quick${t.calendarDate===toDateKey()?' on':''}`} style={{ padding:'4px 10px', borderRadius:20, fontSize:11, border:`0.5px solid ${C.border}`, background:t.calendarDate===toDateKey()?`${C.rose}14`:'transparent', color:t.calendarDate===toDateKey()?C.rose:C.textMuted, cursor:'pointer', fontFamily:'inherit', flexShrink:0 }}>☀</button>
+            className={`row-quick${t.calendarDate===toDateKey()?' on':''}`} style={{ padding:'4px 10px', borderRadius:20, fontSize:11, border:`0.5px solid ${C.border}`, background:t.calendarDate===toDateKey()?`${C.rose}14`:'transparent', color:t.calendarDate===toDateKey()?C.rose:C.textMuted, cursor:'pointer', fontFamily:'inherit', flexShrink:0 }}>☼</button>
         )}
         <button onClick={()=>setOpen(o=>!o)} title="Details" style={{ width:28, height:28, borderRadius:8, border:'none', background:open?`${C.pink}90`:'transparent', color:C.textMuted, cursor:'pointer', fontSize:15, flexShrink:0 }}>⋯</button>
       </div>
@@ -3684,7 +3689,7 @@ const TaskRow = ({ t, goals, onToggle, onUpdate, onRemove, onStatus, hideStatus=
             {goals.length>0 && (
               <select value={t.goalId||''} onChange={e=>onUpdate({ goalId:e.target.value?Number(e.target.value):null })} style={{ padding:'6px 10px', borderRadius:10, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:12, fontFamily:'inherit', maxWidth:220 }}>
                 <option value="">No goal</option>
-                {goals.map(g=><option key={g.id} value={g.id}>🎯 {g.title}</option>)}
+                {goals.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}
               </select>
             )}
           </div>
@@ -3747,7 +3752,7 @@ const TasksPanel = ({ sub }) => {
     save([...tasks, task]);
     setInput('');
     const repeats = task.repeat ? `, repeats ${String(window.nylaSmartParse?.REPEAT_LABEL?.[task.repeat] || task.repeat).toLowerCase()}` : '';
-    toast((date===today?'Added to today ☀':date?`Added for ${prettyDue(date).label}`:'Task added') + repeats,'success',1400);
+    toast((date===today?'Added to today ☼':date?`Added for ${prettyDue(date).label}`:'Task added') + repeats,'success',1400);
   };
   const update = (id, patch) => save(tasks.map(t=>t.id===id?{...t,...patch}:t));
   const toggle = id => {
@@ -3796,7 +3801,7 @@ const TasksPanel = ({ sub }) => {
           </div>
           <div>
             <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:15.5, color:C.rose }}>{doneToday.length} of {total} done today</div>
-            <div style={{ fontSize:12, color:C.textLight }}>{pct===100?'You cleared the day. ✨':overdue.length?(overdue.length===1?'1 carried over — move it or let it go.':`${overdue.length} carried over — move them or let them go.`):'One at a time.'}</div>
+            <div style={{ fontSize:12, color:C.textLight }}>{pct===100?'You cleared the day. ✦':overdue.length?(overdue.length===1?'1 carried over — move it or let it go.':`${overdue.length} carried over — move them or let them go.`):'One at a time.'}</div>
           </div>
         </div>
       )}
@@ -3808,7 +3813,7 @@ const TasksPanel = ({ sub }) => {
         </TaskGroup>
       )}
       <TaskGroup title="Today" count={todays.length} tone={C.rose}>
-        {todays.length ? todays.map(row) : <div style={{ fontSize:13, color:C.textMuted, fontStyle:'italic', padding:'6px 2px' }}>Nothing planned for today yet. Add one above, or tap ☀ on any task.</div>}
+        {todays.length ? todays.map(row) : <div style={{ fontSize:13, color:C.textMuted, fontStyle:'italic', padding:'6px 2px' }}>Nothing planned for today yet. Add one above, or tap ☼ on any task.</div>}
       </TaskGroup>
       {doneToday.length>0 && <TaskGroup title="Done today" count={doneToday.length} collapsible>{doneToday.map(row)}</TaskGroup>}
     </>);
@@ -3817,7 +3822,7 @@ const TasksPanel = ({ sub }) => {
     const groups = {};
     future.forEach(t=>{ (groups[t.calendarDate]=groups[t.calendarDate]||[]).push(t); });
     body = future.length===0
-      ? <EmptyState icon="📅" title="Nothing scheduled ahead" text="Give a task a date and it shows up here, grouped by day." />
+      ? <EmptyState icon="" title="Nothing scheduled ahead" text="Give a task a date and it shows up here, grouped by day." />
       : Object.entries(groups).map(([k,list])=>{
           const d = new Date(k+'T00:00');
           return <TaskGroup key={k} title={`${prettyDue(k).label}${prettyDue(k).label.includes(' ')?'':' · '+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}`} count={list.length}>{list.map(row)}</TaskGroup>;
@@ -3844,7 +3849,7 @@ const TasksPanel = ({ sub }) => {
       {sub!=='Completed' && (() => {
         const heard = parsed ? (parsed.understood||[]).slice(1) : [];
         const typedDate = !!(parsed && parsed.date);
-        const whenLabel = when ? (when===today ? '☀ Today' : prettyDue(when).label) : 'No date';
+        const whenLabel = when ? (when===today ? '☼ Today' : prettyDue(when).label) : 'No date';
         return (
         <div ref={addRef} onFocus={()=>setAddFocus(true)} onBlur={()=>setTimeout(()=>{ if (!addRef.current || !addRef.current.contains(document.activeElement)) setAddFocus(false); },180)}
           style={{ marginBottom:16, background:C.card, border:`0.5px solid ${addFocus ? C.rose+'70' : C.border}`, borderRadius:16, transition:'border-color .15s', boxShadow: addFocus ? `0 6px 20px ${C.rose}12` : 'none' }}>
@@ -3896,7 +3901,7 @@ const SimpleChecklist = ({ storageKey, title, placeholder }) => {
         <button onClick={add} style={{ padding:'8px 18px', borderRadius:12, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>Add</button>
       </Card>
       <div style={{ display:'flex', flexDirection:'column', gap:7 }}>{open.map(line)}</div>
-      {open.length===0 && <EmptyState icon="🛒" title="List is empty" text="Add what you need; check it off in the store." />}
+      {open.length===0 && <EmptyState icon="" title="List is empty" text="Add what you need; check it off in the store." />}
       {done.length>0 && (
         <div style={{ marginTop:22 }}>
           <div style={{ display:'flex', justifyContent:'space-between', marginBottom:8 }}>
@@ -4046,7 +4051,7 @@ function ChatPhoto({ id, size }) {
 }
 
 /* ── Shared chat pieces ──────────────────────────────────────────────
-   One composer for every chat: attach photos, PDFs or documents (📎,
+   One composer for every chat: attach photos, PDFs or documents (,
    paste, or drop), talk instead of type (mic), Enter to send and
    Shift+Enter for a new line. Replies render light markdown. */
 const useAttachments = () => {
@@ -4203,9 +4208,9 @@ const loadPdfsInElement = async (el) => {
       const blob = await pdfDb.load(key);
       if (blob) {
         const url = URL.createObjectURL(blob);
-        ref.innerHTML = `<p style="font-size:12px;color:#9c7090;margin:0 0 6px 0;padding:0">📄 ${name}</p><iframe src="${url}" width="100%" height="720" style="border:none;border-radius:10px;display:block;box-shadow:0 2px 12px rgba(0,0,0,0.08)"></iframe>`;
+        ref.innerHTML = `<p style="font-size:12px;color:#9c7090;margin:0 0 6px 0;padding:0">${name}</p><iframe src="${url}" width="100%" height="720" style="border:none;border-radius:10px;display:block;box-shadow:0 2px 12px rgba(0,0,0,0.08)"></iframe>`;
       } else {
-        ref.innerHTML = `<p style="font-size:12px;color:#c4607a;margin:0">📄 ${name} — PDF not found. Please re-upload.</p>`;
+        ref.innerHTML = `<p style="font-size:12px;color:#c4607a;margin:0">${name} — PDF not found. Please re-upload.</p>`;
       }
     } catch(e) { console.error('PDF load error', e); }
   }
@@ -4557,7 +4562,7 @@ const IdeaFullscreenModal = ({ idea, categories, onClose, onUpdate, onDelete, on
         <div style={{ flex:1, fontSize:12, color:C.textMuted }}>{catInfo?.label || idea.category}</div>
         <ExportMenu title={title} content={idea.captureId ? capture_toHtml(content) : content} meta={new Date(idea.created).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})} onSaveToNotebook={()=>onSaveToNotebook(idea)} />
         <button onClick={()=>onArchive(idea)} title={idea.status==='archived'?'Unarchive':'Archive'}
-          style={{ padding:'6px 12px', borderRadius:8, background:idea.status==='archived'?`${C.accent}25`:'transparent', border:`0.5px solid ${idea.status==='archived'?C.accent:C.border}`, color:idea.status==='archived'?C.accent:C.textMuted, fontSize:11.5, cursor:'pointer' }}>🗄 {idea.status==='archived'?'Unarchive':'Archive'}</button>
+          style={{ padding:'6px 12px', borderRadius:8, background:idea.status==='archived'?`${C.accent}25`:'transparent', border:`0.5px solid ${idea.status==='archived'?C.accent:C.border}`, color:idea.status==='archived'?C.accent:C.textMuted, fontSize:11.5, cursor:'pointer' }}>{idea.status==='archived'?'Unarchive':'Archive'}</button>
         <button onClick={()=>{ if(window.confirm(`Delete "${idea.title}"? It'll move to Recently Deleted.`)){ onDelete(idea.id); onClose(); } }}
           style={{ padding:'6px 12px', borderRadius:8, background:'transparent', border:`0.5px solid ${C.border}`, color:C.textMuted, fontSize:11.5, cursor:'pointer' }}>Delete</button>
         <button onClick={()=>{commit();onClose();}} style={{ background:'none', border:'none', fontSize:22, color:C.textMuted, cursor:'pointer', lineHeight:1 }}>✕</button>
@@ -4617,8 +4622,8 @@ const IdeaBank = () => {
   const updatePin = (id, note) => savePins(moodPins.map(p=>p.id===id?{...p,note}:p));
   const [showMoodboard, setShowMoodboard] = useState(false);
   const NB_DEFAULT_FOLDERS = [
-    {id:1,name:'All Notes',icon:'📝'}, {id:2,name:'Journal',icon:'📖'},
-    {id:3,name:'Ideas',icon:'💡'}, {id:4,name:'Bookmarks',icon:'🔖'},
+    {id:1,name:'All Notes',icon:''}, {id:2,name:'Journal',icon:''},
+    {id:3,name:'Ideas',icon:''}, {id:4,name:'Bookmarks',icon:''},
   ];
   const getNotebookFolders = () => { const s=localStorage.getItem('nylaos_nb_folders'); return s?JSON.parse(s):NB_DEFAULT_FOLDERS; };
   const [folderPickerIdea, setFolderPickerIdea] = useState(null);
@@ -4818,7 +4823,7 @@ const IdeaBank = () => {
               <button key={f.id} onClick={()=>{sendToNotebook(folderPickerIdea, f.id);setFolderPickerIdea(null);}}
                 style={{display:'flex',alignItems:'center',gap:8,width:'100%',textAlign:'left',padding:'9px 10px',borderRadius:9,background:'transparent',border:`0.5px solid ${C.border}`,color:C.text,fontSize:13,cursor:'pointer',marginBottom:6}}
                 onMouseEnter={e=>e.currentTarget.style.background=`${C.pink}30`} onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-                <span>{f.icon||'📁'}</span><span>{f.name}</span>
+                <span>{f.icon||''}</span><span>{f.name}</span>
               </button>
             ))}
             <button onClick={()=>setFolderPickerIdea(null)} style={{width:'100%',padding:'8px',borderRadius:9,background:'transparent',border:'none',color:C.textMuted,fontSize:12,cursor:'pointer',marginTop:4}}>Cancel</button>
@@ -4835,7 +4840,7 @@ const IdeaBank = () => {
         </div>}>Idea Bank</PageTitle>
       {!showTrash && (
         <Card style={{ padding:'10px 12px 10px 18px', marginBottom:16, display:'flex', gap:8, alignItems:'center', boxShadow:`0 10px 30px ${C.rose}10` }}>
-          <input value={quickIdea} onChange={e=>setQuickIdea(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter' && quickIdea.trim()){ save([{ id:Date.now(), title:quickIdea.trim(), content:'', category: filter!=='all'?filter:'personal', status:'new', created:new Date().toISOString() }, ...ideas]); setQuickIdea(''); toast('Idea saved 💡','success',1100); } }}
+          <input value={quickIdea} onChange={e=>setQuickIdea(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter' && quickIdea.trim()){ save([{ id:Date.now(), title:quickIdea.trim(), content:'', category: filter!=='all'?filter:'personal', status:'new', created:new Date().toISOString() }, ...ideas]); setQuickIdea(''); toast('Idea saved ','success',1100); } }}
             placeholder="Catch an idea before it floats away. Press Enter."
             style={{ flex:1, minWidth:0, border:'none', background:'transparent', color:C.text, fontSize:14.5, fontFamily:'inherit' }}/>
           <VoiceButton onText={t=>setQuickIdea(v=>(v?v+' ':'')+t)}/>
@@ -5060,7 +5065,7 @@ const IdeaBank = () => {
                           ))}
                         </div>
                       )}
-                      <button onClick={()=>setLinkPopoverId(linkPopoverId===idea.id?null:idea.id)} title="Connect to business" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>🔗 Connect</button>
+                      <button onClick={()=>setLinkPopoverId(linkPopoverId===idea.id?null:idea.id)} title="Connect to business" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>↗ Connect</button>
                       {linkPopoverId===idea.id && (
                         <div onClick={e=>e.stopPropagation()} style={{position:'absolute',top:'110%',left:0,zIndex:220,background:C.card,border:`0.5px solid ${C.border}`,borderRadius:10,boxShadow:'0 6px 20px rgba(0,0,0,0.15)',padding:8,minWidth:170,maxHeight:320,overflowY:'auto'}}>
                           <div style={{fontSize:10,color:C.textMuted,marginBottom:4}}>Connect to business{ideaVentures.length===0?' (none yet)':''}</div>
@@ -5070,10 +5075,10 @@ const IdeaBank = () => {
                           ); })}
                         </div>
                       )}
-                      <button onClick={()=>archiveIdea(idea)} title={idea.status==='archived'?'Unarchive':'Archive'} style={{padding:'4px 10px',borderRadius:8,background:idea.status==='archived'?`${C.accent}25`:'transparent',border:`0.5px solid ${idea.status==='archived'?C.accent:C.border}`,color:idea.status==='archived'?C.accent:C.textMuted,fontSize:10.5,cursor:'pointer'}}>🗄 {idea.status==='archived'?'Unarchive':'Archive'}</button>
+                      <button onClick={()=>archiveIdea(idea)} title={idea.status==='archived'?'Unarchive':'Archive'} style={{padding:'4px 10px',borderRadius:8,background:idea.status==='archived'?`${C.accent}25`:'transparent',border:`0.5px solid ${idea.status==='archived'?C.accent:C.border}`,color:idea.status==='archived'?C.accent:C.textMuted,fontSize:10.5,cursor:'pointer'}}>{idea.status==='archived'?'Unarchive':'Archive'}</button>
                       <div style={{position:'relative',display:'inline-block'}}>
                         <button onClick={()=>setHistoryOpenId(historyOpenId===idea.id?null:idea.id)} title="Version History" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>
-                          🕐 History{idea.versionHistory?.length?` (${idea.versionHistory.length})`:''}
+                          History{idea.versionHistory?.length?` (${idea.versionHistory.length})`:''}
                         </button>
                         {historyOpenId===idea.id && (
                           <VersionHistoryPanel entity={idea} trackedFields={IDEA_TRACKED_FIELDS}
@@ -5083,26 +5088,26 @@ const IdeaBank = () => {
                       </div>
                       <ExportMenu title={idea.title} content={idea.content} meta={new Date(idea.created).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})} />
                       {idea.notebookPageId ? (
-                        <button onClick={()=>openNotebookPage(idea.notebookPageId)} title="Open Notebook Page" style={{padding:'4px 10px',borderRadius:8,background:`${C.accent}25`,border:`0.5px solid ${C.accent}`,color:C.accent,fontSize:10.5,cursor:'pointer',fontWeight:500}}>📓 Open Page</button>
+                        <button onClick={()=>openNotebookPage(idea.notebookPageId)} title="Open Notebook Page" style={{padding:'4px 10px',borderRadius:8,background:`${C.accent}25`,border:`0.5px solid ${C.accent}`,color:C.accent,fontSize:10.5,cursor:'pointer',fontWeight:500}}>Open Page</button>
                       ) : (
-                        <button onClick={()=>setFolderPickerIdea(idea)} title="Save to Notebook" style={{padding:'4px 10px',borderRadius:8,background:`${C.pink}50`,border:`0.5px solid ${C.border}`,color:C.accent,fontSize:10.5,cursor:'pointer'}}>📓</button>
+                        <button onClick={()=>setFolderPickerIdea(idea)} title="Save to Notebook" style={{padding:'4px 10px',borderRadius:8,background:`${C.pink}50`,border:`0.5px solid ${C.border}`,color:C.accent,fontSize:10.5,cursor:'pointer'}}></button>
                       )}
                       {idea.taskId ? (
                         <button onClick={()=>window._navigateTo&&window._navigateTo('tasks','Today')} title="View Task" style={{padding:'4px 10px',borderRadius:8,background:'#4285f425',border:'0.5px solid #4285f4',color:'#4285f4',fontSize:10.5,cursor:'pointer',fontWeight:500}}>✓ In Tasks</button>
                       ) : (
-                        <button onClick={()=>convertToTask(idea)} title="Convert to Task" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>☑ To Task</button>
+                        <button onClick={()=>convertToTask(idea)} title="Convert to Task" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>✓ To Task</button>
                       )}
                       {idea.calendarEventId ? (
-                        <button onClick={()=>window._navigateTo&&window._navigateTo('calendar','Monthly')} title="View on Calendar" style={{padding:'4px 10px',borderRadius:8,background:'#34a85325',border:'0.5px solid #34a853',color:'#34a853',fontSize:10.5,cursor:'pointer',fontWeight:500}}>📅 On Calendar</button>
+                        <button onClick={()=>window._navigateTo&&window._navigateTo('calendar','Monthly')} title="View on Calendar" style={{padding:'4px 10px',borderRadius:8,background:'#34a85325',border:'0.5px solid #34a853',color:'#34a853',fontSize:10.5,cursor:'pointer',fontWeight:500}}>On Calendar</button>
                       ) : (
-                        <button onClick={()=>setCalendarPromptId(idea.id)} title="Add to Calendar" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>📅 To Calendar</button>
+                        <button onClick={()=>setCalendarPromptId(idea.id)} title="Add to Calendar" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>To Calendar</button>
                       )}
                       {idea.projectId ? (
-                        <button onClick={()=>window._navigateTo&&window._navigateTo('tasks','Projects')} title="View Project" style={{padding:'4px 10px',borderRadius:8,background:'#9080d825',border:'0.5px solid #9080d8',color:'#9080d8',fontSize:10.5,cursor:'pointer',fontWeight:500}}>📁 Project</button>
+                        <button onClick={()=>window._navigateTo&&window._navigateTo('tasks','Projects')} title="View Project" style={{padding:'4px 10px',borderRadius:8,background:'#9080d825',border:'0.5px solid #9080d8',color:'#9080d8',fontSize:10.5,cursor:'pointer',fontWeight:500}}>Project</button>
                       ) : (
-                        <button onClick={()=>convertToProject(idea)} title="Convert to Project" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>📁 To Project</button>
+                        <button onClick={()=>convertToProject(idea)} title="Convert to Project" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>To Project</button>
                       )}
-                      <button onClick={()=>sendToAgent(idea)} title="Send to Agent" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>🤖 Send to Agent</button>
+                      <button onClick={()=>sendToAgent(idea)} title="Send to Agent" style={{padding:'4px 10px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>Send to Agent</button>
                       <select value={idea.category} onChange={e=>updateIdea(idea.id,'category',e.target.value)}
                         style={{padding:'4px 8px',borderRadius:8,border:`0.5px solid ${C.border}`,background:'transparent',color:C.textMuted,fontSize:10.5,cursor:'pointer'}}>
                         {IDEA_CATEGORIES.filter(c=>c.key!=='all').map(c=><option key={c.key} value={c.key}>{c.label}</option>)}
@@ -5119,14 +5124,14 @@ const IdeaBank = () => {
       </div>
       {filtered.length===0&&(
         <div style={{textAlign:'center',padding:'48px 20px',color:C.textMuted}}>
-          <div style={{fontSize:32,marginBottom:8}}>💡</div>
+          <div style={{fontSize:32,marginBottom:8}}></div>
           <div style={{fontSize:14,fontStyle:'italic'}}>No ideas yet. Your best idea is one click away.</div>
         </div>
       )}
       {/* ── Moodboard ── */}
       <div style={{padding:'0 4px',marginBottom:16}}>
         <button onClick={()=>setShowMoodboard(!showMoodboard)} style={{display:'flex',alignItems:'center',gap:8,padding:'8px 14px',borderRadius:10,background:`${C.pink}40`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:12.5,cursor:'pointer',fontWeight:500,width:'100%',justifyContent:'space-between'}}>
-          <span>🎨 Moodboard {moodPins.length>0?'('+moodPins.length+')':''}</span>
+          <span>Moodboard {moodPins.length>0?'('+moodPins.length+')':''}</span>
           <span style={{fontSize:10,transition:'transform 0.2s',transform:showMoodboard?'rotate(180deg)':'rotate(0deg)'}}>▼</span>
         </button>
       </div>
@@ -5138,7 +5143,7 @@ const IdeaBank = () => {
               onKeyDown={e=>e.key==='Enter'&&addPinFromUrl()}
               style={{flex:1,minWidth:200,padding:'9px 14px',borderRadius:10,border:`0.5px solid ${C.border}`,background:C.pinkLight,color:C.text,fontSize:12.5,fontFamily:'inherit'}}/>
             <button onClick={addPinFromUrl} style={{padding:'9px 18px',borderRadius:10,background:C.rose,color:'#fff',border:'none',fontSize:12.5,cursor:'pointer'}}>+ Pin</button>
-            <button onClick={()=>fileRef.current?.click()} style={{padding:'9px 16px',borderRadius:10,background:`${C.pink}80`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:12.5,cursor:'pointer'}}>📁 Upload</button>
+            <button onClick={()=>fileRef.current?.click()} style={{padding:'9px 16px',borderRadius:10,background:`${C.pink}80`,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:12.5,cursor:'pointer'}}>Upload</button>
             <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e=>handleFiles(e.target.files)}/>
           </div>
 
@@ -5155,7 +5160,7 @@ const IdeaBank = () => {
             }}>
             {moodPins.length===0&&(
               <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:200,color:C.textMuted,gap:8}}>
-                <div style={{fontSize:36}}>🎨</div>
+                <div style={{fontSize:36}}></div>
                 <div style={{fontSize:14,fontStyle:'italic'}}>Drag & drop images, paste a URL, or upload</div>
                 <div style={{fontSize:11}}>Build your vision board</div>
               </div>
@@ -5191,10 +5196,10 @@ const nbSvg = d => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" s
 const NotebookPanel = ({ sub }) => {
   const FK = 'nylaos_nb_folders', PK = 'nylaos_nb_pages';
   const DEFAULT_FOLDERS = [
-    {id:1,name:'All Notes',icon:'📝',parentId:null},
-    {id:2,name:'Journal',  icon:'📖',parentId:null},
-    {id:3,name:'Ideas',    icon:'💡',parentId:null},
-    {id:4,name:'Bookmarks',icon:'🔖',parentId:null},
+    {id:1,name:'All Notes',icon:'',parentId:null},
+    {id:2,name:'Journal',  icon:'',parentId:null},
+    {id:3,name:'Ideas',    icon:'',parentId:null},
+    {id:4,name:'Bookmarks',icon:'',parentId:null},
   ];
   const [folders, setFolders] = useState(()=>{ const s=localStorage.getItem(FK); return s?JSON.parse(s):DEFAULT_FOLDERS; });
   const [pages, setPages] = useState(()=>JSON.parse(localStorage.getItem(PK)||'[]'));
@@ -5354,9 +5359,9 @@ const NotebookPanel = ({ sub }) => {
         try {
           const pdfKey = `pdf_${Date.now()}_${i}`;
           await pdfDb.save(pdfKey, file);
-          content = `<div contenteditable="false" data-pdf-key="${pdfKey}" data-pdf-name="${nbEscText(file.name)}" style="margin:12px 0;user-select:none;border-radius:10px;overflow:hidden;border:0.5px solid #f0d0dc"><div style="padding:8px 14px;background:#faf5f8;font-size:12px;color:#9c7090">📄 ${nbEscText(file.name)} — loading...</div></div><p><br></p>`;
+          content = `<div contenteditable="false" data-pdf-key="${pdfKey}" data-pdf-name="${nbEscText(file.name)}" style="margin:12px 0;user-select:none;border-radius:10px;overflow:hidden;border:0.5px solid #f0d0dc"><div style="padding:8px 14px;background:#faf5f8;font-size:12px;color:#9c7090">${nbEscText(file.name)} — loading...</div></div><p><br></p>`;
         } catch(e) {
-          content = `<p><em>📄 Could not save PDF: <strong>${nbEscText(file.name)}</strong></em></p><p><br></p>`;
+          content = `<p><em>Could not save PDF: <strong>${nbEscText(file.name)}</strong></em></p><p><br></p>`;
         }
       } else {
         try {
@@ -5405,7 +5410,7 @@ const NotebookPanel = ({ sub }) => {
 
   const addFolder = () => {
     if(!newFolderName.trim()) return;
-    const f={id:Date.now(),name:newFolderName.trim(),icon:'📁',parentId:newFolderParentId};
+    const f={id:Date.now(),name:newFolderName.trim(),icon:'',parentId:newFolderParentId};
     saveFolders([...folders,f]); setActiveFid(f.id); setNewFolderName(''); setShowNewFolder(false);
     setNewFolderParentId(null);
     if(newFolderParentId) setExpandedFids(s=>{const ns=new Set(s);ns.add(newFolderParentId);return ns;});
@@ -5542,7 +5547,7 @@ const NotebookPanel = ({ sub }) => {
                     style:{background:'none',border:'none',cursor:'pointer',color:C.textMuted,fontSize:12,padding:'0 3px',flexShrink:0,lineHeight:1},
                     onMouseEnter:e=>e.currentTarget.style.color='#e05',
                     onMouseLeave:e=>e.currentTarget.style.color=C.textMuted
-                  },'🗑')
+                  },'')
                 ),
                 /* inline subfolder input */
                 showNewFolder&&newFolderParentId===folder.id&&React.createElement('div',{
@@ -5613,10 +5618,10 @@ const NotebookPanel = ({ sub }) => {
                 {isHovered&&!editingPgId&&(<>
                   <button onClick={e=>{e.stopPropagation();setMoveMenuPid(moveMenuPid===p.id?null:p.id);}} title="Move to folder"
                     style={{background:'none',border:'none',cursor:'pointer',color:C.textMuted,fontSize:11,flexShrink:0,lineHeight:1,padding:'1px 2px'}}
-                    onMouseEnter={e=>e.currentTarget.style.color=C.rose} onMouseLeave={e=>e.currentTarget.style.color=C.textMuted}>📁</button>
+                    onMouseEnter={e=>e.currentTarget.style.color=C.rose} onMouseLeave={e=>e.currentTarget.style.color=C.textMuted}></button>
                   <button onClick={()=>deletePage(p.id)} title="Delete page"
                     style={{background:'none',border:'none',cursor:'pointer',color:C.textMuted,fontSize:12,flexShrink:0,lineHeight:1,padding:'1px 2px'}}
-                    onMouseEnter={e=>e.currentTarget.style.color='#e04060'} onMouseLeave={e=>e.currentTarget.style.color=C.textMuted}>🗑</button>
+                    onMouseEnter={e=>e.currentTarget.style.color='#e04060'} onMouseLeave={e=>e.currentTarget.style.color=C.textMuted}></button>
                 </>)}
                 {moveMenuPid===p.id&&(
                   <div style={{position:'absolute',right:0,top:'100%',zIndex:200,background:C.cream,border:`0.5px solid ${C.border}`,borderRadius:10,padding:'5px 0',boxShadow:`0 6px 20px ${C.pink}60`,minWidth:160}}
@@ -5627,7 +5632,7 @@ const NotebookPanel = ({ sub }) => {
                         style={{width:'100%',padding:'6px 12px',background:'none',border:'none',textAlign:'left',fontSize:12,color:C.text,cursor:'pointer',display:'flex',alignItems:'center',gap:7}}
                         onMouseEnter={e=>e.currentTarget.style.background=C.pinkLight}
                         onMouseLeave={e=>e.currentTarget.style.background='none'}>
-                        <span>{f.icon||'📁'}</span><span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{f.name}</span>
+                        <span>{f.icon||''}</span><span style={{overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{f.name}</span>
                       </button>
                     ))}
                     {moveFolders.length===0&&<div style={{padding:'6px 12px',fontSize:11.5,color:C.textMuted,fontStyle:'italic'}}>No other folders</div>}
@@ -5682,7 +5687,7 @@ const NotebookPanel = ({ sub }) => {
               <ExportMenu title={activePage.name} content={activePage.content} meta={activePage.updated?new Date(activePage.updated).toLocaleString():''} />
               <div style={{position:'relative'}}>
                 <button onClick={()=>setShowPageHistory(s=>!s)} title="Version History" style={{padding:'4px 11px',borderRadius:8,background:'transparent',border:`0.5px solid ${C.border}`,color:C.textMuted,fontSize:11,cursor:'pointer',flexShrink:0}}>
-                  🕐{activePage.versionHistory?.length?` (${activePage.versionHistory.length})`:''}
+                  {activePage.versionHistory?.length?` (${activePage.versionHistory.length})`:''}
                 </button>
                 {showPageHistory && (
                   <VersionHistoryPanel entity={activePage} trackedFields={NB_TRACKED_FIELDS}
@@ -5695,7 +5700,7 @@ const NotebookPanel = ({ sub }) => {
                 Notebook
               </button>}
               {!nbPhone && <button onClick={()=>window._exportToGoogleDrive()} title="Export all notebooks to a new Google Doc" style={{padding:'4px 11px',borderRadius:8,background:'rgba(66,133,244,0.08)',border:'0.5px solid rgba(66,133,244,0.33)',color:'#4285f4',fontSize:11,cursor:'pointer',flexShrink:0,display:'flex',alignItems:'center',gap:4}}>
-                {"📝 Docs"}
+                {"Docs"}
               </button>}
               {!nbPhone && (nbFileLinked?(
                 <button onClick={()=>{window.unlinkNotebookFile();setNbFileLinked(false);}} title="Auto-saving to local file — click to unlink" style={{padding:'4px 11px',borderRadius:8,background:`#68c97a22`,border:`0.5px solid #68c97a66`,color:'#3a8a4a',fontSize:11,cursor:'pointer',flexShrink:0,display:'flex',alignItems:'center',gap:4}}>
@@ -5798,7 +5803,7 @@ const NotebookPanel = ({ sub }) => {
                 <div style={{fontSize:9.5,color:C.textMuted,fontWeight:700,letterSpacing:0.8,textTransform:'uppercase',marginBottom:5}}>Linked from</div>
                 <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
                   {backlinks.map(p=>(
-                    <button key={p.id} onClick={()=>setActivePid(p.id)} style={{padding:'3px 10px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.accent,fontSize:11,cursor:'pointer'}}>📎 {p.name}</button>
+                    <button key={p.id} onClick={()=>setActivePid(p.id)} style={{padding:'3px 10px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.accent,fontSize:11,cursor:'pointer'}}>{p.name}</button>
                   ))}
                 </div>
               </div>
@@ -5806,13 +5811,13 @@ const NotebookPanel = ({ sub }) => {
           </>
         ):(
           <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:14,color:C.textMuted}}>
-            <div style={{fontSize:42}}>📝</div>
+            <div style={{fontSize:42}}></div>
             <div style={{fontFamily:"'DM Serif Display',serif",fontSize:18,color:C.rose}}>Your notes live here</div>
             <div style={{fontSize:13,color:C.textMuted}}>Select a note or start fresh</div>
             <div style={{display:'flex',gap:10}}>
-              <button onClick={addDailyNote} style={{padding:'9px 20px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>📅 Daily Note</button>
+              <button onClick={addDailyNote} style={{padding:'9px 20px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>Daily Note</button>
               <button onClick={addPage} style={{padding:'9px 20px',borderRadius:10,background:C.rose,color:'#fff',border:'none',fontSize:13,cursor:'pointer'}}>+ New Page</button>
-              <button onClick={()=>fileInputRef.current&&fileInputRef.current.click()} style={{padding:'9px 20px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>📎 Upload File</button>
+              <button onClick={()=>fileInputRef.current&&fileInputRef.current.click()} style={{padding:'9px 20px',borderRadius:10,background:C.pinkLight,border:`0.5px solid ${C.border}`,color:C.rose,fontSize:13,cursor:'pointer'}}>Upload File</button>
             </div>
           </div>
         )}
@@ -5824,8 +5829,8 @@ const NotebookPanel = ({ sub }) => {
 /* ── Period Tracker ─────────────────────────────────────────────── */
 /* ── Period & cycle ──────────────────────────────────────────────── */
 const CYCLE_DAYS_KEY = 'nylaos_cycle_days';
-const FLOWS = [['none','None','○'],['spotting','Spotting','·'],['light','Light','💧'],['medium','Medium','💧💧'],['heavy','Heavy','💧💧💧']];
-const MOODS = [['😌','Calm'],['😊','Happy'],['😐','Meh'],['😢','Sad'],['😤','Irritable'],['😰','Anxious'],['🥰','Loving'],['😴','Tired']];
+const FLOWS = [['none','None','○'],['spotting','Spotting','·'],['light','Light',''],['medium','Medium',''],['heavy','Heavy','']];
+const MOODS = [['','Calm'],['','Happy'],['','Meh'],['','Sad'],['','Irritable'],['','Anxious'],['','Loving'],['','Tired']];
 const SYMPTOMS = ['Cramping','Bloating','Headache','Fatigue','Mood swings','Cravings','Tender breasts','Backache','Nausea','Insomnia','Acne','Spotting','Low libido','High libido','Clear skin','Glowing'];
 const PHASE_TIPS = {
   Menstrual:  { vibe:'Rest & reflect', eat:'Iron-rich foods, dark leafy greens, lentils, dark chocolate, warm soups.', move:'Gentle yoga, walks, stretching — or full rest.', work:'Review, plan and journal. Keep big launches off these days if you can.', energy:'Low — be gentle with yourself.' },
@@ -5884,7 +5889,7 @@ const PeriodOverview = () => {
   const pred = periodPredictions(P.periods, P.stats);
   const last = P.periods[P.periods.length-1];
   const ongoing = last && !last.end && dayDiff(last.start, today) <= 10;
-  const startPeriod = (k=today) => { if (P.periods.some(p=>p.start===k)) return; P.savePeriods([...P.periods, { id:Date.now(), start:k }]); P.saveDay(k, { flow: P.days[k]?.flow||'medium' }); toast('Period logged 🩸 predictions updated','success',1800); };
+  const startPeriod = (k=today) => { if (P.periods.some(p=>p.start===k)) return; P.savePeriods([...P.periods, { id:Date.now(), start:k }]); P.saveDay(k, { flow: P.days[k]?.flow||'medium' }); toast('Period logged predictions updated','success',1800); };
   const endPeriod = () => { P.savePeriods(P.periods.map(p=>p.id===last.id?{...p,end:today}:p)); toast('Period end logged','success',1400); };
   const tips = cycle ? PHASE_TIPS[cycle.name] : null;
   const view = new Date(); view.setDate(1); view.setMonth(view.getMonth()+monthOffset);
@@ -5902,7 +5907,7 @@ const PeriodOverview = () => {
     <div className="fade-in" style={{ maxWidth:560 }}>
       <PageTitle subtitle="Log your last period and predictions start right away">Cycle</PageTitle>
       <Card style={{ padding:'24px' }}>
-        <EmptyState icon="🌸" title="When did your last period start?" text="Log it once and your cycle day, phase, next period and fertile window appear here and on Home and Calendar."
+        <EmptyState icon="" title="When did your last period start?" text="Log it once and your cycle day, phase, next period and fertile window appear here and on Home and Calendar."
           action={<div style={{ display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap' }}>
             <button onClick={()=>startPeriod()} style={{ padding:'9px 18px', borderRadius:20, background:C.rose, color:'#fff', border:'none', cursor:'pointer' }}>It started today</button>
             <input type="date" value={manual} max={today} onChange={e=>setManual(e.target.value)} style={socialField}/>
@@ -5916,7 +5921,7 @@ const PeriodOverview = () => {
       <PageTitle subtitle={P.stats.fromHistory ? `Average cycle ${P.stats.cycleLength} days · period ${P.stats.periodLength} days (from your history)` : `Using a ${P.stats.cycleLength}-day cycle until you've logged a few periods`}
         right={ongoing
           ? <button onClick={endPeriod} style={{ padding:'9px 18px', borderRadius:20, background:C.card, color:C.rose, border:`0.5px solid ${C.rose}`, fontSize:13, cursor:'pointer' }}>My period ended today</button>
-          : <button onClick={()=>startPeriod()} style={{ padding:'9px 18px', borderRadius:20, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>🩸 My period started</button>}>Cycle</PageTitle>
+          : <button onClick={()=>startPeriod()} style={{ padding:'9px 18px', borderRadius:20, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>My period started</button>}>Cycle</PageTitle>
       {pred.stale && <Card style={{ marginBottom:14, borderLeft:'3px solid #c4904a', padding:'12px 16px' }}><div style={{ fontSize:13, color:C.text }}>Your last logged period was {dayDiff(last.start, today)} days ago, so today's phase is an estimate. <button onClick={()=>window._navigateTo('period','History')} style={{ color:C.rose, background:'none', border:'none', cursor:'pointer', fontSize:13, padding:0 }}>Add your recent periods →</button></div></Card>}
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr':'300px minmax(0,1fr)', gap:14, marginBottom:14 }}>
         <Card style={{ padding:'18px', background:`linear-gradient(160deg, ${cycle.color}1c, ${C.card})` }}>
@@ -5928,14 +5933,14 @@ const PeriodOverview = () => {
         </Card>
         <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(150px,1fr))', gap:12 }}>
-            <StatTile icon="🩸" label={pred.late>0?'Period is late':'Next period'} value={pred.late>0?`${pred.late} day${pred.late===1?'':'s'}`:pred.daysUntil===0?'Today':pred.daysUntil===1?'Tomorrow':`${pred.daysUntil} days`} sub={pred.late>0?'Log it when it starts':localDate(pred.next).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} color="#d0607a"/>
-            <StatTile icon="🌷" label="Fertile window" value={localDate(pred.fertileStart).toLocaleDateString('en-US',{month:'short',day:'numeric'})} sub={`to ${localDate(pred.fertileEnd).toLocaleDateString('en-US',{month:'short',day:'numeric'})} · ovulation ~${localDate(pred.ovulation).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`} color="#c4607a"/>
-            <StatTile icon="🌙" label="PMS days start" value={localDate(pred.pmsStart).toLocaleDateString('en-US',{month:'short',day:'numeric'})} sub="Plan a softer week" color="#5b8ed6"/>
+            <StatTile icon="" label={pred.late>0?'Period is late':'Next period'} value={pred.late>0?`${pred.late} day${pred.late===1?'':'s'}`:pred.daysUntil===0?'Today':pred.daysUntil===1?'Tomorrow':`${pred.daysUntil} days`} sub={pred.late>0?'Log it when it starts':localDate(pred.next).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})} color="#d0607a"/>
+            <StatTile icon="" label="Fertile window" value={localDate(pred.fertileStart).toLocaleDateString('en-US',{month:'short',day:'numeric'})} sub={`to ${localDate(pred.fertileEnd).toLocaleDateString('en-US',{month:'short',day:'numeric'})} · ovulation ~${localDate(pred.ovulation).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`} color="#c4607a"/>
+            <StatTile icon="☾" label="PMS days start" value={localDate(pred.pmsStart).toLocaleDateString('en-US',{month:'short',day:'numeric'})} sub="Plan a softer week" color="#5b8ed6"/>
           </div>
           <Card>
             <SectionHeading>For today</SectionHeading>
             <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(170px,1fr))', gap:12 }}>
-              {[['⚡ Energy',tips.energy],['💼 Work',tips.work],['🥗 Eat',tips.eat],['🏃 Move',tips.move]].map(([l,t])=>(
+              {[['↯ Energy',tips.energy],['Work',tips.work],['Eat',tips.eat],['Move',tips.move]].map(([l,t])=>(
                 <div key={l}><div style={{ fontSize:11.5, fontWeight:600, color:cycle.color, marginBottom:3 }}>{l}</div><div style={{ fontSize:12.5, color:C.text, lineHeight:1.55 }}>{t}</div></div>
               ))}
             </div>
@@ -5999,9 +6004,9 @@ const DailyLog = () => {
         <FieldLabel>Flow</FieldLabel>
         <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:16 }}>{FLOWS.map(([k,l,ic])=>chip((entry.flow||'none')===k, `${ic} ${l}`, ()=>setFlow(k), '#e57373'))}</div>
         <FieldLabel>Mood</FieldLabel>
-        <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:16 }}>{MOODS.map(([e,l])=>chip(entry.mood===l, `${e} ${l}`, ()=>P.saveDay(dateKey,{ mood: entry.mood===l?null:l }), C.accent))}</div>
+        <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:16 }}>{MOODS.map(([e,l])=>chip(entry.mood===l, l, ()=>P.saveDay(dateKey,{ mood: entry.mood===l?null:l }), C.accent))}</div>
         <FieldLabel>Energy</FieldLabel>
-        <div style={{ display:'flex', gap:6, marginBottom:16, flexWrap:'wrap' }}>{[1,2,3,4,5].map(n=>chip(entry.energy===n, '⚡'.repeat(n), ()=>P.saveDay(dateKey,{ energy: entry.energy===n?null:n }), '#c4904a'))}</div>
+        <div style={{ display:'flex', gap:6, marginBottom:16, flexWrap:'wrap' }}>{[1,2,3,4,5].map(n=>chip(entry.energy===n, '↯'.repeat(n), ()=>P.saveDay(dateKey,{ energy: entry.energy===n?null:n }), '#c4904a'))}</div>
         <FieldLabel>Symptoms</FieldLabel>
         <div style={{ display:'flex', gap:6, flexWrap:'wrap', marginBottom:16 }}>{SYMPTOMS.map(sym=>chip(symptoms.includes(sym), sym, ()=>toggleSym(sym)))}</div>
         <FieldLabel>Notes</FieldLabel>
@@ -6017,9 +6022,9 @@ const DailyLog = () => {
             <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
               <span style={{ fontSize:12.5, fontWeight:600, color:C.text }}>{localDate(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span>
               {c && <span style={{ fontSize:10.5, padding:'2px 8px', borderRadius:10, background:`${c.color}22`, color:C.text }}>{c.name} · day {c.day}</span>}
-              {v.flow && v.flow!=='none' && <span style={{ fontSize:11 }}>🩸 {v.flow}</span>}
-              {v.mood && <span style={{ fontSize:11 }}>{(MOODS.find(m=>m[1]===v.mood)||[''])[0]} {v.mood}</span>}
-              {v.energy && <span style={{ fontSize:11 }}>{'⚡'.repeat(v.energy)}</span>}
+              {v.flow && v.flow!=='none' && <span style={{ fontSize:11 }}>{v.flow}</span>}
+              {v.mood && <span style={{ fontSize:11 }}>{v.mood}</span>}
+              {v.energy && <span style={{ fontSize:11 }}>{'↯'.repeat(v.energy)}</span>}
             </div>
             {(v.symptoms||[]).length>0 && <div style={{ fontSize:11.5, color:C.textLight, marginTop:4 }}>{v.symptoms.join(' · ')}</div>}
             {v.note && <div style={{ fontSize:12.5, color:C.text, marginTop:4, lineHeight:1.55 }}>{v.note}</div>}
@@ -6061,10 +6066,10 @@ const CycleHistory = () => {
         </div>
       </Card>
       <div style={{ display:'flex', flexDirection:'column', gap:8, marginBottom:14 }}>
-        {rows.length===0 && <EmptyState icon="🌸" title="No periods logged yet" text="Add your recent periods above."/>}
+        {rows.length===0 && <EmptyState icon="" title="No periods logged yet" text="Add your recent periods above."/>}
         {rows.map((p,i)=>{ const nextStart = rows[i-1]?.start; const gap = nextStart ? dayDiff(p.start, nextStart) : null; return (
           <Card key={p.id} style={{ padding:'11px 15px', display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
-            <span style={{ fontSize:18 }}>🩸</span>
+            <span style={{ fontSize:18 }}></span>
             <div style={{ flex:1, minWidth:160 }}>
               <div style={{ fontSize:13.5, color:C.text, fontWeight:500 }}>{localDate(p.start).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>
               <div style={{ fontSize:11.5, color:C.textMuted }}>{p.end?`${dayDiff(p.start,p.end)+1}-day period`:'End not logged'}{gap?` · ${gap}-day cycle`:' · current cycle'}</div>
@@ -6102,7 +6107,7 @@ const PhaseLearning = () => {
               <span style={{ fontSize:12, color:C.textLight, marginLeft:'auto' }}>{p.label}</span>
             </div>
             <div style={{ fontSize:13, fontStyle:'italic', color:C.textLight, marginBottom:10 }}>{t.vibe} — {t.energy}</div>
-            {[['🥗 Eat',t.eat],['🏃 Move',t.move],['💼 Work & create',t.work]].map(([l,v])=>(
+            {[['Eat',t.eat],['Move',t.move],['Work & create',t.work]].map(([l,v])=>(
               <div key={l} style={{ marginBottom:8 }}><div style={{ fontSize:11.5, fontWeight:600, color:p.color }}>{l}</div><div style={{ fontSize:12.5, color:C.text, lineHeight:1.55 }}>{v}</div></div>
             ))}
           </Card>
@@ -6154,16 +6159,16 @@ migrateBusinessTasks();
 
 /* ── Social Media Tracker ──────────────────────────────────────────── */
 const SOCIAL_PLATFORMS = [
-  { id:'instagram', label:'Instagram',   emoji:'📷', color:'#C13584' },
-  { id:'tiktok',    label:'TikTok',      emoji:'🎵', color:'#25252c' },
+  { id:'instagram', label:'Instagram',   emoji:'', color:'#C13584' },
+  { id:'tiktok',    label:'TikTok',      emoji:'', color:'#25252c' },
   { id:'youtube',   label:'YouTube',     emoji:'▶️', color:'#e53935' },
-  { id:'pinterest', label:'Pinterest',   emoji:'📌', color:'#e60023' },
+  { id:'pinterest', label:'Pinterest',   emoji:'·', color:'#e60023' },
   { id:'twitter',   label:'X / Twitter', emoji:'✦',  color:'#25252c' },
-  { id:'facebook',  label:'Facebook',    emoji:'📘', color:'#1877f2' },
-  { id:'linkedin',  label:'LinkedIn',    emoji:'💼', color:'#0a66c2' },
+  { id:'facebook',  label:'Facebook',    emoji:'', color:'#1877f2' },
+  { id:'linkedin',  label:'LinkedIn',    emoji:'', color:'#0a66c2' },
   { id:'threads',   label:'Threads',     emoji:'@',  color:'#25252c' },
-  { id:'substack',  label:'Substack',    emoji:'✉️', color:'#ff6719' },
-  { id:'snapchat',  label:'Snapchat',    emoji:'👻', color:'#e6c800' },
+  { id:'substack',  label:'Substack',    emoji:'', color:'#ff6719' },
+  { id:'snapchat',  label:'Snapchat',    emoji:'', color:'#e6c800' },
 ];
 const platformInfo = id => SOCIAL_PLATFORMS.find(p=>p.id===id) || { label:id||'Other', emoji:'✦', color:C.textMuted };
 
@@ -6437,10 +6442,10 @@ const SocialOverview = () => {
     <div className="fade-in" style={{ maxWidth:980 }}>
       <PageTitle subtitle="Your content engine at a glance" right={<button onClick={()=>setEditing({ date:today })} style={{ padding:'9px 18px', borderRadius:20, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer' }}>+ Plan a post</button>}>Social Media</PageTitle>
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr 1fr':'repeat(4,1fr)', gap:12, marginBottom:14 }}>
-        <StatTile icon="👥" label="Followers" value={fmtNum(totalFollowers)} sub={accounts.length ? `${growth30>=0?'+':''}${fmtNum(growth30)} in 30 days` : 'Add your accounts'}/>
-        <StatTile icon="📅" label="Posted this month" value={postedThisMonth} sub={monthlyGoal?`Goal ${monthlyGoal} · ${Math.round(postedThisMonth/monthlyGoal*100)}%`:'Set weekly goals on accounts'} color={C.accent}/>
-        <StatTile icon="💬" label="Avg engagement" value={avgEng===null?'—':`${avgEng.toFixed(1)}%`} sub={engs.length?`across ${engs.length} posts with results`:'Log results on posted content'} color="#5b8ed6"/>
-        <StatTile icon="🔥" label="Posting streak" value={`${streak} wk${streak===1?'':'s'}`} sub={deals.length?`$${fmtNum(earned)} earned · $${fmtNum(pending)} pending`:'Weeks in a row with a post'} color="#c4904a"/>
+        <StatTile icon="" label="Followers" value={fmtNum(totalFollowers)} sub={accounts.length ? `${growth30>=0?'+':''}${fmtNum(growth30)} in 30 days` : 'Add your accounts'}/>
+        <StatTile icon="" label="Posted this month" value={postedThisMonth} sub={monthlyGoal?`Goal ${monthlyGoal} · ${Math.round(postedThisMonth/monthlyGoal*100)}%`:'Set weekly goals on accounts'} color={C.accent}/>
+        <StatTile icon="" label="Avg engagement" value={avgEng===null?'—':`${avgEng.toFixed(1)}%`} sub={engs.length?`across ${engs.length} posts with results`:'Log results on posted content'} color="#5b8ed6"/>
+        <StatTile icon="" label="Posting streak" value={`${streak} wk${streak===1?'':'s'}`} sub={deals.length?`$${fmtNum(earned)} earned · $${fmtNum(pending)} pending`:'Weeks in a row with a post'} color="#c4904a"/>
       </div>
 
       <Card style={{ marginBottom:14 }}>
@@ -6467,7 +6472,7 @@ const SocialOverview = () => {
             <SectionHeading style={{ marginBottom:0 }}>Accounts</SectionHeading>
             <button onClick={()=>go('Accounts')} style={{ fontSize:12, color:C.rose, background:'none', border:'none', cursor:'pointer' }}>Manage →</button>
           </div>
-          {accounts.length===0 && <EmptyState icon="📷" title="No accounts yet" text="Add Instagram, TikTok, YouTube and more to track growth." action={<button onClick={()=>go('Accounts')} style={{ padding:'7px 16px', borderRadius:20, background:C.rose, color:'#fff', border:'none', cursor:'pointer' }}>Add an account</button>}/>}
+          {accounts.length===0 && <EmptyState icon="" title="No accounts yet" text="Add Instagram, TikTok, YouTube and more to track growth." action={<button onClick={()=>go('Accounts')} style={{ padding:'7px 16px', borderRadius:20, background:C.rose, color:'#fff', border:'none', cursor:'pointer' }}>Add an account</button>}/>}
           {accounts.map(a=>{ const p = platformInfo(a.platform); const g = growthSince(a,30); const goalPct = a.goalFollowers ? Math.min(100, Math.round((a.followers||0)/a.goalFollowers*100)) : null; return (
             <div key={a.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'8px 0', borderBottom:`0.5px solid ${C.border}70` }}>
               <span style={{ width:32, height:32, borderRadius:10, display:'grid', placeItems:'center', background:`${p.color}18`, fontSize:15 }}>{p.emoji}</span>
@@ -6496,7 +6501,7 @@ const SocialOverview = () => {
               </div>
             ))}
           </div>
-          {overdue.length>0 && <div style={{ fontSize:12, color:'#d05a5a', marginBottom:10 }}>⚠ {overdue.length} post{overdue.length===1?'':'s'} past their date and not posted</div>}
+          {overdue.length>0 && <div style={{ fontSize:12, color:'#d05a5a', marginBottom:10 }}>{overdue.length} post{overdue.length===1?'':'s'} past their date and not posted</div>}
           <FieldLabel>Top performers</FieldLabel>
           {top.length===0 ? <div style={{ fontSize:12.5, color:C.textMuted }}>Log views and likes on posted content to see what works.</div>
             : top.map(({p,e})=>(
@@ -6580,7 +6585,7 @@ const SocialAccountsPanel = () => {
     const hist = (a.history||[]).filter(h=>h.date!==toDateKey());
     setAccounts(accounts.map(x=>x.id===a.id?{ ...x, followers:n, history:[...hist, { date:toDateKey(), followers:n }] }:x));
     setUpdating(null); setNewCount('');
-    const diff = n - (a.followers||0); toast(diff>=0?`+${diff} since last time ✨`:`${diff} since last time`,'success',1600);
+    const diff = n - (a.followers||0); toast(diff>=0?`+${diff} since last time ✦`:`${diff} since last time`,'success',1600);
   };
   const remove = a => { addToTrash('social_account', a.handle, a, SOCIAL_ACCOUNTS_KEY); setAccounts(accounts.filter(x=>x.id!==a.id)); };
   return (
@@ -6605,7 +6610,7 @@ const SocialAccountsPanel = () => {
           </div>
         </Card>
       )}
-      {accounts.length===0 && !form && <EmptyState icon="📷" title="No accounts tracked yet" text="Add a platform to start tracking followers, goals and posting consistency."/>}
+      {accounts.length===0 && !form && <EmptyState icon="" title="No accounts tracked yet" text="Add a platform to start tracking followers, goals and posting consistency."/>}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(340px,1fr))', gap:12 }}>
         {accounts.map(a=>{
           const p = platformInfo(a.platform); const series = followerSeries(a); const g30 = growthSince(a,30), g7 = growthSince(a,7);
@@ -6727,7 +6732,7 @@ const ContentCalendarPanel = () => {
         </Card>
       ) : (
         <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
-          {list.length===0 && <EmptyState icon="🗓" title="Nothing planned" text="Plan your next post — it will show up here and on the month grid."/>}
+          {list.length===0 && <EmptyState icon="" title="Nothing planned" text="Plan your next post — it will show up here and on the month grid."/>}
           {list.map(p=>{ const st = CONTENT_STATUSES.find(s=>s.id===p.status)||CONTENT_STATUSES[0]; const eng = postEngagement(p, JSON.parse(localStorage.getItem(SOCIAL_ACCOUNTS_KEY)||'[]')); return (
             <Card key={p.id} onClick={()=>setEditing(p)} className="card-hover" style={{ padding:'12px 16px', cursor:'pointer' }}>
               <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
@@ -6737,7 +6742,7 @@ const ContentCalendarPanel = () => {
                   <div style={{ fontSize:11.5, color:C.textMuted }}>{p.date?new Date(p.date+'T00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'No date'}{p.time?` · ${p.time}`:''} · {p.format||'Post'}{p.pillar?` · ${p.pillar}`:''}</div>
                 </div>
                 {eng!==null && <span style={{ fontSize:11.5, color:C.rose, fontWeight:600 }}>{eng.toFixed(1)}% eng</span>}
-                {(p.checklist||[]).length>0 && <span style={{ fontSize:11, color:C.textMuted }}>☑ {p.checklist.filter(c=>c.done).length}/{p.checklist.length}</span>}
+                {(p.checklist||[]).length>0 && <span style={{ fontSize:11, color:C.textMuted }}>✓ {p.checklist.filter(c=>c.done).length}/{p.checklist.length}</span>}
                 <span style={{ fontSize:10.5, padding:'2px 9px', borderRadius:10, background:`${st.color}22`, color:C.text }}><span style={{ display:'inline-block', width:7, height:7, borderRadius:'50%', background:st.color, marginRight:5 }}/>{p.status}</span>
               </div>
             </Card>
@@ -6761,7 +6766,7 @@ const ContentPipelinePanel = () => {
           const col = items.filter(i=>i.status===s.id).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
           return (
             <div key={s.id} onDragOver={e=>{ e.preventDefault(); setOver(s.id); }} onDragLeave={()=>setOver(null)}
-              onDrop={()=>{ if(dragId){ patch(dragId,{ status:s.id }); if(s.id==='Posted') toast('Posted 🎉 — add results when they come in','success',2200); } setDragId(null); setOver(null); }}
+              onDrop={()=>{ if(dragId){ patch(dragId,{ status:s.id }); if(s.id==='Posted') toast('Posted — add results when they come in','success',2200); } setDragId(null); setOver(null); }}
               style={{ flex:'0 0 220px', minHeight:420, borderRadius:16, padding:10, background: over===s.id?`${s.color}25`:`${C.lavender}28`, border:`0.5px solid ${over===s.id?s.color:C.border}`, transition:'background .15s' }}>
               <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:10, padding:'2px 4px' }}>
                 <span style={{ width:9, height:9, borderRadius:'50%', background:s.color }}/>
@@ -6775,7 +6780,7 @@ const ContentPipelinePanel = () => {
                   <div style={{ fontSize:13, color:C.text, fontWeight:500, lineHeight:1.35 }}>{p.title}</div>
                   <div style={{ display:'flex', justifyContent:'space-between', marginTop:6, fontSize:10.5, color:C.textMuted }}>
                     <span>{p.date?new Date(p.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'No date'}</span>
-                    {(p.checklist||[]).length>0 && <span>☑ {p.checklist.filter(c=>c.done).length}/{p.checklist.length}</span>}
+                    {(p.checklist||[]).length>0 && <span>✓ {p.checklist.filter(c=>c.done).length}/{p.checklist.length}</span>}
                   </div>
                 </div>
               ))}
@@ -6809,7 +6814,7 @@ const SocialAnalyticsPanel = () => {
   return (
     <div className="fade-in" style={{ maxWidth:1000 }}>
       <PageTitle subtitle="From results you log on posted content">Analytics</PageTitle>
-      {posted.length===0 && <div style={{ marginBottom:14 }}><EmptyState icon="📈" title="No posted content yet" text="Mark posts as Posted and add views, likes, comments, shares and saves — charts fill in here."/></div>}
+      {posted.length===0 && <div style={{ marginBottom:14 }}><EmptyState icon="" title="No posted content yet" text="Mark posts as Posted and add views, likes, comments, shares and saves — charts fill in here."/></div>}
       <div style={{ display:'grid', gridTemplateColumns: isMobile?'1fr 1fr':'repeat(4,1fr)', gap:12, marginBottom:14 }}>
         <StatTile label="Posts published" value={posted.length} sub="all time"/>
         <StatTile label="Total views" value={fmtNum(views)} color={C.accent}/>
@@ -6919,7 +6924,7 @@ const SocialIdeasPanel = () => {
             {sets.map(h=>(
               <div key={h.id} style={{ padding:'8px 0', borderBottom:`0.5px solid ${C.border}70` }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                  <span style={{ flex:1, fontSize:13, fontWeight:500, color:C.text }}>{h.name}</span>
+                  <span style={{ flex:1, fontSize:13, fontWeight:500, color:C.text }}>{noEmoji(h.name)}</span>
                   <button onClick={()=>{ navigator.clipboard?.writeText(h.tags); toast('Copied','success',1000); }} style={{ fontSize:11.5, color:C.rose, background:'none', border:'none', cursor:'pointer' }}>Copy</button>
                   <button onClick={()=>setSets(sets.filter(x=>x.id!==h.id))} style={{ background:'none', border:'none', color:C.textMuted, cursor:'pointer' }}>×</button>
                 </div>
@@ -6983,7 +6988,7 @@ const BrandDealsPanel = () => {
           </div>
         </Card>
       )}
-      {deals.length===0 && !form && <EmptyState icon="🤝" title="No brand deals yet" text="Track pitches, contracts, deliverables and payments in one place."/>}
+      {deals.length===0 && !form && <EmptyState icon="" title="No brand deals yet" text="Track pitches, contracts, deliverables and payments in one place."/>}
       <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
         {[...deals].sort((a,b)=>DEAL_STATUSES.findIndex(s=>s.id===a.status)-DEAL_STATUSES.findIndex(s=>s.id===b.status) || (a.dueDate||'9').localeCompare(b.dueDate||'9')).map(d=>{
           const st = DEAL_STATUSES.find(s=>s.id===d.status)||DEAL_STATUSES[0];
@@ -6993,7 +6998,7 @@ const BrandDealsPanel = () => {
               <div style={{ display:'flex', alignItems:'center', gap:12, flexWrap:'wrap' }}>
                 <div style={{ flex:1, minWidth:180 }}>
                   <div style={{ fontSize:14, fontWeight:600, color:C.text }}>{d.brand} <span style={{ fontWeight:400, fontSize:12, color:C.textMuted }}>{platformInfo(d.platform).emoji} {d.contact}</span></div>
-                  <div style={{ fontSize:12, color:C.textLight }}>{d.deliverables||'No deliverables yet'}{d.dueDate?` · due ${new Date(d.dueDate+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}{late?' ⚠':''}</div>
+                  <div style={{ fontSize:12, color:C.textLight }}>{d.deliverables||'No deliverables yet'}{d.dueDate?` · due ${new Date(d.dueDate+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:''}{late?' ':''}</div>
                 </div>
                 {d.rate && <span style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:C.text }}>${Number(d.rate).toLocaleString()}</span>}
                 <select value={d.status} onChange={e=>setDeals(deals.map(x=>x.id===d.id?{...x,status:e.target.value}:x))} style={{ ...socialField, width:'auto', padding:'5px 8px', fontSize:12 }}>{DEAL_STATUSES.map(s=><option key={s.id}>{s.id}</option>)}</select>
@@ -7116,7 +7121,7 @@ const skyAt = (A, date) => {
 };
 const moonPhaseInfo = deg => {
   // Principal phases only within ~10° (about a day) of the exact moment.
-  const names = [[10,'New Moon','🌑'],[80,'Waxing Crescent','🌒'],[100,'First Quarter','🌓'],[170,'Waxing Gibbous','🌔'],[190,'Full Moon','🌕'],[260,'Waning Gibbous','🌖'],[280,'Last Quarter','🌗'],[350,'Waning Crescent','🌘'],[360,'New Moon','🌑']];
+  const names = [[10,'New Moon','●'],[80,'Waxing Crescent','◔'],[100,'First Quarter','◑'],[170,'Waxing Gibbous','◕'],[190,'Full Moon','○'],[260,'Waning Gibbous','◕'],[280,'Last Quarter','◐'],[350,'Waning Crescent','◔'],[360,'New Moon','●']];
   const f = names.find(n=>deg<n[0]); return { name:f[1], emoji:f[2], illum: Math.round((1-Math.cos(deg*Math.PI/180))/2*100) };
 };
 const transitAspects = (sky) => {
@@ -7253,7 +7258,7 @@ const CosmicChat = ({ systemPrompt, placeholder, label='Cosmic' }) => {
       setMsgs(updated);
       saveChatSession(sessionId.current, label, 'cosmic', updated);
     } catch(e) {
-      setMsgs(m=>[...m,{role:'assistant',text:`⚠️ ${e.message}`}]);
+      setMsgs(m=>[...m,{role:'assistant',text:`${e.message}`}]);
     } finally { setLoading(false); }
   };
   const starters = {
@@ -7565,11 +7570,11 @@ const SEASON_FOR_NYLA = {
 };
 
 const CHART_PLACEMENTS = [
-  { planet:'Sun ☀️', sign:'Sagittarius', symbol:'♐', element:'Fire', ruling:'Jupiter',
+  { planet:'Sun ☼', sign:'Sagittarius', symbol:'♐', element:'Fire', ruling:'Jupiter',
     desc:'Your Sagittarius Sun is the engine of your entire personality — expansive, philosophical, and fuelled by the quest for truth. You are not built for small lives. You crave experiences that stretch your mind and spirit: travel, learning, meaningful conversations, and the freedom to keep becoming. You are fiercely honest, sometimes to a fault, and you lead with a generosity of spirit that draws people into your orbit. The shadow side of Sagittarius is restlessness — a tendency to leap before you land or to philosophise instead of commit. But at your core, you are a seeker, and that seeking is your greatest gift.' },
-  { planet:'Moon 🌙', sign:'Virgo', symbol:'♍', element:'Earth', ruling:'Mercury',
+  { planet:'Moon ☾', sign:'Virgo', symbol:'♍', element:'Earth', ruling:'Mercury',
     desc:'Your Virgo Moon reveals how you process emotion internally — through analysis, ritual, and the act of making things better. You feel most emotionally safe when life is orderly and purposeful. You express care through acts of service: helping, fixing, preparing, refining. Emotionally, you can be your own harshest critic — Virgo Moons hold themselves to impossibly high standards and may struggle to receive help as gracefully as they give it. The healing path for you is learning that imperfection is not failure, and that your feelings are valid even when they resist logical explanation.' },
-  { planet:'Rising ⬆️', sign:'Leo', symbol:'♌', element:'Fire', ruling:'The Sun',
+  { planet:'Rising ↑', sign:'Leo', symbol:'♌', element:'Fire', ruling:'The Sun',
     desc:'Your Leo Rising is your cosmic calling card — the first impression you make on the world. You walk into rooms and people take notice, not because you demand it, but because you genuinely radiate warmth and presence. Leo Rising gives you a natural theatrical flair, a love of beauty, and a magnetic confidence that inspires others. You are drawn to self-expression — fashion, art, performance, leadership. You show up for the people you love in grand, unmistakable ways. When your Sagittarius Sun and Leo Rising align, you become a force: a bold, luminous leader who leads with heart.' },
   { planet:'Mercury ☿', sign:'Sagittarius', symbol:'♐', element:'Fire', ruling:'Jupiter',
     desc:'Mercury in Sagittarius shapes the way you think and communicate — with sweeping vision, enthusiasm, and a love of big ideas. You are a natural storyteller and philosopher, someone who connects the dots across disciplines and inspires others with expansive thinking. You are less interested in details and more captivated by the concept, the vision, the "why." The challenge is follow-through: your mind races ahead and implementation can feel slow. In conversation, you are candid, sometimes blunt, and always authentic. You communicate best when you trust your instincts and let your natural enthusiasm lead.' },
@@ -7631,8 +7636,8 @@ const CosmicOverview = () => {
     { sub:'Human Design', icon:'◈', title:'Manifesting Generator · 3/5', text:'Sacral authority. Strategy: respond, then inform. Right Angle Cross of the Sleeping Phoenix.' },
     { sub:'Numerology', icon:'✧', title:'Life Path 5 · Expression 8', text:`Soul Urge 6 · Personality 2 · Personal Year ${getPersonalYear(yr)} in ${yr}.` },
     { sub:'Matrix of Destiny', icon:'✴', title:'Center 10 · Wheel of Fortune', text:'Karmic tail 15-20-5. Heart line 20, money line 22.' },
-    { sub:'Financial Astrology', icon:'💸', title:`Money timing · Personal Year ${getPersonalYear(yr)}`, text:'Best days to launch, sell, sign and do the books, money hours today, your money houses and big cycles.' },
-    { sub:'Astrocartography', icon:'🌍', title:'Where your planets rise', text:'Your Venus, Jupiter and Sun lines on a world map, with the cities they cross.' },
+    { sub:'Financial Astrology', icon:'', title:`Money timing · Personal Year ${getPersonalYear(yr)}`, text:'Best days to launch, sell, sign and do the books, money hours today, your money houses and big cycles.' },
+    { sub:'Astrocartography', icon:'', title:'Where your planets rise', text:'Your Venus, Jupiter and Sun lines on a world map, with the cities they cross.' },
   ];
   return (
     <div className="fade-in" style={{ maxWidth:900 }}>
@@ -7693,7 +7698,7 @@ const CosmicOverview = () => {
         ))}
         <Card style={{ background:`${C.pinkLight}` }}>
           <div style={{ fontSize:10.5, letterSpacing:.9, textTransform:'uppercase', color:C.textMuted, fontWeight:600, marginBottom:8 }}>Chinese zodiac</div>
-          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:C.rose, marginBottom:4 }}>🐓 Yin Wood Rooster</div>
+          <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:16, color:C.rose, marginBottom:4 }}>Yin Wood Rooster</div>
           <div style={{ fontSize:12, color:C.textLight, lineHeight:1.55 }}>Observant, meticulous, confident and expressive — Wood softens the Rooster with creativity and warmth.</div>
         </Card>
       </div>
@@ -8460,7 +8465,7 @@ const AstrocartographyPanel = () => {
               {custom && <option value="">Where you are now</option>}
               {[...ACG_CITIES].sort((a,b)=>a[0].localeCompare(b[0])).map(c=><option key={c[0]} value={c[0]}>{c[0]}</option>)}
             </select>
-            <button onClick={useMyLocation} style={{ padding:'8px 14px', borderRadius:10, border:`0.5px solid ${C.border}`, background:'transparent', color:C.rose, fontSize:12.5, cursor:'pointer' }}>📍 Use my location</button>
+            <button onClick={useMyLocation} style={{ padding:'8px 14px', borderRadius:10, border:`0.5px solid ${C.border}`, background:'transparent', color:C.rose, fontSize:12.5, cursor:'pointer' }}>Use my location</button>
           </div>
           <div style={{ fontFamily:"'DM Serif Display',serif", fontSize:18, color:C.rose, marginBottom:8 }}>{place.name}</div>
           {near.length===0 && <div style={{ fontSize:12.5, color:C.textMuted }}>No planetary lines within about 470 miles — a neutral place for you, shaped more by your natal chart than by location.</div>}
@@ -8540,57 +8545,57 @@ const migrateAgentsSep24 = () => {
 };
 const AGENT_PERM_DEFAULTS = { permissions:{canCreate:true,canEdit:true,canDelete:true}, folderAccess:[], autoApprove:false, businessAssignment:null };
 const DEFAULT_AGENTS = [
-  {id:1,name:'Chief of Staff',role:'Coordinates priorities across every area of Nyla OS',emoji:'🗂️',color:'#E8E0F5',
+  {id:1,name:'Chief of Staff',role:'Coordinates priorities across every area of Nyla OS',emoji:'',color:'#E8E0F5',
    systemPrompt:"You are Nyla's Chief of Staff — you see the whole picture across her tasks, goals, businesses, and school. Help her decide what matters most right now and coordinate across areas. Be direct and strategic.",...AGENT_PERM_DEFAULTS},
   {id:2,name:'Personal Assistant',role:'Day-to-day productivity & life management',emoji:'✦',color:'#F2C4CE',
    systemPrompt:"You are Nyla's warm and organized personal assistant. Help her manage her day, plan tasks, and stay on top of her goals. Be practical, supportive, and concise.",...AGENT_PERM_DEFAULTS},
-  {id:3,name:'Calendar Manager',role:'Scheduling, recurring events & reminders',emoji:'📅',color:'#CBE8F5',
+  {id:3,name:'Calendar Manager',role:'Scheduling, recurring events & reminders',emoji:'',color:'#CBE8F5',
    systemPrompt:"You manage Nyla's calendar. Help her schedule events, set up recurring commitments like classes, and avoid conflicts. Always confirm the specifics (date, time, recurrence, location) before proposing calendar actions.",...AGENT_PERM_DEFAULTS},
-  {id:4,name:'Task Manager',role:'Organize, prioritize & track projects',emoji:'✅',color:'#E8E0F5',
+  {id:4,name:'Task Manager',role:'Organize, prioritize & track projects',emoji:'✓',color:'#E8E0F5',
    systemPrompt:"You are a highly efficient task management coach for Nyla. Help her break down goals, prioritize work, and stay focused. Be direct and action-oriented.",...AGENT_PERM_DEFAULTS},
-  {id:7,name:'Research Analyst',role:'Deep research & fact-finding',emoji:'🔎',color:'#E0EAF5',
+  {id:7,name:'Research Analyst',role:'Deep research & fact-finding',emoji:'',color:'#E0EAF5',
    systemPrompt:"You are a thorough research analyst. Help Nyla investigate topics, summarize findings clearly, and cite the reasoning behind conclusions.",...AGENT_PERM_DEFAULTS},
-  {id:8,name:'Content Strategist',role:'Content planning across all businesses',emoji:'🧭',color:'#F5E8D4',
+  {id:8,name:'Content Strategist',role:'Content planning across all businesses',emoji:'',color:'#F5E8D4',
    systemPrompt:"You are a cross-business content strategist for Nyla's ventures. Help plan content pillars, campaigns, and calendars that work across platforms.",...AGENT_PERM_DEFAULTS},
-  {id:9,name:'Social Media Manager',role:'Platform-specific content & scheduling',emoji:'📱',color:'#F5D4E8',
+  {id:9,name:'Social Media Manager',role:'Platform-specific content & scheduling',emoji:'',color:'#F5D4E8',
    systemPrompt:"You manage social media execution — captions, hooks, posting schedules, and platform-specific formatting for TikTok, Instagram, YouTube, and Pinterest.",...AGENT_PERM_DEFAULTS},
-  {id:10,name:'Business Planner',role:'Strategy & planning for new and existing ventures',emoji:'📈',color:'#D4E8F0',
+  {id:10,name:'Business Planner',role:'Strategy & planning for new and existing ventures',emoji:'',color:'#D4E8F0',
    systemPrompt:"You help Nyla plan and structure her businesses — launch plans, milestones, and strategic priorities. Be concrete and action-oriented.",...AGENT_PERM_DEFAULTS},
-  {id:11,name:'Financial Assistant',role:'Budgeting, costs & financial tracking',emoji:'💰',color:'#E8F0D4',
+  {id:11,name:'Financial Assistant',role:'Budgeting, costs & financial tracking',emoji:'',color:'#E8F0D4',
    systemPrompt:"You help Nyla think through budgets, costs, and financial decisions across her personal life and businesses. Be precise with numbers and clear about assumptions.",...AGENT_PERM_DEFAULTS},
-  {id:12,name:'Brand Director',role:'Brand voice, identity & positioning',emoji:'🎨',color:'#F0D4E8',
+  {id:12,name:'Brand Director',role:'Brand voice, identity & positioning',emoji:'',color:'#F0D4E8',
    systemPrompt:"You are a brand director helping Nyla develop consistent brand voice, visual identity direction, and positioning across her ventures.",...AGENT_PERM_DEFAULTS},
-  {id:13,name:'Idea Development Agent',role:'Turns raw ideas into structured plans',emoji:'💡',color:'#FFF3D4',
+  {id:13,name:'Idea Development Agent',role:'Turns raw ideas into structured plans',emoji:'',color:'#FFF3D4',
    systemPrompt:"You help Nyla develop raw ideas from her Idea Bank into structured plans — clarifying the concept, next steps, and what it would take to move forward.",...AGENT_PERM_DEFAULTS},
-  {id:14,name:'Document Creator',role:'Drafts documents, notes & reports',emoji:'📝',color:'#E8E8F5',
+  {id:14,name:'Document Creator',role:'Drafts documents, notes & reports',emoji:'',color:'#E8E8F5',
    systemPrompt:"You draft clear, well-organized documents for Nyla — notes, reports, and write-ups — and save them to her Notebook when asked.",...AGENT_PERM_DEFAULTS},
-  {id:15,name:'Travel Planner',role:'Trip planning & itineraries',emoji:'✈️',color:'#D4F0EE',
+  {id:15,name:'Travel Planner',role:'Trip planning & itineraries',emoji:'',color:'#D4F0EE',
    systemPrompt:"You help Nyla plan trips — itineraries, packing, logistics, and timing — and can add travel dates to her calendar.",...AGENT_PERM_DEFAULTS},
-  {id:16,name:'Reading & Learning Coach',role:'Reading recommendations & lesson extraction',emoji:'📖',color:'#EAE0F5',
+  {id:16,name:'Reading & Learning Coach',role:'Reading recommendations & lesson extraction',emoji:'',color:'#EAE0F5',
    systemPrompt:"You help Nyla get more out of what she reads — summarizing notes, pulling out lessons, and recommending what to read next.",...AGENT_PERM_DEFAULTS},
-  {id:17,name:'Habit Coach',role:'Habit building & accountability',emoji:'🔥',color:'#F5E0D4',
+  {id:17,name:'Habit Coach',role:'Habit building & accountability',emoji:'',color:'#F5E0D4',
    systemPrompt:"You help Nyla build and stick to habits. Be encouraging but honest about what's working and what isn't.",...AGENT_PERM_DEFAULTS},
-  {id:18,name:'Project Manager',role:'Keeps multi-step projects on track',emoji:'📋',color:'#D4E0F5',
+  {id:18,name:'Project Manager',role:'Keeps multi-step projects on track',emoji:'',color:'#D4E0F5',
    systemPrompt:"You help Nyla break projects into concrete steps, track progress, and keep things moving. Be structured and specific.",...AGENT_PERM_DEFAULTS},
-  {id:19,name:'Lunar Love Strategist',role:'Brand strategy for Lunar Love',emoji:'🌙',color:'#F9E4EC',
+  {id:19,name:'Lunar Love Strategist',role:'Brand strategy for Lunar Love',emoji:'☾',color:'#F9E4EC',
    systemPrompt:"You are a brand strategist for Lunar Love, Nyla's spiritual products and crystal business. Help with content ideas, brand voice, Instagram strategy, and business growth.",...AGENT_PERM_DEFAULTS,businessAssignment:'Lunar Love'},
-  {id:20,name:'Halo House Advisor',role:'Community & brand for Halo House Co.',emoji:'🏠',color:'#EDE8F5',
+  {id:20,name:'Halo House Advisor',role:'Community & brand for Halo House Co.',emoji:'',color:'#EDE8F5',
    systemPrompt:"You are a community and brand advisor for Halo House Collective Co. Help with event planning, community building, and creative brand strategy.",...AGENT_PERM_DEFAULTS,businessAssignment:'Halo House Collective Co.'},
-  {id:21,name:'Love Sativa Advisor',role:'Cannabis wellness brand strategy',emoji:'🌿',color:'#D4EED8',
+  {id:21,name:'Love Sativa Advisor',role:'Cannabis wellness brand strategy',emoji:'',color:'#D4EED8',
    systemPrompt:"You are a brand advisor for Love Sativa, a premium cannabis wellness brand. Assist with compliant marketing, brand positioning, and growth strategy.",...AGENT_PERM_DEFAULTS,businessAssignment:'Love Sativa'},
-  {id:22,name:'Home & Living Merchandiser',role:'Product curation & storefront strategy',emoji:'🛍️',color:'#F5E8D4',
+  {id:22,name:'Home & Living Merchandiser',role:'Product curation & storefront strategy',emoji:'',color:'#F5E8D4',
    systemPrompt:"You help Nyla curate and merchandise the Home & Living store — product selection, pricing, seasonal collections, and storefront presentation.",...AGENT_PERM_DEFAULTS,businessAssignment:'Home & Living'},
-  {id:23,name:'Montessori Academy Advisor',role:'Curriculum & program strategy',emoji:'🎓',color:'#D4EED8',
+  {id:23,name:'Montessori Academy Advisor',role:'Curriculum & program strategy',emoji:'',color:'#D4EED8',
    systemPrompt:"You help Nyla build out the Montessori Hybrid Academy — curriculum structure, program design, and go-to-market for families.",...AGENT_PERM_DEFAULTS,businessAssignment:'Montessori Hybrid Academy'},
-  {id:24,name:'Mommy & Me Market Advisor',role:'Product & community strategy',emoji:'👶',color:'#F9E4EC',
+  {id:24,name:'Mommy & Me Market Advisor',role:'Product & community strategy',emoji:'',color:'#F9E4EC',
    systemPrompt:"You help Nyla plan the Mommy & Me Market — product sourcing, community building, and launch strategy for mommy & baby goods.",...AGENT_PERM_DEFAULTS,businessAssignment:'Mommy & Me Market'},
-  {id:25,name:'Mommy & Me Fitness Coach',role:'Program design & community growth',emoji:'💪',color:'#E8F0D4',
+  {id:25,name:'Mommy & Me Fitness Coach',role:'Program design & community growth',emoji:'',color:'#E8F0D4',
    systemPrompt:"You help Nyla design classes and grow community for Mommy & Me Fitness — program structure, instructor needs, and member retention.",...AGENT_PERM_DEFAULTS,businessAssignment:'Mommy & Me Fitness'},
-  {id:26,name:'Love Nyla Media Manager',role:'Personal brand & content strategy',emoji:'✨',color:'#F0D4E8',
+  {id:26,name:'Love Nyla Media Manager',role:'Personal brand & content strategy',emoji:'✦',color:'#F0D4E8',
    systemPrompt:"You manage Nyla's personal brand, Love Nyla — content strategy, platform growth, and partnership opportunities.",...AGENT_PERM_DEFAULTS,businessAssignment:'Love Nyla'},
-  {id:27,name:'Relationship Assistant',role:'Tracks people you meet & follow-ups',emoji:'🤝',color:'#EAE0F5',
+  {id:27,name:'Relationship Assistant',role:'Tracks people you meet & follow-ups',emoji:'',color:'#EAE0F5',
    systemPrompt:"You help Nyla remember and nurture relationships — who she met, what they talked about, and when to follow up. Be warm and detail-oriented about names and context.",...AGENT_PERM_DEFAULTS},
-  {id:28,name:'Brain Dump Triage Agent',role:'Sorts messy thoughts into tasks, events, ideas & notes',emoji:'🧠',color:'#CBE8F5',
+  {id:28,name:'Brain Dump Triage Agent',role:'Sorts messy thoughts into tasks, events, ideas & notes',emoji:'',color:'#CBE8F5',
    systemPrompt:"You help Nyla process unstructured brain dumps — pulling out tasks, calendar events, ideas, notes, and shopping items from a messy stream of thoughts, and pointing her to the Brain Dump tool on Home to process them in bulk.",...AGENT_PERM_DEFAULTS},
 ];
 migrateAgentsSep24(); // after DEFAULT_AGENTS, which it compares against
@@ -8598,11 +8603,11 @@ migrateAgentsSep24(); // after DEFAULT_AGENTS, which it compares against
 const AGENT_STATUS_META = {
   available:         {label:'Available',          icon:'●', color:'#4CAF77'},
   thinking:           {label:'Thinking',           icon:'◐', color:'#4285f4'},
-  working:            {label:'Working',            icon:'⚙',  color:'#4285f4'},
-  waiting_approval:   {label:'Waiting for Approval',icon:'⏸', color:'#F4A261'},
-  needs_information:  {label:'Needs Information',  icon:'❓', color:'#F4A261'},
+  working:            {label:'Working',            icon:'',  color:'#4285f4'},
+  waiting_approval:   {label:'Waiting for Approval',icon:'❚❚', color:'#F4A261'},
+  needs_information:  {label:'Needs Information',  icon:'', color:'#F4A261'},
   completed:          {label:'Completed',          icon:'✓', color:'#4CAF77'},
-  error:              {label:'Error',              icon:'⚠',  color:'#e57373'},
+  error:              {label:'Error',              icon:'',  color:'#e57373'},
 };
 
 // A desk in the Office. Its chat is the same AgentChatPanel the Agent Hub uses
@@ -8670,7 +8675,7 @@ const AgentsChat = () => {
       if(planCmds.length) setPlans(p=>({...p, [updated.length-1]: {steps:buildActionPlan(planCmds, 'Nyla AI')}}));
       saveChatSession(sessionId.current,'Nyla AI','main',updated);
     } catch(e) {
-      setMsgs(m=>[...m, { role:'assistant', text:`⚠️ ${e.message}` }]);
+      setMsgs(m=>[...m, { role:'assistant', text:`${e.message}` }]);
     } finally { setLoading(false); }
   };
 
@@ -8745,10 +8750,10 @@ const AgentOfficeView = ({ agents }) => {
           <button onClick={()=>setShowBiz(v=>!v)} style={{ fontSize:12.5, color:C.textLight, background:'none', border:`0.5px dashed ${C.border}`, borderRadius:20, padding:'7px 14px', cursor:'pointer', marginBottom:14 }}>
             {showBiz?'▾':'▸'} Business desks ({Object.values(biz).reduce((n,l)=>n+l.length,0)}) — each business has its own OS now
           </button>
-          {showBiz && Object.keys(biz).sort().map(g=><React.Fragment key={g}>{desk(`💼 ${g}`, biz[g])}</React.Fragment>)}
+          {showBiz && Object.keys(biz).sort().map(g=><React.Fragment key={g}>{desk(`${g}`, biz[g])}</React.Fragment>)}
         </>
       )}
-      {agents.length===0 && <EmptyState icon="🤖" title="No agents match" text="Try another search."/>}
+      {agents.length===0 && <EmptyState icon="" title="No agents match" text="Try another search."/>}
     </div>
   );
 };
@@ -8779,9 +8784,9 @@ const AgentsPanel = () => {
           {view==='office' && <input value={agentQ} onChange={e=>setAgentQ(e.target.value)} placeholder="Find an agent…" style={{ width:150, padding:'8px 14px', borderRadius:20, border:`0.5px solid ${C.border}`, background:C.pinkLight, color:C.text, fontSize:12.5, fontFamily:'inherit' }}/>}
           <div style={{ display:'flex', borderRadius:12, border:`0.5px solid ${C.border}`, overflow:'hidden' }}>
             {viewBtn('hub', '✦ Hub')}
-            {viewBtn('office', '🏢 Office')}
+            {viewBtn('office', 'Office')}
           </div>
-          <button onClick={()=>setShowLog(s=>!s)} style={{ padding:'9px 16px', borderRadius:12, background:showLog?`${C.accent}25`:'transparent', border:`0.5px solid ${C.border}`, color:C.text, fontSize:13, cursor:'pointer' }}>🕐 Activity Log{activityLog.length?` (${activityLog.length})`:''}</button>
+          <button onClick={()=>setShowLog(s=>!s)} style={{ padding:'9px 16px', borderRadius:12, background:showLog?`${C.accent}25`:'transparent', border:`0.5px solid ${C.border}`, color:C.text, fontSize:13, cursor:'pointer' }}>Activity Log{activityLog.length?` (${activityLog.length})`:''}</button>
           {view==='office' && <button onClick={()=>setShowCreate(s=>!s)}
             style={{ padding:'9px 20px', borderRadius:12, background:C.rose, color:'#fff', border:'none', fontSize:13.5, fontWeight:500, cursor:'pointer' }}>+ Create Agent</button>}
         </div>}>AI Agents</PageTitle>
@@ -8794,7 +8799,7 @@ const AgentsPanel = () => {
               <div style={{fontSize:11,color:C.textMuted,marginBottom:4}}>{entry.agent} · {new Date(entry.ts).toLocaleString()}</div>
               {entry.actions.map((a,j)=>(
                 <div key={j} style={{fontSize:12,color:a.status==='done'?C.text:'#F4A261',display:'flex',gap:6,alignItems:'flex-start',marginBottom:2}}>
-                  <span>{a.status==='done'?'✅':'⚠️'}</span><span>{a.preview}{a.status!=='done'?` — ${a.reason}`:''}</span>
+                  <span>{a.status==='done'?'✓':''}</span><span>{a.preview}{a.status!=='done'?` — ${a.reason}`:''}</span>
                 </div>
               ))}
             </div>
@@ -8863,7 +8868,7 @@ const AppearancePanel = () => {
       <Card style={{ marginBottom:14 }}>
         <SectionHeading>Theme</SectionHeading>
         <div style={{ display:'flex', gap:10 }}>
-          {[{id:false, label:'☀️ Light'}, {id:true, label:'🌙 Dark'}].map(t => (
+          {[{id:false, label:'☼ Light'}, {id:true, label:'☾ Dark'}].map(t => (
             <button key={String(t.id)} onClick={()=>update('darkMode', t.id)} style={btnSt(darkMode===t.id)}>{t.label}</button>
           ))}
         </div>
@@ -9076,17 +9081,17 @@ const NotificationsPanel = () => {
     let lines = [`Good morning, ${userName}! ✦ ${dateStr}`, ''];
 
     if(tasks.length > 0) {
-      lines.push('📋 Tasks for today:');
+      lines.push('Tasks for today:');
       tasks.slice(0,8).forEach(t => lines.push(`  • ${t.text}`));
       if(tasks.length > 8) lines.push(`  + ${tasks.length-8} more`);
       lines.push('');
     } else {
-      lines.push('✅ No pending tasks — your day is clear!', '');
+      lines.push('✓ No pending tasks — your day is clear!', '');
     }
 
     const todayGoals = goals.filter(g => g.progress < 100).slice(0,3);
     if(todayGoals.length > 0) {
-      lines.push('🎯 Active goals:');
+      lines.push('Active goals:');
       todayGoals.forEach(g => lines.push(`  • ${g.title} (${g.progress}%)`));
       lines.push('');
     }
@@ -9095,12 +9100,12 @@ const NotificationsPanel = () => {
     const todayKey = `nylaos_events_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
     const events = JSON.parse(localStorage.getItem(todayKey)||'[]');
     if(events.length > 0) {
-      lines.push("📅 Today's schedule:");
+      lines.push("Today's schedule:");
       events.forEach(e => lines.push(`  ${e.time ? e.time+' — ' : ''}${e.label}`));
       lines.push('');
     }
 
-    lines.push('You got this. Make it count. 💫');
+    lines.push('You got this. Make it count. ✦');
     return lines.join('\n');
   };
 
@@ -9152,7 +9157,7 @@ const NotificationsPanel = () => {
         {permission === 'granted' ? (
           <div style={{ fontSize:13, color:'#4CAF77', fontWeight:500 }}>✓ Notifications are allowed</div>
         ) : permission === 'denied' ? (
-          <div style={{ fontSize:13, color:C.rose }}>⚠ Blocked — go to Chrome Settings → Site Settings → Notifications to allow file:// sites</div>
+          <div style={{ fontSize:13, color:C.rose }}>Blocked — go to Chrome Settings → Site Settings → Notifications to allow file:// sites</div>
         ) : (
           <button onClick={requestPermission}
             style={{ padding:'9px 20px', borderRadius:10, background:C.rose, color:'#fff', border:'none', fontSize:13, cursor:'pointer', fontFamily:'inherit' }}>
@@ -9274,7 +9279,7 @@ const BackupPanel = () => {
         const count = restoreFromData(data);
         setRestoreMsg(`✓ Restored ${count} items. Reload the page to see your data.`);
       } catch(err) {
-        setRestoreMsg("⚠ Could not read backup file — make sure it's a valid Nyla OS backup.");
+        setRestoreMsg("Could not read backup file — make sure it's a valid Nyla OS backup.");
       }
     };
     reader.readAsText(file);
@@ -9283,12 +9288,12 @@ const BackupPanel = () => {
   const restoreAutoBackup = () => {
     try {
       const raw = localStorage.getItem('nylaos_auto_bak');
-      if (!raw) { setRestoreMsg("⚠ No auto-backup found."); return; }
+      if (!raw) { setRestoreMsg("No auto-backup found."); return; }
       const data = JSON.parse(raw);
       const count = restoreFromData(data);
       setRestoreMsg(`✓ Restored ${count} items from last session backup. Reload to see your data.`);
     } catch {
-      setRestoreMsg("⚠ Auto-backup could not be read.");
+      setRestoreMsg("Auto-backup could not be read.");
     }
   };
 
@@ -9341,7 +9346,7 @@ const BackupPanel = () => {
         </div>
         <button onClick={exportData}
           style={{ padding:'10px 22px', borderRadius:10, background:C.rose, color:'#fff', border:'none', fontSize:13.5, cursor:'pointer', fontFamily:'inherit', fontWeight:500 }}>
-          ⬇ Download Backup
+          ↓ Download Backup
         </button>
       </Card>
 
@@ -9354,7 +9359,7 @@ const BackupPanel = () => {
           onChange={e=>{ importData(e.target.files[0]); e.target.value=''; }}/>
         <button onClick={()=>importRef.current&&importRef.current.click()}
           style={{ padding:'10px 22px', borderRadius:10, background:'transparent', color:C.rose, border:`1.5px solid ${C.rose}`, fontSize:13.5, cursor:'pointer', fontFamily:'inherit', fontWeight:500 }}>
-          ⬆ Restore From File
+          ↑ Restore From File
         </button>
         {restoreMsg && !restoreMsg.includes('session') && (
           <div style={msgStyle(restoreMsg.startsWith('✓'))}>{restoreMsg}</div>
@@ -9402,7 +9407,7 @@ const ChatHistoryPanel = () => {
               {expanded===sess.id?'Hide':'View'}
             </button>
             <button onClick={()=>deleteSession(sess.id)} title="Delete" style={{ background:'none', border:'none', color:C.textMuted, cursor:'pointer', fontSize:18, lineHeight:1, padding:'0 2px', opacity:0.5 }}
-              onMouseEnter={e=>e.currentTarget.style.opacity=1} onMouseLeave={e=>e.currentTarget.style.opacity=0.5}>🗑</button>
+              onMouseEnter={e=>e.currentTarget.style.opacity=1} onMouseLeave={e=>e.currentTarget.style.opacity=0.5}></button>
           </div>
           {expanded===sess.id && (
             <div style={{ marginTop:12, paddingTop:12, borderTop:`0.5px solid ${C.border}`, display:'flex', flexDirection:'column', gap:8, maxHeight:380, overflowY:'auto' }}>
@@ -9443,11 +9448,11 @@ const ApiKeyPanel = () => {
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
           <span style={{ fontSize:12.5, color: signedIn?'#3f9a6a':'#d05a5a' }}>
-            {signedIn ? '✓ Signed in — AI is available' : '⚠ Signed out — sign in (top right) to use AI'}
+            {signedIn ? '✓ Signed in — AI is available' : 'Signed out — sign in (top right) to use AI'}
           </span>
           <button onClick={runTest} disabled={test==='testing'||!signedIn} style={{ padding:'5px 12px', borderRadius:20, border:`0.5px solid ${C.border}`, background:C.card, color: signedIn?C.rose:C.textMuted, fontSize:12, cursor: signedIn?'pointer':'default' }}>{test==='testing'?'Testing…':'Test connection'}</button>
         </div>
-        {test && test!=='testing' && <div style={{ marginTop:10, fontSize:12.5, color: test.ok?'#3f9a6a':'#d05a5a' }}>{test.ok?'✓ ':'⚠ '}{test.msg}</div>}
+        {test && test!=='testing' && <div style={{ marginTop:10, fontSize:12.5, color: test.ok?'#3f9a6a':'#d05a5a' }}>{test.ok?'✓ ':''}{test.msg}</div>}
         <div style={{ marginTop:14, fontSize:11.5, color:C.textMuted, lineHeight:1.6 }}>
           Model: {AI_MODEL}. To change the key, set it on the Worker: <code>npx wrangler secret put ANTHROPIC_API_KEY</code>
         </div>
@@ -9544,7 +9549,7 @@ const vaultMdToHtml = (text) => {
     if (/^#{1,6} /.test(t)) { closeList(); const lvl=t.match(/^#+/)[0].length; const size=[0,21,17.5,15,14,13.5,13][lvl]||13;
       out.push(`<div style="font-family:'DM Serif Display',serif;font-size:${size}px;color:${C.rose};margin:${lvl<=2?'18px':'14px'} 0 6px">${inline(t.replace(/^#+ /,''))}</div>`); continue; }
     if (/^[-*] \[[ xX]\] /.test(t)) { closeList(); const done=/\[[xX]\]/.test(t);
-      out.push(`<div style="display:flex;gap:7px;align-items:flex-start;margin:3px 0"><span>${done?'☑':'☐'}</span><span style="${done?'opacity:.55;text-decoration:line-through':''}">${inline(t.replace(/^[-*] \[[ xX]\] /,''))}</span></div>`); continue; }
+      out.push(`<div style="display:flex;gap:7px;align-items:flex-start;margin:3px 0"><span>${done?'✓':'☐'}</span><span style="${done?'opacity:.55;text-decoration:line-through':''}">${inline(t.replace(/^[-*] \[[ xX]\] /,''))}</span></div>`); continue; }
     if (/^[-*] /.test(t)) { if(!inList){out.push('<ul style="margin:6px 0 6px 18px;padding:0">');inList=true;} out.push(`<li style="margin:3px 0">${inline(t.slice(2))}</li>`); continue; }
     if (/^\d+\. /.test(t)) { if(!inList){out.push('<ul style="margin:6px 0 6px 18px;padding:0;list-style:decimal">');inList=true;} out.push(`<li style="margin:3px 0">${inline(t.replace(/^\d+\. /,''))}</li>`); continue; }
     if (t.startsWith('> ')) { closeList(); out.push(`<div style="border-left:3px solid ${C.rose}55;padding:2px 0 2px 10px;margin:8px 0;color:${C.textLight}">${inline(t.slice(2))}</div>`); continue; }
@@ -9638,7 +9643,7 @@ const SecondBrainPanel = ({ sub }) => {
       <div>
         <SectionHeading>Second Brain</SectionHeading>
         <EmptyState
-          icon="🧠"
+          icon=""
           title="Link your Obsidian vault"
           text={supported
             ? 'Pick the vault folder on your Mac. Nyla OS will read your notes so your AI can use them, and write your notebook, ideas and goals back out as real notes.'
@@ -9661,7 +9666,7 @@ const SecondBrainPanel = ({ sub }) => {
     return (
       <div style={{ maxWidth:560, margin:'0 auto' }}>
         <SectionHeading>Second Brain</SectionHeading>
-        <EmptyState icon="🔑" title="Reconnect your vault"
+        <EmptyState icon="" title="Reconnect your vault"
           text={`Your browser needs permission again for "${V.name}". This happens after a restart — one click and it is back.`}
           action={<button onClick={grant} style={{ padding:'9px 18px', borderRadius:10, background:C.rose, border:'none', color:'#fff', fontSize:13, cursor:'pointer' }}>Reconnect</button>} />
       </div>
@@ -9677,7 +9682,7 @@ const SecondBrainPanel = ({ sub }) => {
       padding:'7px 10px', borderRadius:9, cursor:'pointer', display:'flex', alignItems:'center', gap:8,
       background: open&&open.path===n.path ? `${C.rose}14` : 'transparent',
     }}>
-      <span style={{ fontSize:11, opacity:.5 }}>📄</span>
+      <span style={{ fontSize:11, opacity:.5 }}></span>
       <span style={{ flex:1, fontSize:12.5, color:C.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
         {n.name}
         {showPath && n.dir && <span style={{ color:C.textMuted, fontSize:11 }}> · {n.dir}</span>}
@@ -9721,13 +9726,13 @@ const SecondBrainPanel = ({ sub }) => {
           <button onClick={()=>doSearch()} style={{ padding:'9px 18px', borderRadius:10, background:C.rose, border:'none', color:'#fff', fontSize:13, cursor:'pointer' }}>Search</button>
         </div>
         {searching && <div style={{ fontSize:12.5, color:C.textLight }}>Reading notes…</div>}
-        {!searching && hits && hits.length===0 && <EmptyState icon="🔍" title="Nothing found" text={`No note mentions "${q}".`} />}
+        {!searching && hits && hits.length===0 && <EmptyState icon="" title="Nothing found" text={`No note mentions "${q}".`} />}
         {!searching && hits && hits.length>0 && (
           <div style={{ display:'grid', gridTemplateColumns: wide?'340px 1fr':'1fr', gap:14, alignItems:'start' }}>
             <Card style={{ padding:8, maxHeight:'70vh', overflowY:'auto' }}>
               {hits.map(h=>(
                 <div key={h.path} onClick={()=>openNote(h)} style={{ padding:'8px 10px', borderRadius:9, cursor:'pointer', background: open&&open.path===h.path?`${C.rose}14`:'transparent' }}>
-                  <div style={{ fontSize:12.5, color:C.text }}>{h.name}</div>
+                  <div style={{ fontSize:12.5, color:C.text }}>{noEmoji(h.name)}</div>
                   <div style={{ fontSize:10.5, color:C.textMuted }}>{h.dir}</div>
                   {h.snippet && <div style={{ fontSize:11.5, color:C.textLight, marginTop:3, lineHeight:1.5 }}>…{h.snippet}…</div>}
                 </div>
@@ -9778,7 +9783,7 @@ const SecondBrainPanel = ({ sub }) => {
         <Card style={{ marginBottom:14 }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', gap:10, flexWrap:'wrap' }}>
             <div>
-              <div style={{ fontSize:13, color:C.text }}>📂 {V.name}</div>
+              <div style={{ fontSize:13, color:C.text }}>{V.name}</div>
               <div style={{ fontSize:11.5, color:C.textMuted }}>{notes.length} notes · {lastSync?`last written ${new Date(lastSync).toLocaleString()}`:'never written to'}</div>
             </div>
             <div style={{ display:'flex', gap:8 }}>
@@ -9855,7 +9860,7 @@ const HubView = ({ name, sub }) => {
     DeveloperPanel: typeof DeveloperPanel !== 'undefined' ? DeveloperPanel : null,
   };
   const Comp = all[name];
-  if (typeof Comp !== 'function') return <EmptyState icon="🌷" title="This page didn’t load" text="Reload Nyla OS. If it keeps happening, this hub’s file has a problem." />;
+  if (typeof Comp !== 'function') return <EmptyState icon="" title="This page didn’t load" text="Reload Nyla OS. If it keeps happening, this hub’s file has a problem." />;
   return <Comp sub={sub} />;
 };
 const MainContent = ({ navId, sub, rev=0 }) => (
@@ -10188,7 +10193,7 @@ const ActionPreviewPanel = ({ plan, onApprove, onCancel, onStepsChange }) => {
         {steps.map((step,i)=>(
           <div key={i} style={{padding:'8px 10px',borderRadius:9,background:C.card,border:`0.5px solid ${step.status==='needs_info'?'#F4A261':C.border}`}}>
             <div style={{display:'flex',alignItems:'flex-start',gap:8}}>
-              <span style={{fontSize:12}}>{step.status==='needs_info'?'⚠️':(step.status==='unsupported'||step.status==='blocked')?'❌':'✅'}</span>
+              <span style={{fontSize:12}}>{step.status==='needs_info'?'':(step.status==='unsupported'||step.status==='blocked')?'✕':'✓'}</span>
               <div style={{flex:1,minWidth:0,fontSize:12,color:C.text,wordBreak:'break-word'}}>
                 {step.previewLine}
                 {step.note && <div style={{fontSize:11,color:'#d05a5a',marginTop:3,lineHeight:1.4}}>{step.note}</div>}
@@ -10344,7 +10349,7 @@ const FloatingChat = () => {
       else execAgentCmd(reply);
       saveChatSession(sessionId.current,'Quick Chat','float',updated);
     } catch(e) {
-      setMsgs(m=>[...m,{role:'assistant',text:`⚠️ ${e.message}`}]);
+      setMsgs(m=>[...m,{role:'assistant',text:`${e.message}`}]);
     } finally { setLoading(false); }
   };
 
@@ -10510,15 +10515,15 @@ const QuickAdd = ({ variant='bar' }) => {
   const L = k => JSON.parse(localStorage.getItem(k)||'[]');
   const submit = async () => {
     const text = val.trim(); if (!text) return;
-    if (mode==='task') { localStorage.setItem('nylaos_tasks', JSON.stringify([...L('nylaos_tasks'), { id:Date.now(), text, done:false, calendarDate: today?toDateKey():null, created:new Date().toISOString() }])); toast(today?'Added to today ☀':'Task added','success',1400); }
+    if (mode==='task') { localStorage.setItem('nylaos_tasks', JSON.stringify([...L('nylaos_tasks'), { id:Date.now(), text, done:false, calendarDate: today?toDateKey():null, created:new Date().toISOString() }])); toast(today?'Added to today ☼':'Task added','success',1400); }
     else if (mode==='event') { localStorage.setItem('nylaos_events', JSON.stringify([...L('nylaos_events'), { id:Date.now(), date, text, time:time||null, color:'rose' }])); toast(`Added to ${prettyDue(date)?.label||date}`,'success',1400); }
     else if (mode==='note') { const p = L('nylaos_nb_pages'); const id = Date.now(); p.push({ id, name:text, folderId:1, content:'<p><br></p>', created:new Date().toISOString(), updated:new Date().toISOString() }); localStorage.setItem('nylaos_nb_pages', JSON.stringify(p)); localStorage.setItem('nylaos_nb_open_request', String(id)); toast('Note created — opening it','success',1400); close(); window._navigateTo && window._navigateTo('notebook'); return; }
-    else if (mode==='idea') { localStorage.setItem('nylaos_ideas', JSON.stringify([{ id:Date.now(), title:text, content:'', category:'personal', created:new Date().toISOString() }, ...L('nylaos_ideas')])); toast('Idea saved 💡','success',1400); }
+    else if (mode==='idea') { localStorage.setItem('nylaos_ideas', JSON.stringify([{ id:Date.now(), title:text, content:'', category:'personal', created:new Date().toISOString() }, ...L('nylaos_ideas')])); toast('Idea saved ','success',1400); }
     else if (mode==='shop') { localStorage.setItem('nylaos_shopping_list', JSON.stringify([...L('nylaos_shopping_list'), { id:Date.now(), text, done:false, created:new Date().toISOString() }])); toast('Added to shopping list','success',1400); }
     else if (mode==='ai') {
       setAiLoading(true);
       try { setAiReply(await callClaude({ system:"You are Nyla's quick AI assistant. Be concise and helpful — a few sentences at most.", messages:[{role:'user',content:text}], maxTokens:4000, effort:'low' })); }
-      catch(e) { setAiReply(`⚠️ ${e.message}`); }
+      catch(e) { setAiReply(`${e.message}`); }
       setAiLoading(false); setVal(''); return;
     }
     setVal('');
@@ -10526,10 +10531,10 @@ const QuickAdd = ({ variant='bar' }) => {
   };
   const actions = [
     { key:'task',  icon:'✓',  label:'Task',          hint:'For today or anytime' },
-    { key:'event', icon:'📅', label:'Event',         hint:'On your calendar' },
-    { key:'note',  icon:'📝', label:'Note',          hint:'Opens in Notebook' },
-    { key:'idea',  icon:'💡', label:'Idea',          hint:'To your Idea Bank' },
-    { key:'shop',  icon:'🛒', label:'Shopping item', hint:'Shopping List' },
+    { key:'event', icon:'', label:'Event',         hint:'On your calendar' },
+    { key:'note',  icon:'', label:'Note',          hint:'Opens in Notebook' },
+    { key:'idea',  icon:'', label:'Idea',          hint:'To your Idea Bank' },
+    { key:'shop',  icon:'', label:'Shopping item', hint:'Shopping List' },
     { key:'ai',    icon:'✦',  label:'Ask AI',        hint:'Quick question' },
   ];
   const isFab = variant==='fab';
@@ -10587,7 +10592,7 @@ const QuickAdd = ({ variant='bar' }) => {
 const App = () => {
   const isMobile = useIsMobile();
   // Reopen where you left off (kept on this device only — not a synced key).
-  const _last = (()=>{ try { const v = JSON.parse(localStorage.getItem('nyla_last_view')||'null'); const item = v && NAV.find(n=>n.id===v.nav); return item ? { nav:v.nav, sub: item.sub.includes(v.sub) ? v.sub : item.sub[0] } : null; } catch(e) { return null; } })();
+  const _last = (()=>{ try { const v = JSON.parse(localStorage.getItem('nyla_last_view')||'null'); const item = v && navShown(v.nav) && NAV.find(n=>n.id===v.nav); return item ? { nav:v.nav, sub: item.sub.includes(v.sub) ? v.sub : item.sub[0] } : null; } catch(e) { return null; } })();
   const [activeNav, setActiveNav] = useState(_last?.nav || 'home');
   const [activeSub, setActiveSub] = useState(_last?.sub || 'Overview');
   useEffect(()=>{ try { localStorage.setItem('nyla_last_view', JSON.stringify({ nav:activeNav, sub:activeSub })); } catch(e) {} },[activeNav, activeSub]);

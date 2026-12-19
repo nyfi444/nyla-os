@@ -58,7 +58,7 @@ test('the full moon of October 2026 is on Oct 26 at 04:12 UTC, in Taurus', () =>
   assert.equal(full.length, 1);
   assert.equal(full[0].when.slice(0, 16), '2026-10-26T04:12');
   assert.equal(full[0].title, 'Full Moon in Taurus');
-  assert.equal(full[0].emoji, '🌕');
+  assert.equal(full[0].emoji, '○');   // a text symbol, not an emoji (Dec 19 2026)
   // The Sun sits opposite, in Scorpio.
   assert.equal(sky.util.signName(libLon('Sun', t(full[0].when))), 'Scorpio');
 });

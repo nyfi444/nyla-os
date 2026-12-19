@@ -139,7 +139,7 @@ const PlanWeek = () => {
           {PLANW_DAY.map((n, i) => <span key={n} style={{ fontSize: 10.5, textAlign: 'center', letterSpacing: .8, textTransform: 'uppercase', color: keys[i] === today ? C.rose : C.textMuted }}>{n[0]}</span>)}
           {habits.map(h => (
             <React.Fragment key={h.id}>
-              <span style={{ fontSize: 12.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.name}</span>
+              <span style={{ fontSize: 12.5, color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(h.name || '').replace(/^\s*(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+/u, '').trim() || h.name}</span>
               {days.map((d, i) => {
                 const key = keys[i]; const due = habitDue(h, d); const on = !!log[`${h.id}_${key}`]; const future = key > today;
                 return (

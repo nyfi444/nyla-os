@@ -47,7 +47,7 @@ const BizCardBody = () => {
           const late = mine.filter((t) => t.calendarDate && t.calendarDate < today).length;
           return (
             <div key={b.key} style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text }}>💼 {b.name}</div>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: C.text }}>{b.name}</div>
               {!b.ok ? <div style={{ fontSize: 12, color: C.textLight, marginTop: 4 }}>{b.error}</div> : (
                 <>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '6px 0 8px' }}>
